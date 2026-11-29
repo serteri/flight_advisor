@@ -61,18 +61,6 @@ export function isClaimDocumentUploadEnabled(): boolean {
 }
 
 /**
- * POST /api/inbound (booking emails forwarded to us).
- *
- * DEFAULT: false — it trusts the sender address, skips the plan limit and
- * consent, and creates trips without a flight segment.
- *
- * Enable: INBOUND_EMAIL_ENABLED=true
- */
-export function isInboundEmailEnabled(): boolean {
-    return process.env.INBOUND_EMAIL_ENABLED === 'true';
-}
-
-/**
  * Pro checkout on /pricing.
  *
  * DEFAULT: false — hidden until the paid features on the pricing page exist

@@ -4,7 +4,9 @@
 // legs out. Protections, in order:
 //   1. per-IP limit (10 / hour, hashed IP) — every request counts, cached or not
 //   2. 6-hour DB cache per (flight number, date) — found AND not-found results
-//   3. the monthly quota: when it is critical the lookup is skipped (FORM_LOOKUP
+//   3. for visitors who are not signed in, a global daily and monthly cap on
+//      provider calls (./anonLookupCap.ts) - cached answers stay free
+//   4. the monthly quota: when it is critical the lookup is skipped (FORM_LOOKUP
 //      is only allowed below 95 %), and any provider failure is not an error
 // None of the failure modes blocks the form: SKIPPED / RATE_LIMITED mean "carry
 // on as before, verify after opt-in". Only a definitive NOT_FOUND blocks, and
@@ -34,6 +36,7 @@ export interface FormLookupDeps {
     getCache(flightNumber: string, date: string): Promise<LookupCacheEntry | null>;
     putCache(flightNumber: string, date: string, entry: LookupCacheEntry): Promise<void>;
     lookupLegs(flightNumber: string, date: string): Promise<FlightLegsResult>;
+    reserveAnonymousLookup(at: Date): Promise<boolean>;
 }
 
 export type FormLookupResponse =
@@ -57,7 +60,8 @@ const fromEntry = (entry: LookupCacheEntry, date: string, now: Date): FormLookup
         : { status: 'NOT_FOUND', blocking: notFoundDecision(departureFromDate(date), now) === 'DEFINITE', cached: true };
 
 export async function runFormLookup(
-    input: { flightNumber: string; date: string; ipHash: string | null; now?: Date },
+    // anonymous defaults to true so a caller that says nothing is capped.
+    input: { flightNumber: string; date: string; ipHash: string | null; now?: Date; anonymous?: boolean },
     deps: FormLookupDeps,
 ): Promise<FormLookupResponse> {
     const now = input.now ?? new Date();
@@ -74,6 +78,20 @@ export async function runFormLookup(
         if (cached && isCacheFresh(cached, now)) return fromEntry(cached, date, now);
     } catch (error) {
         console.error('[FormLookup] cache read failed, continuing without cache', error);
+    }
+
+    if (input.anonymous !== false) {
+        let allowed = false;
+        try {
+            allowed = await deps.reserveAnonymousLookup(now);
+        } catch (error) {
+            // Fail closed: without the counter there is no provider call.
+            console.error('[FormLookup] anonymous cap unavailable', error);
+        }
+        if (!allowed) {
+            console.warn(`[FormLookup] ${flightNumber} ${date}: anonymous lookup cap reached - form continues without verification`);
+            return { status: 'SKIPPED', reason: 'QUOTA' };
+        }
     }
 
     let result: FlightLegsResult;

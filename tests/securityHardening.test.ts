@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 
 import { safeRedirectPath } from '@/lib/auth/safeRedirect';
 import { isListedAdminEmail } from '@/lib/auth/adminEmails';
-import { isInboundEmailEnabled } from '@/lib/featureFlags';
+import { loginEmailCandidates, normalizeEmail } from '@/lib/auth/normalizeEmail';
 
 test('redirect targets must stay on this site', () => {
     for (const bad of ['//evil.test', '/\\evil.test', '/\t/evil.test', '/\n/evil.test', 'https://evil.test', 'evil', '', null, undefined]) {
@@ -35,11 +35,19 @@ test('admin allow-list rejects look-alike capitalisation', () => {
     assert.equal(isListedAdminEmail('Boss@example.com', 'boss@example.com'), false);
 });
 
-test('inbound email is off unless explicitly enabled, and checked before reading the body', () => {
-    const saved = process.env.INBOUND_EMAIL_ENABLED;
-    delete process.env.INBOUND_EMAIL_ENABLED;
-    assert.equal(isInboundEmailEnabled(), false);
-    if (saved !== undefined) process.env.INBOUND_EMAIL_ENABLED = saved;
-    const route = readFileSync('app/api/inbound/route.ts', 'utf8');
-    assert.ok(route.indexOf('if (!isInboundEmailEnabled())') < route.indexOf('await request.text()'));
+test('the inbound webhook and the exec bridge stay removed', () => {
+    assert.equal(existsSync('app/api/inbound/route.ts'), false);
+    assert.equal(existsSync('bridge-server.js'), false);
+});
+
+test('Google sign-in never links to an existing account by email alone', () => {
+    assert.doesNotMatch(readFileSync('lib/auth.ts', 'utf8'), /allowDangerousEmailAccountLinking/);
+});
+
+test('password login normalizes the address; admin addresses get no as-typed fallback', () => {
+    const isAdmin = (e: string) => e === 'boss@example.com';
+    assert.equal(normalizeEmail('  Ann@Example.COM '), 'ann@example.com');
+    assert.deepEqual(loginEmailCandidates(' ann@example.com ', isAdmin), ['ann@example.com']);
+    assert.deepEqual(loginEmailCandidates('Ann@Example.com', isAdmin), ['ann@example.com', 'Ann@Example.com']);
+    assert.deepEqual(loginEmailCandidates('Boss@Example.com', isAdmin), ['boss@example.com']);
 });

@@ -143,6 +143,7 @@ test('home and dashboard see the same QF549 2026-10-15 result from the one looku
         recordAttempt: async () => undefined,
         getCache: async (f, d) => store.get(`${f}|${d}`) ?? null,
         putCache: async (f, d, e) => { store.set(`${f}|${d}`, e); },
+        reserveAnonymousLookup: async () => true,
         lookupLegs: async () => { providerCalls++; return { ok: true, legs: [leg()] } as never; },
     };
     // Home form: first lookup hits the provider and fills FlightLookupCache.

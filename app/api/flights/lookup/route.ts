@@ -7,6 +7,7 @@
 // the form carries on as before.
 
 import { NextResponse } from 'next/server';
+import { auth } from '@/auth';
 import { parseFlightNumber } from '@/lib/flights/flightNumber';
 import { MAX_DAYS_AHEAD, validateFlightDate } from '@/lib/flights/flightDateRule';
 import { clientIpFromHeaders, hashRequestIp } from '@/lib/guardian/trackRateLimit';
@@ -40,9 +41,12 @@ export async function POST(req: Request) {
 
     const ipHash = hashRequestIp(clientIpFromHeaders(req.headers), process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET);
 
+    // Signed-in users (Add trip in the dashboard) are not held to the anonymous cap.
+    const session = await auth().catch(() => null);
+
     let result;
     try {
-        result = await runFormLookup({ flightNumber: parsed.full, date, ipHash }, prismaFormLookupDeps);
+        result = await runFormLookup({ flightNumber: parsed.full, date, ipHash, anonymous: !session?.user?.id }, prismaFormLookupDeps);
     } catch (error) {
         // Database trouble (cache/attempt tables): the lookup is optional, the form must still work.
         console.error('[POST /api/flights/lookup] failed:', error);
