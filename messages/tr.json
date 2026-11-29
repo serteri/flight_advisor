@@ -1389,12 +1389,24 @@
       "EMAIL_SENT": "E-posta gönderildi"
     },
     "settingsNotifications": {
-      "intro": "FlightAgent, izlenen uçuşlarınız hakkında size e-posta gönderir:",
-      "disruption": "Uçuş aksamaları: önemli gecikmeler ve iptaller.",
-      "schedule": "Program değişiklikleri: uçuş programınızdaki önemli değişiklikler.",
-      "gate": "Kapı ve terminal değişiklikleri: kalkışa yakın önemli değişiklikler.",
-      "compensation": "Tazminat fırsatları: olası bir talep tespit edilirse.",
-      "note": "Bu e-postalar izlenen uçuşlarınız için otomatik gönderilir. Tekil uyarı ayarları henüz mevcut değil."
+      "disruption": {
+        "title": "Uçuş aksaması uyarıları",
+        "desc": "Gecikme ve iptal e-postaları."
+      },
+      "schedule": {
+        "title": "Program değişikliği uyarıları",
+        "desc": "Planlanan kalkış veya varış saatinizdeki önemli değişiklikler."
+      },
+      "gate": {
+        "title": "Kapı ve terminal uyarıları",
+        "desc": "Kalkışa yakın önemli havalimanı konumu değişiklikleri."
+      },
+      "note": "Bu ayarlar Guardian değişiklik uyarılarını yönetir. Olası tazminat bilgisi, geçerli olduğunda aksama e-postalarına dahildir; ayrı gönderilen tazminat hakkı e-postası bundan etkilenmez. Değişiklikler seyahat geçmişinizde görünmeye devam eder.",
+      "disruptionOffWarning": "Uçuş aksaması uyarıları kapalıyken gecikme veya iptal e-postası almazsınız. Uçuşunuzu doğrudan havayolundan kontrol edin.",
+      "save": "Tercihleri kaydet",
+      "saved": "Tercihler kaydedildi",
+      "saveFailed": "Tercihler kaydedilemedi. Lütfen tekrar deneyin.",
+      "loadFailed": "Uyarı tercihleriniz yüklenemedi. Tekrar denemek için sayfayı yenileyin."
     },
     "whatChanged": {
       "title": "Ne değişti?",
@@ -1402,6 +1414,25 @@
     },
     "whatToDo": {
       "title": "Ne yapmalıyım?"
+    },
+    "scheduleHistory": {
+      "title": "Program değişti",
+      "departure": "Kalkış",
+      "arrival": "Varış",
+      "original": "İlk plan",
+      "previous": "Önceki",
+      "current": "Güncel",
+      "total": "Toplam kayma",
+      "detected": "Tespit edildi",
+      "minutes": "{value} dk"
+    },
+    "airportInfo": {
+      "title": "Havalimanı bilgisi",
+      "depGate": "Kalkış kapısı",
+      "depTerminal": "Kalkış terminali",
+      "arrGate": "Varış kapısı",
+      "arrTerminal": "Varış terminali",
+      "na": "Henüz mevcut değil"
     }
   }
 }

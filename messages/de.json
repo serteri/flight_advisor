@@ -1389,12 +1389,24 @@
       "EMAIL_SENT": "E-Mail gesendet"
     },
     "settingsNotifications": {
-      "intro": "FlightAgent informiert Sie per E-Mail über Ihre überwachten Flüge:",
-      "disruption": "Flugstörungen: nennenswerte Verspätungen und Annullierungen.",
-      "schedule": "Planänderungen: wesentliche Änderungen Ihres Flugplans.",
-      "gate": "Gate- und Terminaländerungen: wichtige Änderungen kurz vor Abflug.",
-      "compensation": "Entschädigungsmöglichkeiten: wenn ein möglicher Anspruch erkannt wird.",
-      "note": "Diese E-Mails werden automatisch für Ihre überwachten Flüge gesendet. Einzelne Benachrichtigungseinstellungen sind noch nicht verfügbar."
+      "disruption": {
+        "title": "Benachrichtigungen bei Flugstörungen",
+        "desc": "E-Mails zu Verspätungen und Annullierungen."
+      },
+      "schedule": {
+        "title": "Benachrichtigungen bei Planänderungen",
+        "desc": "Wichtige Änderungen Ihrer geplanten Abflug- oder Ankunftszeit."
+      },
+      "gate": {
+        "title": "Gate- und Terminal-Benachrichtigungen",
+        "desc": "Wichtige Änderungen des Flughafenorts kurz vor Abflug."
+      },
+      "note": "Diese Einstellungen steuern die Guardian-Änderungsbenachrichtigungen. Hinweise zu möglichen Entschädigungen stehen in Störungs-E-Mails, wenn sie zutreffen; die separate E-Mail zu Entschädigungsrechten ist davon nicht betroffen. Änderungen bleiben im Reiseverlauf sichtbar.",
+      "disruptionOffWarning": "Wenn Benachrichtigungen bei Flugstörungen aus sind, erhalten Sie keine E-Mails zu Verspätungen oder Annullierungen. Prüfen Sie Ihren Flug direkt bei der Airline.",
+      "save": "Einstellungen speichern",
+      "saved": "Einstellungen gespeichert",
+      "saveFailed": "Einstellungen konnten nicht gespeichert werden. Bitte erneut versuchen.",
+      "loadFailed": "Ihre Benachrichtigungseinstellungen konnten nicht geladen werden. Laden Sie die Seite neu."
     },
     "whatChanged": {
       "title": "Was hat sich geändert?",
@@ -1402,6 +1414,25 @@
     },
     "whatToDo": {
       "title": "Was soll ich tun?"
+    },
+    "scheduleHistory": {
+      "title": "Flugplan geändert",
+      "departure": "Abflug",
+      "arrival": "Ankunft",
+      "original": "Ursprünglich",
+      "previous": "Zuvor",
+      "current": "Aktuell",
+      "total": "Gesamtverschiebung",
+      "detected": "Erkannt",
+      "minutes": "{value} Min."
+    },
+    "airportInfo": {
+      "title": "Flughafeninformationen",
+      "depGate": "Abfluggate",
+      "depTerminal": "Abflugterminal",
+      "arrGate": "Ankunftsgate",
+      "arrTerminal": "Ankunftsterminal",
+      "na": "Noch nicht verfügbar"
     }
   }
 }

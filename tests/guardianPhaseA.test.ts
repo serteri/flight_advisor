@@ -50,8 +50,8 @@ test('"Est. Value Found" / Estimated Protection Value are gone', () => {
     for (const m of [en, tr, de]) assert.doesNotMatch(activeMessages(m), /Est\. Value|Estimated Protection|valueFound/i);
 });
 
-test('settings: no price-drop or weekly price-summary control; no fake switches', () => {
-    assert.doesNotMatch(settings, /priceDrop|weeklySummary|Switch|price drop|price summary/i);
+test('settings: no price-drop or weekly price-summary control', () => {
+    assert.doesNotMatch(settings, /priceDrop|weeklySummary|price drop|price summary/i); // Phase C: switches return only for enforced preferences
     for (const m of [en, tr, de]) assert.doesNotMatch(JSON.stringify(m.Settings), /price drop|price summary|tracked routes|Preisabfall|fiyat/i);
     assert.match(settings, /settingsNotifications/);
 });

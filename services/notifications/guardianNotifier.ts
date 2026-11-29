@@ -18,7 +18,15 @@ import {
     recordSkippedDelivery,
 } from "@/lib/alertLifecycle";
 import { appUrl } from "@/lib/config/runtimeEnv";
-import { decideNotification, renderEmailHtml, renderEmailText } from "@/lib/guardian/notificationPolicy";
+import {
+    DEFAULT_GUARDIAN_PREFERENCES,
+    PREFERENCE_SUPPRESSED_REASON,
+    decideNotification,
+    isCategoryEnabled,
+    renderEmailHtml,
+    renderEmailText,
+    type GuardianPreferences,
+} from "@/lib/guardian/notificationPolicy";
 
 // Helper sleep mapping
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -370,6 +378,21 @@ async function attemptDispatch(
     }
 }
 
+// Server-side enforcement of the user's Guardian alert preferences. A missing row, or a
+// read failure, means "everything on": a travel notification is never lost to a DB hiccup.
+async function loadGuardianPreferences(userId: string): Promise<GuardianPreferences> {
+    try {
+        const row = await prisma.notificationPreference.findUnique({
+            where: { userId },
+            select: { disruptionAlerts: true, scheduleChangeAlerts: true, gateAlerts: true },
+        });
+        return row ? { ...DEFAULT_GUARDIAN_PREFERENCES, ...row } : DEFAULT_GUARDIAN_PREFERENCES;
+    } catch (error) {
+        console.error('[NOTIFIER] Could not read notification preferences, defaulting to enabled:', error);
+        return DEFAULT_GUARDIAN_PREFERENCES;
+    }
+}
+
 // ── CORE NOTIFICATION DISPATCHER ──
 //
 // Whether and what to send is decided by lib/guardian/notificationPolicy.ts.
@@ -391,6 +414,17 @@ export async function notifyGuardianEvent(event: GuardianEvent, user: User | nul
         await persistSkippedDelivery(eventId, event.tripId, 'EMAIL');
         if (event.alertEventId) {
             await recordSkippedDelivery(event.alertEventId, 'EMAIL', decision.reason);
+        }
+        return;
+    }
+
+    // A disabled category is a deliberate user choice: record it as SKIPPED (final, never retried).
+    const preferences = await loadGuardianPreferences(user.id);
+    if (!isCategoryEnabled(decision.category, preferences)) {
+        console.log(`[NOTIFIER] ${event.type} (trip ${event.tripId}) not sent: ${PREFERENCE_SUPPRESSED_REASON} (${decision.category})`);
+        await persistSkippedDelivery(eventId, event.tripId, 'EMAIL');
+        if (event.alertEventId) {
+            await recordSkippedDelivery(event.alertEventId, 'EMAIL', PREFERENCE_SUPPRESSED_REASON);
         }
         return;
     }

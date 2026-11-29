@@ -1389,12 +1389,24 @@
       "EMAIL_SENT": "Email sent"
     },
     "settingsNotifications": {
-      "intro": "FlightAgent emails you about your monitored flights:",
-      "disruption": "Flight disruptions: meaningful delays and cancellations.",
-      "schedule": "Schedule changes: significant changes to your flight schedule.",
-      "gate": "Gate and terminal changes: important changes close to departure.",
-      "compensation": "Compensation opportunities: if a possible claim is identified.",
-      "note": "These emails are sent automatically for your monitored flights. Individual alert controls are not available yet."
+      "disruption": {
+        "title": "Flight disruption alerts",
+        "desc": "Delay and cancellation emails."
+      },
+      "schedule": {
+        "title": "Schedule change alerts",
+        "desc": "Important changes to your scheduled departure or arrival time."
+      },
+      "gate": {
+        "title": "Gate and terminal alerts",
+        "desc": "Important airport location changes close to departure."
+      },
+      "note": "These settings control Guardian change alerts. Possible-compensation details are included in disruption emails when they apply; the separate compensation rights email is not affected. Changes stay visible in your trip history.",
+      "disruptionOffWarning": "With flight disruption alerts off, you will not receive delay or cancellation emails. Check your flight with the airline directly.",
+      "save": "Save preferences",
+      "saved": "Preferences saved",
+      "saveFailed": "Could not save preferences. Please try again.",
+      "loadFailed": "Could not load your alert preferences. Refresh the page to try again."
     },
     "whatChanged": {
       "title": "What changed",
@@ -1402,6 +1414,25 @@
     },
     "whatToDo": {
       "title": "What should I do?"
+    },
+    "scheduleHistory": {
+      "title": "Schedule changed",
+      "departure": "Departure",
+      "arrival": "Arrival",
+      "original": "Original",
+      "previous": "Previous",
+      "current": "Current",
+      "total": "Total shift",
+      "detected": "Detected",
+      "minutes": "{value} min"
+    },
+    "airportInfo": {
+      "title": "Airport information",
+      "depGate": "Departure gate",
+      "depTerminal": "Departure terminal",
+      "arrGate": "Arrival gate",
+      "arrTerminal": "Arrival terminal",
+      "na": "Not available yet"
     }
   }
 }
