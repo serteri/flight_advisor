@@ -4,9 +4,11 @@ import { readFileSync } from 'node:fs';
 
 import { isAdminEmail } from '@/lib/auth/adminAccess';
 
-test('admin rule: only the configured ADMIN_EMAIL, case-insensitive', () => {
-    assert.equal(isAdminEmail('Boss@Example.com', 'boss@example.com'), true);
-    assert.equal(isAdminEmail(' boss@example.com ', ' BOSS@example.com'), true);
+test('admin rule: only the exact lower-cased ADMIN_EMAIL', () => {
+    assert.equal(isAdminEmail('boss@example.com', ' BOSS@example.com '), true);
+    // Look-alike accounts are separate rows in the database and must not match.
+    assert.equal(isAdminEmail('Boss@Example.com', 'boss@example.com'), false);
+    assert.equal(isAdminEmail(' boss@example.com ', 'boss@example.com'), false);
     assert.equal(isAdminEmail('other@example.com', 'boss@example.com'), false);
 });
 

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { use } from "react";
 import { WaitlistNotice } from "@/components/auth/WaitlistNotice";
 import { isEmailDeliveryReady } from "@/lib/featureFlags";
+import { safeRedirectPath } from "@/lib/auth/safeRedirect";
 
 // EMAIL_DELIVERY_READY is read per request, not baked in at build time.
 export const dynamic = "force-dynamic";
@@ -21,8 +22,7 @@ function withLocalePrefix(path: string, locale: string) {
 function resolveCallbackUrl(raw: string | undefined, locale: string) {
     const defaultDashboard = withLocalePrefix("/dashboard", locale);
 
-    if (!raw) return defaultDashboard;
-    if (!raw.startsWith("/")) return defaultDashboard;
+    if (!raw || !safeRedirectPath(raw, "")) return defaultDashboard;
 
     if (/^\/[a-z]{2}(?:\/|$)/i.test(raw)) {
         return raw;

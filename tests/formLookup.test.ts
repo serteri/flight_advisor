@@ -46,6 +46,7 @@ function makeDeps(over: Partial<FormLookupDeps> = {}) {
         getCache: async (f, d) => cache.get(`${f}|${d}`) ?? null,
         putCache: async (f, d, e) => { cache.set(`${f}|${d}`, e); },
         lookupLegs: async (f, d) => { calls.push(`${f}|${d}`); return mockLegs(f, d); },
+        reserveAnonymousLookup: async () => true,
         ...over,
     };
     return { deps, cache, attempts, calls };

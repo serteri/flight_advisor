@@ -8,9 +8,12 @@ import { PrismaAdapter } from "@auth/prisma-adapter"
 import Credentials from "next-auth/providers/credentials"
 import bcrypt from "bcryptjs"
 import { z } from "zod"
+import { loginEmailCandidates } from "@/lib/auth/normalizeEmail"
+import { isAdminEmail } from "@/lib/auth/adminAccess"
+import { isListedAdminEmail } from "@/lib/auth/adminEmails"
 
 const LoginSchema = z.object({
-    email: z.string().email(),
+    email: z.string().trim().email(),
     password: z.string().min(1)
 })
 
@@ -44,7 +47,6 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         Google({
             clientId: process.env.AUTH_GOOGLE_ID,
             clientSecret: process.env.AUTH_GOOGLE_SECRET,
-            allowDangerousEmailAccountLinking: true,
             authorization: {
                 params: {
                     prompt: "select_account",
@@ -71,9 +73,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
                 if (validatedFields.success) {
                     const { email, password } = validatedFields.data
-                    const user = await prisma.user.findUnique({
-                        where: { email }
-                    })
+                    const typed = typeof credentials?.email === "string" ? credentials.email : email
+                    const isAdminAddress = (address: string) => isAdminEmail(address) || isListedAdminEmail(address)
+                    let user = null
+                    for (const candidate of loginEmailCandidates(typed, isAdminAddress)) {
+                        user = await prisma.user.findUnique({ where: { email: candidate } })
+                        if (user) break
+                    }
 
                     if (!user || !user.password) return null
 
@@ -100,6 +106,11 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         signIn: "/login",
     },
     callbacks: {
+        // Only a verified Google address may sign in.
+        signIn({ account, profile }) {
+            if (account?.provider === "google") return profile?.email_verified === true
+            return true
+        },
         async session({ session, token }) {
             if (token.sub && session.user) {
                 session.user.id = token.sub;

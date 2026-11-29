@@ -7,11 +7,11 @@ export function isListedAdminEmail(
     email: string | null | undefined,
     rawList: string | undefined = process.env.ADMIN_EMAILS,
 ): boolean {
-    const normalized = email?.trim().toLowerCase();
-    if (!normalized) return false;
+    // Exact match: see lib/auth/adminAccess.ts.
+    if (!email) return false;
     const list = (rawList || '')
         .split(',')
         .map((e) => e.trim().toLowerCase())
         .filter(Boolean);
-    return list.includes(normalized);
+    return list.includes(email);
 }

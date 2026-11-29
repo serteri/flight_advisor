@@ -31,7 +31,8 @@ test('isListedAdminEmail: unset or empty list grants nobody', () => {
     assert.equal(isListedAdminEmail('a@x.io', ' , '), false);
 });
 
-test('isListedAdminEmail: listed email is admin, case/space-insensitive', () => {
-    assert.equal(isListedAdminEmail('A@x.io ', 'b@x.io, a@x.io'), true);
+test('isListedAdminEmail: listed email is admin, only as the exact lower-cased address', () => {
+    assert.equal(isListedAdminEmail('a@x.io', 'b@x.io, A@x.io '), true);
+    assert.equal(isListedAdminEmail('A@x.io', 'b@x.io, a@x.io'), false);
     assert.equal(isListedAdminEmail('c@x.io', 'b@x.io, a@x.io'), false);
 });

@@ -5,6 +5,7 @@
 
 import { prisma } from '@/lib/prisma';
 import { lookupFlightLegs } from '@/lib/flightData/client';
+import { reserveAnonymousLookup, type CapStore } from '@/lib/flightData/anonLookupCap';
 import type { FlightLegOption } from '@/lib/flightData/legs';
 import { LOOKUP_RATE_WINDOW_MS, type FormLookupDeps, type LookupCacheEntry } from '@/lib/flightData/formLookup';
 
@@ -19,6 +20,19 @@ export async function getLookupCache(flightNumber: string, date: string): Promis
         fetchedAt: row.fetchedAt,
     };
 }
+
+const prismaCapStore: CapStore = {
+    takeSlot: async (provider, period, limit) => {
+        // skipDuplicates makes concurrent first calls safe; the conditional
+        // update is what enforces the limit.
+        await prisma.apiQuotaState.createMany({ data: [{ provider, period }], skipDuplicates: true });
+        const taken = await prisma.apiQuotaState.updateMany({
+            where: { provider, period, callsUsed: { lt: limit } },
+            data: { callsUsed: { increment: 1 } },
+        });
+        return taken.count === 1;
+    },
+};
 
 export const prismaFormLookupDeps: FormLookupDeps = {
     countRecentAttempts: (ipHash, since) => prisma.flightLookupAttempt.count({ where: { ipHash, createdAt: { gte: since } } }),
@@ -39,4 +53,5 @@ export const prismaFormLookupDeps: FormLookupDeps = {
         });
     },
     lookupLegs: lookupFlightLegs,
+    reserveAnonymousLookup: (at) => reserveAnonymousLookup(prismaCapStore, at),
 };
