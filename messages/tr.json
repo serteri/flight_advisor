@@ -537,6 +537,7 @@
     }
   },
   "Auth": {
+    "emailLink": "E-posta bağlantısıyla devam et",
     "title": "Tekrar Hoşgeldiniz",
     "subtitle": "Hesabınıza giriş yapın",
     "registerTitle": "Hesap Oluştur",

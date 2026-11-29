@@ -13,22 +13,11 @@ import { prisma } from '@/lib/prisma';
 import { AUTH_SESSION_COOKIE, createSessionCookieValue, verifySessionCookieValue } from '@/lib/auth/magicLinkSession';
 import { confirmPendingTrips } from '@/lib/guardian/tripConfirmation';
 import { inspectLoginLink, verifyLoginLink, type VerifyDeps } from '@/lib/auth/verifyLoginLink';
+import { safeRedirectPath } from '@/lib/auth/safeRedirect';
 
 export const dynamic = 'force-dynamic';
 
 const DEFAULT_REDIRECT_PATH = '/my-trips';
-
-function getSafeRedirectPath(rawRedirect: string | null | undefined): string {
-    if (!rawRedirect) {
-        return DEFAULT_REDIRECT_PATH;
-    }
-
-    if (!rawRedirect.startsWith('/') || rawRedirect.startsWith('//')) {
-        return DEFAULT_REDIRECT_PATH;
-    }
-
-    return rawRedirect;
-}
 
 const deps: Pick<VerifyDeps, 'findToken' | 'consumeToken' | 'upsertUser' | 'confirmPendingTrips'> = {
     findToken: (token) => prisma.loginToken.findUnique({ where: { token } }),
@@ -57,7 +46,7 @@ async function linkUnusable(url: URL, redirectPath: string, status?: number) {
 export async function GET(req: Request) {
     const url = new URL(req.url);
     const token = url.searchParams.get('token');
-    const redirectPath = getSafeRedirectPath(url.searchParams.get('redirect'));
+    const redirectPath = safeRedirectPath(url.searchParams.get('redirect'), DEFAULT_REDIRECT_PATH);
 
     if (!token) {
         return NextResponse.redirect(new URL('/magic-login?error=missing_token', url.origin));
@@ -95,7 +84,7 @@ export async function POST(req: Request) {
         const form = await req.formData();
         const token = form.get('token');
         const redirectRaw = form.get('redirect');
-        const redirectPath = getSafeRedirectPath(typeof redirectRaw === 'string' ? redirectRaw : null);
+        const redirectPath = safeRedirectPath(typeof redirectRaw === 'string' ? redirectRaw : null, DEFAULT_REDIRECT_PATH);
 
         if (typeof token !== 'string' || !token) {
             return NextResponse.redirect(new URL('/magic-login?error=missing_token', url.origin), SEE_OTHER);

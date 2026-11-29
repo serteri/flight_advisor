@@ -100,6 +100,12 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         signIn: "/login",
     },
     callbacks: {
+        // Google accounts link to existing users by email, so only a verified
+        // Google address may sign in.
+        signIn({ account, profile }) {
+            if (account?.provider === "google") return profile?.email_verified === true
+            return true
+        },
         async session({ session, token }) {
             if (token.sub && session.user) {
                 session.user.id = token.sub;

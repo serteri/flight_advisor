@@ -3,6 +3,7 @@ import authConfig from "@/auth.config";
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { AUTH_SESSION_COOKIE, verifySessionCookieValue } from '@/lib/auth/magicLinkSession';
+import { safeRedirectPath } from '@/lib/auth/safeRedirect';
 import { canEnterDashboard } from '@/lib/auth/dashboardAccess';
 import { getMissingRequiredEnv } from '@/lib/config/runtimeEnv';
 
@@ -107,8 +108,9 @@ export default auth((req) => {
 
     if (isLogin && isLoggedIn) {
         const callbackUrl = req.nextUrl.searchParams.get('callbackUrl');
-        if (callbackUrl && callbackUrl.startsWith('/')) {
-            return NextResponse.redirect(new URL(callbackUrl, origin));
+        const target = safeRedirectPath(callbackUrl, '');
+        if (target) {
+            return NextResponse.redirect(new URL(target, origin));
         }
 
         const dashboardUrl = new URL(`${localePrefix}/dashboard`, origin);

@@ -537,6 +537,7 @@
     }
   },
   "Auth": {
+    "emailLink": "Continue with an email link",
     "title": "Welcome Back",
     "subtitle": "Sign in to your account",
     "registerTitle": "Create Account",

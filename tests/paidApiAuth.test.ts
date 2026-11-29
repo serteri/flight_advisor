@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 // Regression guard: every API route that reaches the paid Amadeus client must
@@ -17,8 +17,10 @@ function routeFiles(dir: string): string[] {
 const amadeusRoutes = routeFiles(path.join(process.cwd(), 'app', 'api'))
     .filter((file) => /@\/lib\/amadeus|getAmadeusClient|services\/flight\/(booking|schedule|seatmap)/.test(readFileSync(file, 'utf8')));
 
-test('Amadeus-backed API routes exist (guard is actually checking something)', () => {
-    assert.ok(amadeusRoutes.length >= 5, `found ${amadeusRoutes.length}`);
+test('the unused paid and geo-proxy routes stay removed', () => {
+    for (const route of ['flights/seat-map', 'flights/validate-pnr', 'flights/verify-schedule', 'cf-geo', 'ip-geo', 'geo/detect', 'detect-city', 'reverse']) {
+        assert.equal(existsSync(path.join('app', 'api', route, 'route.ts')), false, route);
+    }
 });
 
 for (const file of amadeusRoutes) {

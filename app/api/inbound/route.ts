@@ -24,6 +24,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { prisma } from '@/lib/prisma';
+import { isInboundEmailEnabled } from '@/lib/featureFlags';
 import {
   extractSvixHeaders,
   verifyResendSignature,
@@ -168,6 +169,12 @@ async function upsertMonitoredTrip({
 // ─── Route Handler ─────────────────────────────────────────────────────────────
 
 export async function POST(request: NextRequest) {
+  // Disabled by default: a forged sender address could create trips for another
+  // user, outside the plan limit and without consent.
+  if (!isInboundEmailEnabled()) {
+    return NextResponse.json({ error: 'Inbound email is disabled' }, { status: 503 });
+  }
+
   let rawBody: string;
 
   try {

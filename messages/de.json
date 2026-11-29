@@ -537,6 +537,7 @@
     }
   },
   "Auth": {
+    "emailLink": "Mit E-Mail-Link fortfahren",
     "title": "Willkommen zurück",
     "subtitle": "Melden Sie sich bei Ihrem Konto an",
     "registerTitle": "Konto erstellen",
