@@ -156,8 +156,8 @@ export function scheduleState(trip: TripStateLike, hasScheduleChangeEvent: boole
 export type EventPriority = 'CRITICAL' | 'IMPORTANT' | 'INFO';
 
 const SYSTEM_EVENT_TYPES = new Set(['PROVIDER_UNAVAILABLE', 'CHECK_DELAYED', 'MONITORING_RECOVERED', 'MONITORING_STALE', 'STATUS_UNAVAILABLE']);
-const FLIGHT_CHANGE_TYPES = new Set(['DELAY_DETECTED', 'CANCELLATION_DETECTED', 'GATE_CHANGE', 'TERMINAL_CHANGE', 'CONNECTION_RISK', 'EQUIPMENT_CHANGE']);
-const SCHEDULE_CHANGE_TYPES = new Set(['GATE_CHANGE', 'TERMINAL_CHANGE']);
+const FLIGHT_CHANGE_TYPES = new Set(['DELAY_DETECTED', 'CANCELLATION_DETECTED', 'SCHEDULE_CHANGE', 'GATE_CHANGE', 'TERMINAL_CHANGE', 'CONNECTION_RISK', 'EQUIPMENT_CHANGE']);
+const SCHEDULE_CHANGE_TYPES = new Set(['SCHEDULE_CHANGE', 'GATE_CHANGE', 'TERMINAL_CHANGE']);
 
 export const isSystemEventType = (eventType: string | null | undefined): boolean => SYSTEM_EVENT_TYPES.has(eventType ?? '');
 export const isFlightChangeEventType = (eventType: string | null | undefined): boolean => FLIGHT_CHANGE_TYPES.has(eventType ?? '');
@@ -299,7 +299,7 @@ export function latestMeaningfulChange(trip: ChangeTripLike, now: Date = new Dat
             facts = { ...facts, minutes: Math.max(trip.snapshot?.delayMinutes ?? 0, 0) || facts.minutes };
         } else if (facts.kind === 'CANCELLATION') {
             if (state === 'ON_TIME' || state === 'DELAYED') continue;
-        } else if (now.getTime() - detectedAt.getTime() > GATE_CHANGE_RELEVANT_MS) {
+        } else if (facts.kind !== 'SCHEDULE_CHANGE' && now.getTime() - detectedAt.getTime() > GATE_CHANGE_RELEVANT_MS) {
             continue;
         }
         if (classifyChange(facts) === 'INFO' && facts.kind !== 'GATE_CHANGE' && facts.kind !== 'TERMINAL_CHANGE') continue;

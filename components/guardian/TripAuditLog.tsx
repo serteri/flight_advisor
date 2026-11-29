@@ -20,6 +20,7 @@ type TripAuditLogProps = {
 const DISRUPTION_TYPES = new Set([
     'DELAY_DETECTED',
     'CANCELLATION_DETECTED',
+    'SCHEDULE_CHANGE',
     'GATE_CHANGE',
     'TERMINAL_CHANGE',
     'CONNECTION_RISK',
