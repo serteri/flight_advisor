@@ -8,8 +8,8 @@
 //      provider calls (./anonLookupCap.ts) - cached answers stay free
 //   4. the monthly quota: when it is critical the lookup is skipped (FORM_LOOKUP
 //      is only allowed below 95 %), and any provider failure is not an error
-// None of the failure modes blocks the form: SKIPPED / RATE_LIMITED mean "carry
-// on as before, verify after opt-in". Only a definitive NOT_FOUND blocks, and
+// None of the failure modes blocks the form: SKIPPED / RATE_LIMITED /
+// ANON_LIMIT_REACHED mean "carry on as before, verify after opt-in". Only a definitive NOT_FOUND blocks, and
 // only close to departure (≤7 days — see lib/guardian/flightVerification.ts).
 //
 // Storage and the provider are injected so the logic is testable without them.
@@ -46,7 +46,9 @@ export type FormLookupResponse =
     | { status: 'NOT_FOUND'; blocking: boolean; cached: boolean }
     // Carry on as today: no lookup happened (quota) or the provider failed.
     | { status: 'SKIPPED'; reason: 'QUOTA' | 'UNAVAILABLE' }
-    | { status: 'RATE_LIMITED' };
+    | { status: 'RATE_LIMITED' }
+    // The global cap for visitors who are not signed in is used up.
+    | { status: 'ANON_LIMIT_REACHED' };
 
 /** Departure is only known as a date here; the lifecycle assumes 12:00 UTC for those. */
 export const departureFromDate = (date: string): Date => new Date(`${date}T12:00:00.000Z`);
@@ -81,16 +83,17 @@ export async function runFormLookup(
     }
 
     if (input.anonymous !== false) {
-        let allowed = false;
+        let allowed: boolean;
         try {
             allowed = await deps.reserveAnonymousLookup(now);
         } catch (error) {
             // Fail closed: without the counter there is no provider call.
             console.error('[FormLookup] anonymous cap unavailable', error);
+            return { status: 'SKIPPED', reason: 'QUOTA' };
         }
         if (!allowed) {
             console.warn(`[FormLookup] ${flightNumber} ${date}: anonymous lookup cap reached - form continues without verification`);
-            return { status: 'SKIPPED', reason: 'QUOTA' };
+            return { status: 'ANON_LIMIT_REACHED' };
         }
     }
 
