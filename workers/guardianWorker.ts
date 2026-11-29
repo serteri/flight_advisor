@@ -28,13 +28,16 @@ import {
     segmentFlightNumber,
 } from "@/lib/guardian/tripLifecycle";
 import { isFlightNotFound } from "@/lib/guardian/flightNotFound";
-import { DELAY_BUCKETS, getDelayBucket } from "@/lib/guardian/disruptionContent";
+import { DELAY_BUCKETS, classifyChange, getDelayBucket } from "@/lib/guardian/disruptionContent";
+import { detectScheduleChange, scheduleEventPayload, type ScheduleChangeResult } from "@/lib/guardian/scheduleChange";
+import { factsFromEvent } from "@/lib/guardian/notificationPolicy";
+import { compareAirportField } from "@/lib/guardian/airportFields";
 import { verifyCheckOutcome } from "@/lib/guardian/flightVerification";
 import { classifyLookupFailure, shouldRetry, MAX_CHECK_RETRIES } from "@/lib/guardian/failureClass";
 import { formatFailure } from "@/lib/guardian/failureText";
 import { trackGuardianEvent } from "@/lib/analytics/guardianEvents";
 
-export type GuardianEventType = 'DELAY' | 'GATE_CHANGE' | 'CANCELLED' | 'DATA_ISSUE' | 'EQUIPMENT_CHANGE';
+export type GuardianEventType = 'DELAY' | 'GATE_CHANGE' | 'CANCELLED' | 'DATA_ISSUE' | 'EQUIPMENT_CHANGE' | 'SCHEDULE_CHANGE';
 export type GuardianEventSeverity = 'low' | 'medium' | 'high';
 
 export interface GuardianEvent {
@@ -88,6 +91,7 @@ const buildEventId = (tripId: string, eventType: GuardianEventType, subType: str
 const mapGuardianEventType = (eventType: GuardianEventType, subType?: string): MonitoringEventType => {
     if (eventType === 'DELAY') return 'DELAY_DETECTED';
     if (eventType === 'CANCELLED') return 'CANCELLATION_DETECTED';
+    if (eventType === 'SCHEDULE_CHANGE') return 'SCHEDULE_CHANGE';
     if (eventType === 'GATE_CHANGE') {
         return subType?.includes('terminal') ? 'TERMINAL_CHANGE' : 'GATE_CHANGE';
     }
@@ -323,7 +327,28 @@ async function runLeasedCheck(ctx: {
         }
     }
 
-    const events = await deriveAndDispatchEvents({ trip, segment, flight, routeUnknown: applied.routeUnknown, now });
+    // Schedule change: previous VERIFIED schedule vs the provider's current one (original kept for totals).
+    const scheduleChange = detectScheduleChange({
+        previous: { departureUtc: applied.previous.departureUtc, arrivalUtc: applied.previous.arrivalUtc, origin: applied.previous.origin, destination: applied.previous.destination },
+        current: {
+            departureUtc: flight.scheduledDepartureUtc, arrivalUtc: flight.scheduledArrivalUtc,
+            origin: flight.origin.iata, destination: flight.destination.iata,
+        },
+        original: { departureUtc: applied.previous.originalDepartureUtc, arrivalUtc: applied.previous.originalArrivalUtc },
+        originTimeZone: flight.origin.timeZone,
+        destinationTimeZone: flight.destination.timeZone,
+    });
+    if (scheduleChange?.airportChange) {
+        // A real airport change: store the new airport once so it is not re-reported on every check.
+        const { which, to } = scheduleChange.airportChange;
+        const nextOrigin = which === 'origin' ? to : segment.origin;
+        const nextDestination = which === 'destination' ? to : segment.destination;
+        await prisma.flightSegment.update({ where: { id: segment.id }, data: { origin: nextOrigin, destination: nextDestination } });
+        await prisma.monitoredTrip.update({ where: { id: trip.id }, data: { routeLabel: `${nextOrigin} ➝ ${nextDestination}` } });
+        segment = { ...segment, origin: nextOrigin, destination: nextDestination };
+    }
+
+    const events = await deriveAndDispatchEvents({ trip, segment, flight, routeUnknown: applied.routeUnknown, now, scheduleChange });
 
     // After a detected cancellation, further provider checks cannot change the
     // outcome — cancel them to save quota; COMPLETE still closes the trip.
@@ -363,6 +388,7 @@ async function deriveAndDispatchEvents(ctx: {
     flight: NormalizedFlight;
     routeUnknown: boolean;
     now: Date;
+    scheduleChange?: ScheduleChangeResult | null;
 }) {
     const { trip, segment, flight, routeUnknown } = ctx;
 
@@ -390,6 +416,8 @@ async function deriveAndDispatchEvents(ctx: {
         status: previousState.status as string,
         departureGate: previousState.departureGate as string | null,
         arrivalGate: previousState.arrivalGate as string | null,
+        departureTerminal: (previousState.departureTerminal ?? null) as string | null,
+        arrivalTerminal: (previousState.arrivalTerminal ?? null) as string | null,
         dataQuality: previousState.dataQuality as string,
         statusDetail: previousState.statusDetail as string | null,
         gateDetail: previousState.gateDetail as string | null,
@@ -456,7 +484,11 @@ async function deriveAndDispatchEvents(ctx: {
                     ? 'Latest check identified a gate change'
                     : lifecycleEventType === 'EQUIPMENT_CHANGE'
                         ? 'Aircraft type changed'
-                        : 'Monitoring status currently unavailable';
+                        : lifecycleEventType === 'SCHEDULE_CHANGE'
+                            ? 'Latest check identified a schedule change'
+                            : lifecycleEventType === 'TERMINAL_CHANGE'
+                                ? 'Latest check identified a terminal change'
+                                : 'Monitoring status currently unavailable';
         const message = lifecycleEventType === 'EQUIPMENT_CHANGE'
             ? `Aircraft changed from ${event.previous ?? 'Unknown'} to ${(event.current as any)?.aircraftType ?? 'Unknown'}.`
             : lifecycleEventType === 'STATUS_UNAVAILABLE'
@@ -672,6 +704,7 @@ async function deriveAndDispatchEvents(ctx: {
         newSnapshot.statusDetail = buildStatusDetail({
             status: computedStatus,
             delay: explicitDelayMinutes,
+            final: flight.status === 'landed' ? true : undefined,
             schedArr: flight.scheduledArrivalUtc,
             estArr: bestArrivalEstimateUtc(flight),
             source: flight.source,
@@ -690,6 +723,7 @@ async function deriveAndDispatchEvents(ctx: {
                 previous: `${previousState.delayMinutes}min`,
                 current: {
                     delayMinutes: explicitDelayMinutes,
+                    final: flight.status === 'landed',
                     bucket: currBucket,
                     compensation,
                     ...flightContext,
@@ -709,13 +743,14 @@ async function deriveAndDispatchEvents(ctx: {
     }
 
     if (computedStatus !== 'UNKNOWN') {
-        const gateChanged =
-            (newDepGate && newDepGate !== previousState.departureGate && previousState.departureGate !== null) ||
-            (newArrGate && newArrGate !== previousState.arrivalGate && previousState.arrivalGate !== null);
+        // null -> 17 is a gate being ASSIGNED, not changed: only two verified values that differ are a change.
+        const depGateChange = compareAirportField(previousState.departureGate, newDepGate);
+        const arrGateChange = compareAirportField(previousState.arrivalGate, newArrGate);
+        const gateChanged = depGateChange === 'CHANGED' || arrGateChange === 'CHANGED';
 
         if (gateChanged) {
-            const changedDeparture = newDepGate !== previousState.departureGate;
-            const changedArrival = newArrGate !== previousState.arrivalGate;
+            const changedDeparture = depGateChange === 'CHANGED';
+            const changedArrival = arrGateChange === 'CHANGED';
             const gateSubType = changedDeparture && changedArrival
                 ? 'gate_change_both'
                 : changedDeparture
@@ -741,6 +776,31 @@ async function deriveAndDispatchEvents(ctx: {
                 currentArrivalGate: newArrGate,
             });
         }
+        // Departure terminal: persisted and compared like the gate (provider data, nullable).
+        const newDepTerminal = flight.departureTerminal ?? previousState.departureTerminal ?? null;
+        const newArrTerminal = flight.arrivalTerminal ?? previousState.arrivalTerminal ?? null;
+        if (compareAirportField(previousState.departureTerminal, newDepTerminal) === 'CHANGED') {
+            const termDepartureIso = flight.scheduledDepartureUtc ?? segment.scheduledDepartureUtc?.toISOString() ?? null;
+            const termDepartureMs = termDepartureIso ? Date.parse(termDepartureIso) : NaN;
+            await queueDispatch({
+                type: 'GATE_CHANGE',
+                lifecycleEventType: 'TERMINAL_CHANGE',
+                subType: 'terminal_change_departure',
+                severity: 'high',
+                previous: { terminal: previousState.departureTerminal },
+                current: {
+                    terminal: newDepTerminal,
+                    hoursToDeparture: Number.isNaN(termDepartureMs) ? null : Math.round(((termDepartureMs - ctx.now.getTime()) / 3_600_000) * 10) / 10,
+                    ...flightContext,
+                },
+            }, {
+                transition: transitionMarker,
+                previousDepartureTerminal: previousState.departureTerminal,
+                currentDepartureTerminal: newDepTerminal,
+            });
+        }
+        newSnapshot.departureTerminal = newDepTerminal;
+        newSnapshot.arrivalTerminal = newArrTerminal;
         newSnapshot.departureGate = newDepGate;
         newSnapshot.arrivalGate = newArrGate;
         newSnapshot.gateDetail = `dep:${previousState.departureGate || 'N/A'}>${newDepGate || 'N/A'}|arr:${previousState.arrivalGate || 'N/A'}>${newArrGate || 'N/A'}`;
@@ -767,6 +827,28 @@ async function deriveAndDispatchEvents(ctx: {
                 currentAircraftType: incomingAircraft,
             });
         }
+    }
+
+    // Real schedule change (verified previous vs verified current). History keeps every
+    // recorded change; the notification policy decides whether the user hears about it.
+    // Not for a cancelled flight: the cancellation is the news, a second email about its times is noise.
+    if (ctx.scheduleChange && computedStatus !== 'CANCELLED') {
+        const payload = scheduleEventPayload(ctx.scheduleChange);
+        const facts = factsFromEvent({ type: 'SCHEDULE_CHANGE', current: payload });
+        const tier = facts ? classifyChange(facts) : 'INFO';
+        const leg = ctx.scheduleChange.primary;
+        await queueDispatch({
+            type: 'SCHEDULE_CHANGE',
+            subType: ctx.scheduleChange.airportChange ? 'schedule_airport_change' : `schedule_${leg?.part ?? 'departure'}`,
+            severity: tier === 'CRITICAL' ? 'high' : tier === 'IMPORTANT' ? 'medium' : 'low',
+            previous: { departureUtc: leg?.previousUtc ?? null, part: leg?.part ?? null },
+            current: { ...payload, ...flightContext },
+        }, {
+            part: leg?.part ?? null,
+            previousUtc: leg?.previousUtc ?? null,
+            currentUtc: leg?.currentUtc ?? null,
+            airportChange: ctx.scheduleChange.airportChange,
+        });
     }
 
     // Sticky: once the engine has said LIKELY_ELIGIBLE, keep the flag.

@@ -9,6 +9,7 @@ import { prisma } from '@/lib/prisma';
 import { trackGuardianEvent } from '@/lib/analytics/guardianEvents';
 import type { NormalizedFlight } from '@/lib/flightData/aerodatabox';
 import { lookupFlight, type FlightLookupResult } from '@/lib/flightData/client';
+import { actualArrivalUtc, actualDepartureUtc } from '@/lib/flightData/aerodatabox';
 import { MAX_CALLS_PER_TRIP, type CheckKind } from '@/lib/flightData/quotaPolicy';
 import {
     monitoringEndsAt,
@@ -37,6 +38,8 @@ export interface SegmentLike {
     arrivalDate: Date;
     scheduledDepartureUtc: Date | null;
     scheduledArrivalUtc: Date | null;
+    originalScheduledDepartureUtc?: Date | null;
+    originalScheduledArrivalUtc?: Date | null;
 }
 
 export const segmentFlightNumber = (segment: SegmentLike) =>
@@ -88,6 +91,15 @@ export interface AppliedFlightData {
     segment: SegmentLike;
     routeUnknown: boolean;
     scheduleChanged: boolean;
+    /** The stored schedule BEFORE this observation (verified: only ever written from provider data). */
+    previous: {
+        departureUtc: Date | null;
+        arrivalUtc: Date | null;
+        origin: string;
+        destination: string;
+        originalDepartureUtc: Date | null;
+        originalArrivalUtc: Date | null;
+    };
 }
 
 // Writes provider route + scheduled times to the segment and the trip. The
@@ -112,6 +124,20 @@ export async function applyFlightDataToTrip(
         : segment.destination;
     const routeUnknown = isUnknownIata(origin) || isUnknownIata(destination);
 
+    const previous = {
+        departureUtc: segment.scheduledDepartureUtc,
+        arrivalUtc: segment.scheduledArrivalUtc,
+        origin: segment.origin,
+        destination: segment.destination,
+        originalDepartureUtc: segment.originalScheduledDepartureUtc ?? null,
+        originalArrivalUtc: segment.originalScheduledArrivalUtc ?? null,
+    };
+    // The ORIGINAL schedule is kept once and never overwritten: the first verified value we hold.
+    const originalDeparture = previous.originalDepartureUtc ? null : (segment.scheduledDepartureUtc ?? nextDeparture);
+    const originalArrival = previous.originalArrivalUtc ? null : (segment.scheduledArrivalUtc ?? nextArrival);
+    const departedAt = actualDepartureUtc(flight);
+    const arrivedAt = actualArrivalUtc(flight);
+
     const updatedSegment = await prisma.flightSegment.update({
         where: { id: segment.id },
         data: {
@@ -119,6 +145,10 @@ export async function applyFlightDataToTrip(
             destination,
             ...(nextDeparture ? { scheduledDepartureUtc: nextDeparture } : {}),
             ...(nextArrival ? { scheduledArrivalUtc: nextArrival, arrivalDate: nextArrival } : {}),
+            ...(originalDeparture ? { originalScheduledDepartureUtc: originalDeparture } : {}),
+            ...(originalArrival ? { originalScheduledArrivalUtc: originalArrival } : {}),
+            ...(departedAt ? { actualDepartureUtc: new Date(departedAt) } : {}),
+            ...(arrivedAt ? { actualArrivalUtc: new Date(arrivedAt) } : {}),
         },
     });
 
@@ -132,7 +162,7 @@ export async function applyFlightDataToTrip(
         },
     });
 
-    return { segment: updatedSegment, routeUnknown, scheduleChanged: changed };
+    return { segment: updatedSegment, routeUnknown, scheduleChanged: changed, previous };
 }
 
 // Cancels the pending regular plan and schedules a fresh one from `schedule`.
