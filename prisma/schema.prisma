@@ -108,6 +108,9 @@ model NotificationPreference {
   priceDropAlerts  Boolean @default(true)
   disruptionAlerts Boolean @default(true)
   weeklySummary    Boolean @default(false)
+  // Guardian: enforced by the notifier (delay/cancellation = disruptionAlerts).
+  scheduleChangeAlerts Boolean @default(true)
+  gateAlerts           Boolean @default(true)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -685,6 +688,12 @@ model FlightSegment {
   scheduledDepartureUtc DateTime?
   scheduledArrivalUtc   DateTime?
 
+  // First verified schedule (set once, never overwritten) and reported actuals.
+  originalScheduledDepartureUtc DateTime?
+  originalScheduledArrivalUtc   DateTime?
+  actualDepartureUtc            DateTime?
+  actualArrivalUtc              DateTime?
+
   // Aircraft Details
   aircraftType  String?  // "77W"
 
@@ -786,6 +795,7 @@ enum MonitoringEventType {
   CHECK_DELAYED
   MONITORING_RECOVERED
   EQUIPMENT_CHANGE
+  SCHEDULE_CHANGE
 }
 
 enum AlertSourceType {
@@ -900,6 +910,8 @@ model TripSnapshot {
   dataQuality    String   @default("UNKNOWN") // "HIGH", "LOW", "UNKNOWN"
   departureGate  String?
   arrivalGate    String?
+  departureTerminal String?
+  arrivalTerminal   String?
   statusDetail   String?
   gateDetail     String?
   lastEventId    String?

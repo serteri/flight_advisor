@@ -1,0 +1,1 @@
+ALTER TYPE "MonitoringEventType" ADD VALUE 'SCHEDULE_CHANGE';

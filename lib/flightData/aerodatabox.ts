@@ -55,6 +55,7 @@ export interface NormalizedAirport {
     countryCode: string | null;
     lat: number | null;
     lon: number | null;
+    timeZone?: string | null;
 }
 
 export interface NormalizedFlight {
@@ -113,6 +114,7 @@ const normalizeAirport = (airport?: AdbAirport): NormalizedAirport => ({
     countryCode: airport?.countryCode ? airport.countryCode.toUpperCase() : null,
     lat: typeof airport?.location?.lat === 'number' ? airport.location.lat : null,
     lon: typeof airport?.location?.lon === 'number' ? airport.location.lon : null,
+    timeZone: airport?.timeZone ?? null,
 });
 
 // The leg a trip was registered on (airports as stored on the trip segment).
@@ -193,8 +195,23 @@ export function parseAeroDataBoxResponse(
     };
 }
 
-// Best current estimate of the arrival instant (actual > predicted > scheduled).
+// The reported ACTUAL arrival, only once the flight has landed (revisedTime for arrived
+// flights, otherwise the touchdown time). Null before landing: estimates are not actuals.
+export function actualArrivalUtc(flight: NormalizedFlight): string | null {
+    return flight.status === 'landed' ? flight.revisedArrivalUtc || flight.runwayArrivalUtc : null;
+}
+
+// The reported ACTUAL departure (takeoff time, or revisedTime for a flight that has left).
+export function actualDepartureUtc(flight: NormalizedFlight): string | null {
+    if (flight.runwayDepartureUtc) return flight.runwayDepartureUtc;
+    return flight.status === 'active' || flight.status === 'landed' ? flight.revisedDepartureUtc : null;
+}
+
+// Best current estimate of the arrival instant. Once landed the actual arrival is
+// authoritative (final delay); before that: revised > predicted > runway > scheduled.
 export function bestArrivalEstimateUtc(flight: NormalizedFlight): string | null {
+    const actual = actualArrivalUtc(flight);
+    if (actual) return actual;
     return flight.revisedArrivalUtc || flight.predictedArrivalUtc || flight.runwayArrivalUtc || flight.scheduledArrivalUtc;
 }
 

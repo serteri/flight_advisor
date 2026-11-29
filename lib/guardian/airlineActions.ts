@@ -1,33 +1,37 @@
 // lib/guardian/airlineActions.ts
 //
 // Official airline pages a notification may link to. Built ONLY from URLs already
-// present in lib/airlineClaimPortals.ts; nothing is invented. Those pages are
-// support / feedback / booking-management pages (the file does not hold per-airline
-// "manage booking" or "flight status" deep links, except British Airways), so the
-// link is labelled for what it is. An airline without a verified URL gets no link:
-// the guidance text then names the airline and its app instead.
+// present in lib/airlineClaimPortals.ts; nothing is invented. Each URL is classified
+// by what its address says it is, and labelled as exactly that: a complaint or
+// feedback page is never presented as "Manage booking" or "Support". The data holds
+// no flight-status URL for any airline.
 
 import { getAirlineClaimPortal } from '@/lib/airlineClaimPortals';
 
 export interface AirlineActions {
     airlineName: string | null;
-    /** Verified manage-booking page, only where the existing data says so. */
     manageBookingUrl: string | null;
-    /** Verified official support/contact page. */
+    flightStatusUrl: string | null;
     supportUrl: string | null;
-    supportLabel: string | null;
+    claimUrl: string | null;
+    /** The one link to show, best first: manage booking, support, claims/feedback. */
+    link: { url: string; label: string } | null;
 }
 
 const MANAGE_BOOKING = /managebooking|manage-booking/i;
+const CLAIM_PAGE = /complain|complaint|feedback|claim|passenger-right/i;
 
 export function airlineActions(airlineCode: string | null | undefined, providerName?: string | null): AirlineActions {
     const portal = getAirlineClaimPortal(airlineCode);
-    if (!portal) return { airlineName: providerName?.trim() || null, manageBookingUrl: null, supportUrl: null, supportLabel: null };
-    const isManage = MANAGE_BOOKING.test(portal.url);
-    return {
-        airlineName: portal.name,
-        manageBookingUrl: isManage ? portal.url : null,
-        supportUrl: portal.url,
-        supportLabel: isManage ? `Manage booking with ${portal.name}` : `Open ${portal.name} support`,
-    };
+    const none = { manageBookingUrl: null, flightStatusUrl: null, supportUrl: null, claimUrl: null, link: null };
+    if (!portal) return { airlineName: providerName?.trim() || null, ...none };
+
+    const { name, url } = portal;
+    if (MANAGE_BOOKING.test(url)) {
+        return { airlineName: name, ...none, manageBookingUrl: url, link: { url, label: `Manage booking with ${name}` } };
+    }
+    if (CLAIM_PAGE.test(url)) {
+        return { airlineName: name, ...none, claimUrl: url, link: { url, label: `${name} feedback and claims page` } };
+    }
+    return { airlineName: name, ...none, supportUrl: url, link: { url, label: `Contact ${name}` } };
 }

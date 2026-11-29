@@ -29,12 +29,32 @@ export const GATE_NOTIFY_WITHIN_HOURS = 6; // gate/terminal changes further out 
 export const SCHEDULE_NOTIFY_MIN = 30;
 export const SCHEDULE_CRITICAL_MIN = 180;
 
+/** Tiers of TOTAL schedule shift (vs the original schedule) a user is told about. */
+export const SCHEDULE_TIERS = [30, 60, 120, 180] as const;
+export const scheduleTier = (minutes: number): number => {
+    const m = Math.abs(minutes);
+    let tier = 0;
+    for (const t of SCHEDULE_TIERS) if (m >= t) tier = t;
+    return tier;
+};
+
 export type ChangeFacts =
-    | { kind: 'DELAY'; minutes: number; previousMinutes: number }
+    | { kind: 'DELAY'; minutes: number; previousMinutes: number; final?: boolean }
     | { kind: 'CANCELLATION' }
     | { kind: 'GATE_CHANGE'; from: string | null; to: string | null; which: 'departure' | 'arrival'; hoursToDeparture: number | null }
     | { kind: 'TERMINAL_CHANGE'; from: string | null; to: string | null; hoursToDeparture: number | null }
-    | { kind: 'SCHEDULE_CHANGE'; shiftMinutes: number; from?: string | null; to?: string | null; airportOrDateChanged?: boolean };
+    | {
+        kind: 'SCHEDULE_CHANGE';
+        part?: 'departure' | 'arrival';
+        shiftMinutes: number;                 // previous verified -> current verified (signed)
+        originalShiftMinutes?: number | null; // original -> current (signed); the total the user cares about
+        previousShiftMinutes?: number | null; // original -> previous (signed): what was already reported
+        original?: string | null;             // local wall-clock labels
+        from?: string | null;                 // previous
+        to?: string | null;                   // current
+        airportOrDateChanged?: boolean;
+        airportChange?: { which: 'origin' | 'destination'; from: string; to: string };
+    };
 
 export interface FlightIdentity {
     flightNumber: string | null;      // "QF549"
@@ -63,7 +83,8 @@ export function classifyChange(facts: ChangeFacts): ChangeSeverity {
             return facts.hoursToDeparture !== null && facts.hoursToDeparture >= 0 && facts.hoursToDeparture <= GATE_NOTIFY_WITHIN_HOURS
                 ? 'IMPORTANT' : 'INFO';
         case 'SCHEDULE_CHANGE': {
-            const shift = Math.abs(facts.shiftMinutes);
+            // Judged by the total shift from the ORIGINAL schedule when known.
+            const shift = Math.abs(facts.originalShiftMinutes ?? facts.shiftMinutes);
             if (facts.airportOrDateChanged || shift >= SCHEDULE_CRITICAL_MIN) return 'CRITICAL';
             return shift >= SCHEDULE_NOTIFY_MIN ? 'IMPORTANT' : 'INFO';
         }
@@ -78,6 +99,10 @@ export function classifyChange(facts: ChangeFacts): ChangeSeverity {
 export function isNotifiable(facts: ChangeFacts): boolean {
     if (classifyChange(facts) === 'INFO') return false;
     if (facts.kind === 'DELAY') return getDelayBucket(facts.minutes) > getDelayBucket(facts.previousMinutes);
+    if (facts.kind === 'SCHEDULE_CHANGE' && !facts.airportOrDateChanged) {
+        // Only a step into a higher tier of total shift is news; 18:50 -> 18:52 is not.
+        return scheduleTier(facts.originalShiftMinutes ?? facts.shiftMinutes) > scheduleTier(facts.previousShiftMinutes ?? 0);
+    }
     return true;
 }
 
@@ -89,6 +114,7 @@ export interface ChangeDescription {
     before: string | null;
     now: string | null;
     delta: string | null;
+    original?: string | null;
 }
 
 const min = (n: number) => `${n} minute${n === 1 ? '' : 's'}`;
@@ -98,8 +124,10 @@ export function describeChange(facts: ChangeFacts, flight: FlightIdentity): Chan
     switch (facts.kind) {
         case 'DELAY':
             return {
-                headline: 'Arrival delay detected',
-                whatChanged: `${f} is now expected to arrive ${min(facts.minutes)} later than scheduled.`,
+                headline: facts.final ? 'Final arrival delay' : 'Arrival delay detected',
+                whatChanged: facts.final
+                    ? `${f} arrived ${min(facts.minutes)} later than scheduled.`
+                    : `${f} is now expected to arrive ${min(facts.minutes)} later than scheduled.`,
                 before: facts.previousMinutes > 0 ? `${min(facts.previousMinutes)} late` : 'On schedule',
                 now: `${min(facts.minutes)} late`,
                 delta: `+${min(facts.minutes)}`,
@@ -136,16 +164,29 @@ export function describeChange(facts: ChangeFacts, flight: FlightIdentity): Chan
             };
         }
         case 'SCHEDULE_CHANGE': {
-            const shift = Math.abs(facts.shiftMinutes);
-            const direction = facts.shiftMinutes < 0 ? 'earlier' : 'later';
+            const part = facts.part === 'arrival' ? 'arrival' : 'departure';
+            if (facts.airportChange) {
+                const ac = facts.airportChange;
+                return {
+                    headline: 'Airport changed',
+                    whatChanged: `${ac.which === 'origin' ? 'Departure' : 'Arrival'} airport changed from ${ac.from} to ${ac.to}.`,
+                    before: ac.from,
+                    now: ac.to,
+                    delta: null,
+                };
+            }
+            const total = facts.originalShiftMinutes ?? facts.shiftMinutes;
+            const direction = total < 0 ? 'earlier' : 'later';
+            const sign = total < 0 ? '-' : '+';
             return {
                 headline: 'Schedule changed',
                 whatChanged: facts.from && facts.to
-                    ? `Scheduled departure changed from ${facts.from} to ${facts.to}.`
-                    : `Scheduled departure moved ${min(shift)} ${direction}.`,
+                    ? `Scheduled ${part} changed from ${facts.from} to ${facts.to}.`
+                    : `Scheduled ${part} moved ${min(Math.abs(total))} ${direction}.`,
                 before: facts.from ?? null,
                 now: facts.to ?? null,
-                delta: `${facts.shiftMinutes < 0 ? '-' : '+'}${min(shift)}`,
+                delta: `${sign}${min(Math.abs(total))}${facts.originalShiftMinutes != null ? ' from original' : ''}`,
+                original: facts.original && facts.original !== facts.from ? facts.original : null,
             };
         }
     }
@@ -207,6 +248,13 @@ export function actionGuidance(facts: ChangeFacts | null, airlineName?: string |
                 steps: [`Allow extra time to reach the new terminal and verify the terminal in ${theApp}.`],
             };
         case 'SCHEDULE_CHANGE':
+            if (facts.airportChange) {
+                return {
+                    required: true,
+                    summary: 'Airport changed: verify before travelling',
+                    steps: [`Confirm the new airport with ${withAirline} before you travel, and adjust your plans.`],
+                };
+            }
             return {
                 required: classifyChange(facts) !== 'INFO',
                 summary: classifyChange(facts) !== 'INFO' ? 'Check airline update' : 'No action needed',
@@ -240,10 +288,10 @@ export function emailSubject(facts: ChangeFacts, flight: FlightIdentity): string
     const f = flightLabel(flight);
     switch (facts.kind) {
         case 'CANCELLATION': return `${f} has been cancelled`;
-        case 'DELAY': return `${f} delayed by ${min(facts.minutes)}`;
+        case 'DELAY': return facts.final ? `${f} arrived ${min(facts.minutes)} late` : `${f} delayed by ${min(facts.minutes)}`;
         case 'GATE_CHANGE': return facts.to ? `${f} gate changed to ${facts.to}` : `${f} gate changed`;
         case 'TERMINAL_CHANGE': return facts.to ? `${f} terminal changed to ${facts.to}` : `${f} terminal changed`;
-        case 'SCHEDULE_CHANGE': return `${f} schedule changed`;
+        case 'SCHEDULE_CHANGE': return facts.airportChange ? `${f} airport changed` : `${f} schedule changed`;
     }
 }
 
