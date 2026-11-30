@@ -14,6 +14,7 @@ export interface OpsFlightInput {
     driverName: string | null;
     driverPhone: string | null;
     pickupNote: string | null;
+    alertEmail: string | null;
 }
 
 export type OpsValidation =
@@ -21,6 +22,7 @@ export type OpsValidation =
     | { ok: false; field: string; code: string; error: string };
 
 export const LIMITS = { guestName: 80, driverName: 80, driverPhone: 30, pickupNote: 300 } as const;
+const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
 const PHONE_RE = /^\+?[\d\s().-]{5,29}$/;
 
 // eslint-disable-next-line no-control-regex
@@ -72,5 +74,12 @@ export function validateOpsFlightInput(body: unknown, now: Date = new Date()): O
         return { ok: false, field: 'driverPhone', code: 'INVALID_PHONE', error: 'Invalid phone number' };
     }
 
-    return { ok: true, value: { flightNumber: parsed.full, flightDate: date, arrivalAirport, ...fields } };
+    let alertEmail: string | null = null;
+    if (b.alertEmail !== undefined && b.alertEmail !== null && b.alertEmail !== '') {
+        const email = typeof b.alertEmail === 'string' ? b.alertEmail.trim().toLowerCase() : '';
+        if (email.length > 254 || !EMAIL_RE.test(email)) return { ok: false, field: 'alertEmail', code: 'INVALID_EMAIL', error: 'Invalid alert email address' };
+        alertEmail = email;
+    }
+
+    return { ok: true, value: { flightNumber: parsed.full, flightDate: date, arrivalAirport, alertEmail, ...fields } };
 }

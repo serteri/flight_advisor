@@ -21,7 +21,7 @@ export default function AddFlightModal({ onClose, onAdded }: { onClose: () => vo
         e.preventDefault();
         setBusy(true); setError(null); setFields({});
         const form = new FormData(e.currentTarget);
-        const body = Object.fromEntries(['flightNumber', 'flightDate', 'arrivalAirport', 'guestName', 'driverName', 'driverPhone', 'pickupNote'].map((k) => [k, String(form.get(k) ?? '')]));
+        const body = Object.fromEntries(['flightNumber', 'flightDate', 'arrivalAirport', 'guestName', 'driverName', 'driverPhone', 'pickupNote', 'alertEmail'].map((k) => [k, String(form.get(k) ?? '')]));
         try {
             const res = await fetch('/api/ops/flights', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
             const data = await res.json().catch(() => ({}));
@@ -73,6 +73,11 @@ export default function AddFlightModal({ onClose, onAdded }: { onClose: () => vo
                         {err('driverPhone')}
                     </label>
                 </div>
+                <p className="mt-1 text-xs text-slate-500">Driver phone in international format (+61…) to also text the driver on changes.</p>
+                <label className="mt-3 block text-sm font-medium text-slate-700">Alert email <span className="font-normal text-slate-500">(optional, defaults to your account email)</span>
+                    <input name="alertEmail" type="email" maxLength={254} className={input} />
+                    {err('alertEmail')}
+                </label>
                 <label className="mt-3 block text-sm font-medium text-slate-700">Pickup note
                     <textarea name="pickupNote" maxLength={300} rows={2} placeholder="Meet at arrivals, sign: SMITH" className={input} />
                     {err('pickupNote')}

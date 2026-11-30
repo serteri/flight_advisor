@@ -10,6 +10,7 @@ interface Flight {
     pickupNote: string | null; origin: string | null; destination: string | null;
     scheduledArrival: string | null; estimatedArrival: string | null; status: OpsStatus;
     terminal: string | null; gate: string | null; delayMinutes: number | null; shareToken: string; lastCheckedAt: string | null;
+    nextCheckAt: string | null; refreshAvailableAt: string | null; lastAlertedAt: string | null;
 }
 
 const timeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -21,6 +22,9 @@ export default function ArrivalsBoard() {
     const [adding, setAdding] = useState(false);
     const [notice, setNotice] = useState<string | null>(null);
     const [copied, setCopied] = useState<string | null>(null);
+    const [refreshing, setRefreshing] = useState<string | null>(null);
+    const [now, setNow] = useState(() => Date.now());
+    useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30_000); return () => clearInterval(t); }, []);
 
     const load = useCallback(async () => {
         try {
@@ -62,6 +66,24 @@ export default function ArrivalsBoard() {
         if (!window.confirm(`Remove ${f.flightNumber}${f.guestName ? ` (${f.guestName})` : ''}? Its driver link stops working.`)) return;
         const res = await fetch(`/api/ops/flights/${encodeURIComponent(f.id)}`, { method: 'DELETE' });
         if (res.ok) await load(); else setError('Could not remove the flight.');
+    }
+
+    async function refresh(f: Flight) {
+        setRefreshing(f.id);
+        setError(null);
+        try {
+            const res = await fetch(`/api/ops/flights/${encodeURIComponent(f.id)}/refresh`, { method: 'POST' });
+            if (res.status === 401) { window.location.assign('/login?callbackUrl=/ops'); return; }
+            const data = await res.json().catch(() => ({}));
+            if (res.status === 429) setNotice(data.error || 'Refreshed a moment ago. Try again in a few minutes.');
+            else if (!res.ok) setError(data.error || 'Could not refresh the flight.');
+            else setNotice(data.outcome?.facts === 'UNCHANGED_PROVIDER_ISSUE' ? 'Live flight data is unavailable right now. Showing the last known times.' : null);
+            await load();
+        } catch {
+            setError('Network problem. Please try again.');
+        } finally {
+            setRefreshing(null);
+        }
     }
 
     function added(r: AddResult) {
@@ -106,8 +128,25 @@ export default function ArrivalsBoard() {
                                             </div>
                                         </div>
                                         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-sm text-slate-600">
-                                            <span>{f.terminal ? `Terminal ${f.terminal}` : 'Terminal -'}{f.gate ? ` · Gate ${f.gate}` : ''}</span>
+                                            <span>
+                                                {f.terminal ? `Terminal ${f.terminal}` : 'Terminal -'}{f.gate ? ` · Gate ${f.gate}` : ''}
+                                                <span className="block text-xs text-slate-500">
+                                                    {f.lastCheckedAt ? `Checked ${clock(new Date(f.lastCheckedAt))}` : 'Not checked yet'}
+                                                    {f.nextCheckAt ? ` · next check ${clock(new Date(f.nextCheckAt))}` : (f.status === 'LANDED' || f.status === 'CANCELLED') ? ' · monitoring finished' : ''}
+                                                </span>
+                                            </span>
                                             <span className="flex gap-2">
+                                                {f.status !== 'LANDED' && f.status !== 'CANCELLED' && (() => {
+                                                    const wait = f.refreshAvailableAt ? new Date(f.refreshAvailableAt).getTime() - now : 0;
+                                                    return (
+                                                        <button
+                                                            onClick={() => refresh(f)}
+                                                            disabled={refreshing === f.id || wait > 0}
+                                                            title={wait > 0 ? `Available again at ${clock(new Date(f.refreshAvailableAt!))}` : 'Check this flight now'}
+                                                            className="rounded-md border border-slate-300 px-3 py-1.5 font-medium text-slate-800 hover:bg-slate-50 disabled:opacity-50"
+                                                        >{refreshing === f.id ? 'Refreshing…' : 'Refresh Now'}</button>
+                                                    );
+                                                })()}
                                                 <button onClick={() => copyLink(f)} className="rounded-md border border-slate-300 px-3 py-1.5 font-medium text-slate-800 hover:bg-slate-50">{copied === f.id ? 'Copied ✓' : 'Copy Driver Link'}</button>
                                                 <button onClick={() => remove(f)} aria-label={`Remove ${f.flightNumber}`} className="rounded-md px-3 py-1.5 font-medium text-red-700 hover:bg-red-50">Remove</button>
                                             </span>

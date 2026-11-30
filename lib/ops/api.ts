@@ -14,6 +14,7 @@ import type { FlightLookupResult } from '@/lib/flightData/client';
 import { validateOpsFlightInput } from '@/lib/ops/validation';
 import { EMPTY_SNAPSHOT, addDays, localDateIn, selectBoard, snapshotFromFlight, type OpsSnapshot, type OpsStatus } from '@/lib/ops/status';
 import { newShareToken } from '@/lib/ops/shareView';
+import { nextCheckpoint } from '@/lib/ops/checkpoints';
 
 /** Spend limits: guest-flight lookups draw on the AeroDataBox quota shared with trip monitoring. */
 export const MAX_ADDS_PER_DAY = 40;
@@ -33,7 +34,17 @@ export interface OpsRecord extends OpsSnapshot {
     shareToken: string;
     lastCheckedAt: Date | null;
     createdAt: Date;
+    // Phase 2: scheduled refresh + alerts
+    alertEmail: string | null;
+    lastAlertStatus: OpsStatus | null;
+    lastAlertDelayMinutes: number | null;
+    lastAlertedAt: Date | null;
+    nextCheckAt: Date | null;
+    lastManualRefreshAt: Date | null;
 }
+
+/** "Refresh now" is allowed once per this long per flight. */
+export const MANUAL_REFRESH_GAP_MS = 10 * 60 * 1000;
 
 export type OpsCreateData = Omit<OpsRecord, 'id' | 'createdAt'>;
 
@@ -45,13 +56,18 @@ export interface OpsStore {
     deleteOwned(id: string, userId: string): Promise<boolean>;
     countCreatedSince(userId: string, since: Date): Promise<number>;
     countFromDate(userId: string, fromDate: string): Promise<number>;
-    findFreshSnapshot(flightNumber: string, flightDate: string, arrivalAirport: string | null, since: Date): Promise<OpsSnapshot | null>;
+    /** Provider facts of another flight checked since `since`; `excludeId` keeps a flight from reusing its own old data. */
+    findFreshSnapshot(flightNumber: string, flightDate: string, arrivalAirport: string | null, since: Date, excludeId?: string): Promise<OpsSnapshot | null>;
+    /** Atomically stamps lastManualRefreshAt when the flight is the caller's and was not refreshed within `gapMs`. */
+    claimManualRefresh(id: string, userId: string, now: Date, gapMs: number): Promise<{ status: 'CLAIMED' } | { status: 'TOO_SOON'; availableAt: Date } | { status: 'NOT_FOUND' }>;
 }
 
 export interface OpsDeps {
     getUserId(): Promise<string | null>;
     store: OpsStore;
     lookup(flightNumber: string, date: string, arrivalAirport: string | null): Promise<FlightLookupResult>;
+    /** Hands the pending checkpoint to the scheduler (QStash) after the record is saved. Failures are its own to log. */
+    publishCheck?(flightId: string, runAt: Date): Promise<void>;
     now?: () => Date;
 }
 
@@ -81,6 +97,11 @@ export function serializeOpsFlight(r: OpsRecord) {
         shareToken: r.shareToken,
         lastCheckedAt: r.lastCheckedAt?.toISOString() ?? null,
         createdAt: r.createdAt.toISOString(),
+        alertEmail: r.alertEmail,
+        lastAlertedAt: r.lastAlertedAt?.toISOString() ?? null,
+        nextCheckAt: r.nextCheckAt?.toISOString() ?? null,
+        // When "Refresh now" works again; null = available.
+        refreshAvailableAt: r.lastManualRefreshAt ? new Date(r.lastManualRefreshAt.getTime() + MANUAL_REFRESH_GAP_MS).toISOString() : null,
     };
 }
 
@@ -160,7 +181,17 @@ export async function handleCreate(deps: OpsDeps, body: unknown): Promise<OpsRes
         delayMinutes: snapshot.delayMinutes,
         shareToken: newShareToken(),
         lastCheckedAt: checkedAt,
+        alertEmail: input.alertEmail,
+        // What the operator sees now is the baseline: alerts are changes from it.
+        lastAlertStatus: snapshot.status === 'UNKNOWN' ? null : snapshot.status,
+        lastAlertDelayMinutes: snapshot.delayMinutes,
+        lastAlertedAt: null,
+        nextCheckAt: nextCheckpoint(now, { flightDate: input.flightDate, ...snapshot }),
+        lastManualRefreshAt: null,
     });
+    if (record.nextCheckAt && deps.publishCheck) {
+        await deps.publishCheck(record.id, record.nextCheckAt).catch((error) => console.error('[ops] could not schedule the first check', error));
+    }
     return json(201, { flight: serializeOpsFlight(record), lookup: outcome });
 }
 

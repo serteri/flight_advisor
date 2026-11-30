@@ -43,6 +43,7 @@ function memoryStore(seed: OpsRecord[] = []) {
         async countCreatedSince(userId) { return rows.filter((r) => r.userId === userId).length; },
         async countFromDate(userId) { return rows.filter((r) => r.userId === userId).length; },
         async findFreshSnapshot() { return null; },
+        async claimManualRefresh() { return { status: 'NOT_FOUND' as const }; },
     };
     return { store, rows, calls };
 }
@@ -68,7 +69,8 @@ const record = (userId: string, id: string, over: Partial<OpsRecord> = {}): OpsR
     id, userId, flightNumber: 'XX1000', flightDate: TODAY, guestName: 'Guest', driverName: 'Dan', driverPhone: '+61400000000',
     pickupNote: 'Sign: SMITH', origin: 'FRA', destination: 'MAD', scheduledArrival: new Date('2026-12-01T10:00:00Z'),
     estimatedArrival: new Date('2026-12-01T10:00:00Z'), status: 'ON_TIME', terminal: '1', gate: 'A2', delayMinutes: 0,
-    shareToken: newShareToken(), lastCheckedAt: NOW, createdAt: NOW, ...over,
+    shareToken: newShareToken(), lastCheckedAt: NOW, createdAt: NOW,
+    alertEmail: null, lastAlertStatus: 'ON_TIME', lastAlertDelayMinutes: 0, lastAlertedAt: null, nextCheckAt: null, lastManualRefreshAt: null, ...over,
 });
 
 // ── auth ────────────────────────────────────────────────────────────────────
@@ -352,11 +354,11 @@ test('share page and API are wired as intended: the share page never reads a ses
     assert.doesNotMatch(readFileSync('proxy.ts', 'utf8'), /\/ops/);
 });
 
-test('isolation: ops code does not import consumer Guardian/EU261/billing modules; /transfers has no compensation copy', () => {
+test('isolation: ops code imports only Guardian infrastructure (QStash auth/policy/window, not-found rule), never trip/EU261/billing logic; /transfers has no compensation copy', () => {
     const files = [...walk('lib/ops'), ...walk('components/ops'), ...walk('app/[locale]/(ops)'), ...walk('app/api/ops')];
     for (const f of files) {
         const src = readFileSync(f, 'utf8');
-        assert.doesNotMatch(src, /from '@\/lib\/(guardian\/(?!flightVerification)|compensation|freemium|stripe|claims)/, f);
+        assert.doesNotMatch(src, /from '@\/lib\/(guardian\/(?!flightVerification|qstashAuth|qstashPolicy|publishWindow)|compensation|freemium|stripe|claims)/, f);
     }
     const landing = readFileSync('app/[locale]/(ops)/transfers/page.tsx', 'utf8');
     assert.doesNotMatch(landing, /EU\s?261|UK\s?261|compensation|claim|€\s?600|refund/i);

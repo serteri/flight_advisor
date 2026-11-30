@@ -1256,6 +1256,15 @@ model OpsFlight {
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
 
+  // Phase 2: scheduled refresh + alerts
+  alertEmail            String?          // optional override; the owner's email when null
+  lastAlertStatus       OpsFlightStatus? // what the operator was last told (baseline: the status when added)
+  lastAlertDelayMinutes Int?             // ... and the delay they were last told
+  lastAlertedAt         DateTime?
+  nextCheckAt           DateTime?        // the one pending QStash checkpoint; null = nothing scheduled / finished
+  lastManualRefreshAt   DateTime?        // "Refresh now" rate limit (once per 10 minutes per flight)
+
   @@index([userId, flightDate])
   @@index([userId, createdAt])
+  @@index([nextCheckAt])
 }
