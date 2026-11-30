@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
+import { AutoRefresh } from '@/components/transfers/AutoRefresh';
 import { DriverView } from '@/components/transfers/DriverView';
 import { getSharedFlight } from '@/lib/transfers/service';
 import { transfersDeps } from '@/lib/transfers/server';
@@ -14,5 +15,10 @@ export default async function DriverSharePage({ params }: { params: Promise<{ lo
     const flight = await getSharedFlight(transfersDeps, token);
     if (!flight) notFound();
 
-    return <DriverView flight={flight} />;
+    return (
+        <>
+            <AutoRefresh />
+            <DriverView flight={flight} />
+        </>
+    );
 }

@@ -12,6 +12,7 @@ import { validateFlightDate } from '@/lib/flights/flightDateRule';
 import { parseFlightNumber } from '@/lib/flights/flightNumber';
 import { dayBucket, localDay, type DayBucket } from '@/lib/transfers/display';
 import type { OpsCapDecision } from '@/lib/transfers/lookupCap';
+import { nextCheckAt } from '@/lib/transfers/schedule';
 import { deriveArrival } from '@/lib/transfers/status';
 import type { OpsFlightStore, OwnerFlight, SharedFlight } from '@/lib/transfers/store';
 
@@ -111,6 +112,7 @@ export async function addOpsFlight(
         return fail(422, 'NO_ARRIVAL_TIME', 'The provider has no arrival time for this flight yet.');
     }
 
+    const expectedArrival = arrival.estimatedArrival ?? arrival.scheduledArrival;
     const flight = await deps.store.create({
         userId,
         flightNumber,
@@ -130,6 +132,8 @@ export async function addOpsFlight(
         delayMinutes: arrival.delayMinutes,
         shareToken: randomBytes(32).toString('base64url'),
         lastCheckedAt: now,
+        alertedArrival: expectedArrival,
+        nextCheckAt: nextCheckAt({ expectedArrival, status: arrival.status, refreshCount: 0, now }),
     });
     return { ok: true, flight };
 }

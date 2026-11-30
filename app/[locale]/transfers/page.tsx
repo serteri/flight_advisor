@@ -21,8 +21,8 @@ const FEATURES = [
     },
     {
         icon: Bell,
-        title: 'Delays you can see at a glance',
-        text: 'Shifts of 15 minutes or more, cancellations, diversions and landings stand out from the rest of the day.',
+        title: 'Delay and landing alerts',
+        text: 'Flights are rechecked around arrival. Shifts of 15 minutes or more, cancellations, diversions and landings are emailed to you and marked on the board.',
     },
 ];
 

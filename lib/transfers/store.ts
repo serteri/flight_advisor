@@ -12,7 +12,7 @@ export const OWNER_SELECT = {
     id: true, flightNumber: true, flightDate: true, guestName: true, driverName: true, driverPhone: true,
     pickupNote: true, origin: true, destination: true, destinationTimeZone: true, scheduledArrival: true,
     estimatedArrival: true, status: true, terminal: true, gate: true, delayMinutes: true, shareToken: true,
-    lastCheckedAt: true,
+    lastCheckedAt: true, nextCheckAt: true, alertMessage: true, alertAt: true,
 } satisfies Prisma.OpsFlightSelect;
 
 // Public: no ids, no owner, no driver contact details.

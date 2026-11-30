@@ -1247,8 +1247,17 @@ model OpsFlight {
   delayMinutes        Int?             // signed: negative means early
   shareToken          String           @unique
   lastCheckedAt       DateTime?
+  nextCheckAt         DateTime?        // null: no further automatic checks
+  refreshCount        Int              @default(0)
+  alertedArrival      DateTime?        // arrival the operator was last told about
+  alertMessage        String?
+  alertAt             DateTime?
+  alertPending        Boolean          @default(false) // email not yet sent
+  alertAttempts       Int              @default(0)
   createdAt           DateTime         @default(now())
   updatedAt           DateTime         @updatedAt
 
   @@index([userId, scheduledArrival])
+  @@index([nextCheckAt])
+  @@index([alertPending])
 }

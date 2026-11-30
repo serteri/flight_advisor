@@ -43,6 +43,8 @@ export default async function OpsPage({ params }: { params: Promise<{ locale: st
             gate: f.gate,
             sharePath: `${prefix}/ops/share/${f.shareToken}`,
             lastChecked: f.lastCheckedAt ? `${formatDay(f.lastCheckedAt, zone)}, ${formatTime(f.lastCheckedAt, zone)}` : null,
+            nextCheck: f.nextCheckAt ? `${formatDay(f.nextCheckAt, zone)}, ${formatTime(f.nextCheckAt, zone)}` : null,
+            alert: f.alertMessage && f.alertAt ? `${f.alertMessage} (noticed ${formatTime(f.alertAt, zone)})` : null,
         };
     });
 

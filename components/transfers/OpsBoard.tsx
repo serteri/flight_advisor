@@ -4,6 +4,7 @@ import { useCallback, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Check, Copy, Plane, Plus, Trash2 } from 'lucide-react';
 import { AddFlightModal } from '@/components/transfers/AddFlightModal';
+import { AutoRefresh } from '@/components/transfers/AutoRefresh';
 import { StatusBadge } from '@/components/transfers/StatusBadge';
 import { Button } from '@/components/ui/button';
 import type { OpsStatus } from '@/lib/transfers/status';
@@ -27,6 +28,8 @@ export interface BoardRow {
     gate: string | null;
     sharePath: string;
     lastChecked: string | null;
+    nextCheck: string | null;
+    alert: string | null;
 }
 
 const SECTIONS: Array<{ bucket: BoardRow['bucket']; title: string; empty: string | null }> = [
@@ -63,6 +66,7 @@ export function OpsBoard({ rows }: { rows: BoardRow[] }) {
 
     return (
         <div className="min-h-screen bg-slate-50">
+            <AutoRefresh />
             <header className="border-b bg-white">
                 <div className="max-w-5xl mx-auto flex items-center justify-between gap-3 px-4 py-4">
                     <div>
@@ -77,7 +81,8 @@ export function OpsBoard({ rows }: { rows: BoardRow[] }) {
 
             <main className="max-w-5xl mx-auto px-4 py-6 space-y-8">
                 <p className="text-sm text-slate-500">
-                    Times are local to the arrival airport. Flight data is as of the “checked” time on each row.
+                    Times are local to the arrival airport. Flights are rechecked automatically around arrival, and
+                    changes are emailed to your account address. Data is as of the “checked” time on each row.
                 </p>
                 {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
 
@@ -113,7 +118,15 @@ export function OpsBoard({ rows }: { rows: BoardRow[] }) {
                                                         </p>
                                                     )}
                                                     {row.pickupNote && <p className="mt-1 text-sm text-slate-500 whitespace-pre-line">{row.pickupNote}</p>}
-                                                    {row.lastChecked && <p className="mt-1 text-xs text-slate-400">Checked {row.lastChecked}</p>}
+                                                    {row.alert && (
+                                                        <p className="mt-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-1.5 text-sm text-amber-900">{row.alert}</p>
+                                                    )}
+                                                    {row.lastChecked && (
+                                                        <p className="mt-1 text-xs text-slate-400">
+                                                            Checked {row.lastChecked}
+                                                            {row.nextCheck ? ` · next check ${row.nextCheck}` : ' · no further checks'}
+                                                        </p>
+                                                    )}
                                                 </div>
                                                 <div className="flex gap-2">
                                                     <Button variant="outline" size="sm" onClick={() => copyLink(row)}>
