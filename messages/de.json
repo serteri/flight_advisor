@@ -1285,6 +1285,14 @@
     }
   },
   "GuardianV2": {
+    "noChecks": {
+      "guardianStatus": "Keine Prüfungen geplant",
+      "description": "Dieser Flug wurde nicht geprüft, und es sind keine weiteren Prüfungen geplant. Bitte erkundigen Sie sich bei Ihrer Airline nach dem Status.",
+      "nextCheck": "Keine geplant",
+      "schedule": "Nicht verglichen",
+      "scheduleDesc": "Es liegt keine bestätigte Prüfung vor, mit der der Flugplan verglichen werden könnte.",
+      "action": "Bei der Airline nachfragen"
+    },
     "productLabel": "Travel Guardian",
     "flightStatus": {
       "title": "Flugstatus",

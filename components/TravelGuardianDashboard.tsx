@@ -15,6 +15,7 @@ import {
     latestMeaningfulChange,
     legacyAlertNeedsAction,
     monitoringDelayState,
+    neverCheckedAndNonePlanned,
     nextScheduledCheck,
     scheduleState,
     type FlightState,
@@ -64,6 +65,7 @@ export function TravelGuardianDashboard({ trip }: DashboardProps) {
     const guardian = guardianStatus(trip);
     const next = nextScheduledCheck(trip.scheduledChecks);
     const lastCheck = lastCheckSummary(trip);
+    const noChecks = neverCheckedAndNonePlanned(trip, trip.scheduledChecks);
     const hasScheduleEvent = trip.alertEvents.some((event) => isScheduleChangeEventType(event.eventType))
         || trip.alerts.some((alert) => alert.type === 'SCHEDULE_CHANGE');
     const schedule = scheduleState(trip, hasScheduleEvent);
@@ -109,7 +111,7 @@ export function TravelGuardianDashboard({ trip }: DashboardProps) {
             </div>
 
             <p className="mt-3 text-sm text-slate-600">
-                {changeText ?? t(`flightStatus.desc.${state}`, { minutes: delayMinutes })}
+                {changeText ?? (noChecks ? t('noChecks.description') : t(`flightStatus.desc.${state}`, { minutes: delayMinutes }))}
             </p>
 
             {/* GUARDIAN: next check, watching, action */}
@@ -119,7 +121,7 @@ export function TravelGuardianDashboard({ trip }: DashboardProps) {
                         {lastCheck.kind === 'NEVER' ? t('check.first') : t('check.next')}
                     </dt>
                     <dd className="mt-1 text-sm font-semibold text-slate-900">
-                        {next ? formatCheckTime(next.runAt, locale, first) : t('check.notScheduled')}
+                        {next ? formatCheckTime(next.runAt, locale, first) : noChecks ? t('noChecks.nextCheck') : t('check.notScheduled')}
                     </dd>
                     {next?.labelKey && <dd className="text-xs text-slate-500">{t(`checkKind.${next.labelKey}`)}</dd>}
                 </div>
@@ -133,7 +135,7 @@ export function TravelGuardianDashboard({ trip }: DashboardProps) {
                 </div>
                 <div>
                     <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">{t('guardianStatus.title')}</dt>
-                    <dd className="mt-1 text-sm font-semibold text-slate-900">{t(`guardianStatus.${guardian}`)}</dd>
+                    <dd className="mt-1 text-sm font-semibold text-slate-900">{noChecks ? t('noChecks.guardianStatus') : t(`guardianStatus.${guardian}`)}</dd>
                 </div>
             </dl>
 
@@ -148,13 +150,13 @@ export function TravelGuardianDashboard({ trip }: DashboardProps) {
                     ].filter(Boolean).join(' · ')}
                 </p>
                 <p className={`text-sm font-bold ${needsAction ? 'text-red-700' : 'text-emerald-700'}`}>
-                    {guidance.required ? guidance.summary : needsAction ? t('action.needed') : t('action.none')}
+                    {guidance.required ? guidance.summary : needsAction ? t('action.needed') : noChecks ? t('noChecks.action') : t('action.none')}
                 </p>
             </div>
 
             <p className="mt-2 text-xs text-slate-500">
                 <span className="font-bold">{t('schedule.title')}: </span>
-                {t(`schedule.${schedule}`)}. {t(`schedule.desc.${schedule}`)}
+                {noChecks ? t('noChecks.scheduleDesc') : `${t(`schedule.${schedule}`)}. ${t(`schedule.desc.${schedule}`)}`}
             </p>
 
             {delayState === 'DELAYED' && (

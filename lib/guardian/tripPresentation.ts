@@ -151,6 +151,15 @@ export function scheduleState(trip: TripStateLike, hasScheduleChangeEvent: boole
     return hasVerifiedObservation(trip) ? 'NO_CHANGE' : 'WAITING';
 }
 
+/**
+ * An active trip that was never checked and has no provider check left: added
+ * after its last checkpoint, or its checks could not be scheduled. The page must
+ * not say monitoring is scheduled. False when the check rows were not loaded.
+ */
+export function neverCheckedAndNonePlanned(trip: TripStateLike, checks: readonly ScheduledCheckLike[] | null | undefined): boolean {
+    return trip.status === 'ACTIVE' && !trip.lastCheckedAt && Array.isArray(checks) && !nextScheduledCheck(checks);
+}
+
 // ── Event priority (presentation only) ──────────────────────────────────────
 
 export type EventPriority = 'CRITICAL' | 'IMPORTANT' | 'INFO';

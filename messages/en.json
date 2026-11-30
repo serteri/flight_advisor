@@ -1285,6 +1285,14 @@
     }
   },
   "GuardianV2": {
+    "noChecks": {
+      "guardianStatus": "No checks planned",
+      "description": "This flight has not been checked and no further checks are planned. Confirm its status with your airline.",
+      "nextCheck": "None planned",
+      "schedule": "Not compared",
+      "scheduleDesc": "No verified check is available to compare the schedule with.",
+      "action": "Check with your airline"
+    },
     "productLabel": "Travel Guardian",
     "flightStatus": {
       "title": "Flight status",

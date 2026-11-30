@@ -20,6 +20,7 @@ import {
     lastCheckSummary,
     monitoringDelayState,
     monitoringPlanKeys,
+    neverCheckedAndNonePlanned,
     nextScheduledCheck,
     scheduleState,
     usesNeutralRightsCopy,
@@ -192,6 +193,7 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
     const guardian = guardianStatus(trip);
     const nextCheck = nextScheduledCheck(trip.scheduledChecks);
     const lastCheck = lastCheckSummary(trip);
+    const noChecks = neverCheckedAndNonePlanned(trip, trip.scheduledChecks);
     const lastSegment = trip.segments[trip.segments.length - 1] || null;
     const checkTime = (value: Date | string) => formatCheckTime(value, intlLocale, firstSegment);
 
@@ -258,7 +260,7 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
     };
     const hasVerifiedStatus = state !== 'NOT_VERIFIED';
     const flightStateLabel = tv(`flightStatus.${state}`);
-    const flightStateDesc = tv(`flightStatus.desc.${state}`, { minutes: delayMinutes });
+    const flightStateDesc = noChecks ? tv('noChecks.description') : tv(`flightStatus.desc.${state}`, { minutes: delayMinutes });
 
     const eu261BadgeClasses = isLikelyEligible
         ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
@@ -496,7 +498,7 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                         <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 min-w-full lg:min-w-[320px] shadow-sm space-y-3">
                             <div>
                                 <div className="text-xs uppercase tracking-wider font-bold text-slate-500">{tv('guardianStatus.title')}</div>
-                                <div className="text-base font-bold text-slate-900">{tv(`guardianStatus.${guardian}`)}</div>
+                                <div className="text-base font-bold text-slate-900">{noChecks ? tv('noChecks.guardianStatus') : tv(`guardianStatus.${guardian}`)}</div>
                             </div>
                             <div>
                                 <div className="text-xs uppercase tracking-wider font-bold text-slate-500">{tv('check.last')}</div>
@@ -510,7 +512,7 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                                 <div className="text-xs uppercase tracking-wider font-bold text-slate-500">
                                     {lastCheck.kind === 'NEVER' ? tv('check.first') : tv('check.next')}
                                 </div>
-                                <div className="text-sm text-slate-800">{nextCheck ? checkTime(nextCheck.runAt) : tv('check.notScheduled')}</div>
+                                <div className="text-sm text-slate-800">{nextCheck ? checkTime(nextCheck.runAt) : noChecks ? tv('noChecks.nextCheck') : tv('check.notScheduled')}</div>
                                 {nextCheck?.labelKey && <div className="text-xs text-slate-500">{tv(`checkKind.${nextCheck.labelKey}`)}</div>}
                             </div>
                             {snapshot && canShowGateNumbers && (snapshot.departureGate || snapshot.arrivalGate) && (
@@ -551,9 +553,9 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                         </section>
                         <section aria-labelledby="what-to-do" className="rounded-2xl border border-slate-200 p-4 bg-white">
                             <h2 id="what-to-do" className="text-xs uppercase tracking-wider font-bold text-slate-500 mb-1">{tv('whatToDo.title')}</h2>
-                            <div className={`text-lg font-black ${guidance.required ? 'text-amber-700' : 'text-emerald-700'}`}>{guidance.summary}</div>
+                            <div className={`text-lg font-black ${guidance.required ? 'text-amber-700' : 'text-emerald-700'}`}>{noChecks && !guidance.required ? tv('noChecks.action') : guidance.summary}</div>
                             <ul className="mt-1 space-y-1 text-sm text-slate-700 list-disc pl-5">
-                                {guidance.steps.map((step) => <li key={step}>{step}</li>)}
+                                {(noChecks && !guidance.required ? [tv('noChecks.description')] : guidance.steps).map((step) => <li key={step}>{step}</li>)}
                             </ul>
                             {guidance.required && airlineLinks.supportUrl && airlineLinks.supportLabel && (
                                 <a href={airlineLinks.supportUrl} target="_blank" rel="noopener noreferrer"
@@ -579,14 +581,14 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                         </div>
                         <div className="rounded-2xl border border-slate-200 p-4 bg-white">
                             <div className="text-xs uppercase tracking-wider font-bold text-slate-500 mb-1">{tv('schedule.title')}</div>
-                            <div className="text-lg font-black text-slate-900">{tv(`schedule.${scheduleSt}`)}</div>
-                            <div className="text-sm text-slate-500 mt-1">{tv(`schedule.desc.${scheduleSt}`)}</div>
+                            <div className="text-lg font-black text-slate-900">{noChecks ? tv('noChecks.schedule') : tv(`schedule.${scheduleSt}`)}</div>
+                            <div className="text-sm text-slate-500 mt-1">{noChecks ? tv('noChecks.scheduleDesc') : tv(`schedule.desc.${scheduleSt}`)}</div>
                         </div>
                         <div className="rounded-2xl border border-slate-200 p-4 bg-white">
                             <div className="text-xs uppercase tracking-wider font-bold text-slate-500 mb-1">{tv('watching.title')}</div>
                             <div className="text-sm font-semibold text-slate-900">{watching.join(' · ')}</div>
                             <div className={`text-sm mt-1 font-bold ${state === 'CANCELLED' ? 'text-red-700' : 'text-emerald-700'}`}>
-                                {state === 'CANCELLED' ? tv('action.needed') : tv('action.none')}
+                                {state === 'CANCELLED' ? tv('action.needed') : noChecks ? tv('noChecks.action') : tv('action.none')}
                             </div>
                         </div>
                     </div>
@@ -685,6 +687,9 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
 
                         <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-3">
                             <h2 className="text-lg font-bold text-slate-900">{tv('howItWorks.title')}</h2>
+                            {noChecks ? (
+                                <p className="text-sm text-slate-700">{tv('noChecks.description')}</p>
+                            ) : (<>
                             <p className="text-sm text-slate-700">{tv('howItWorks.intro')}</p>
                             <ul className="space-y-1 text-sm text-slate-800">
                                 {planKeys.map((key) => (
@@ -695,6 +700,7 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                                 ))}
                             </ul>
                             <p className="text-xs text-slate-500">{tv('howItWorks.extra')}</p>
+                            </>)}
                         </div>
 
                         {shouldShowClaimSection && (
@@ -864,7 +870,7 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                         <div className="bg-slate-900 rounded-3xl p-6 text-white">
                             <div className="text-xs uppercase tracking-wider font-bold text-sky-300 mb-2">{t('nextStep.title')}</div>
                             <p className="text-sm text-slate-200 leading-relaxed">
-                                {nextCheck ? t('nextStep.text', { time: checkTime(nextCheck.runAt) }) : tv('check.notScheduled')}
+                                {nextCheck ? t('nextStep.text', { time: checkTime(nextCheck.runAt) }) : noChecks ? tv('noChecks.description') : tv('check.notScheduled')}
                             </p>
                         </div>
                     </div>

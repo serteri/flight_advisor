@@ -1285,6 +1285,14 @@
     }
   },
   "GuardianV2": {
+    "noChecks": {
+      "guardianStatus": "Planlanmış kontrol yok",
+      "description": "Bu uçuş kontrol edilmedi ve planlanmış başka kontrol yok. Uçuşun durumunu havayolunuzdan teyit edin.",
+      "nextCheck": "Planlanmış kontrol yok",
+      "schedule": "Karşılaştırılmadı",
+      "scheduleDesc": "Tarifeyi karşılaştırabilecek doğrulanmış bir kontrol yok.",
+      "action": "Havayolunuza danışın"
+    },
     "productLabel": "Travel Guardian",
     "flightStatus": {
       "title": "Uçuş durumu",
