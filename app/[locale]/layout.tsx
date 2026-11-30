@@ -7,6 +7,7 @@ import SessionProvider from "@/components/SessionProvider";
 import BuyNowVariantBootstrap from '@/components/experiment/BuyNowVariantBootstrap';
 import { AnalyticsProvider } from "@/components/analytics/AnalyticsProvider";
 import Footer from "@/components/Footer";
+import HideOnOpsRoutes from "@/components/ops/HideOnOpsRoutes";
 import { assertRequiredRuntimeEnv } from "@/lib/config/runtimeEnv";
 import "../globals.css";
 import { GA_MEASUREMENT_ID } from "@/lib/analytics/ga";
@@ -73,7 +74,7 @@ export default async function RootLayout({
                         <BuyNowVariantBootstrap />
                         <div className="flex min-h-screen flex-col">
                             <div className="flex-1">{children}</div>
-                            <Footer />
+                            <HideOnOpsRoutes><Footer /></HideOnOpsRoutes>
                         </div>
                     </NextIntlClientProvider>
                 </SessionProvider>

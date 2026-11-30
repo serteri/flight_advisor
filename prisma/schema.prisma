@@ -50,6 +50,9 @@ model User {
   
   // 🧪 EXPERIMENT ASSIGNMENTS
   experimentAssignments ExperimentAssignment[]
+
+  // B2B ops module (airport transfers): isolated from the consumer Guardian flows.
+  opsFlights OpsFlight[]
 }
 
 model Account {
@@ -1212,4 +1215,56 @@ model FlightLookupAttempt {
   createdAt DateTime @default(now())
 
   @@index([ipHash, createdAt])
+}
+
+
+// 🚐 B2B OPS MODULE — Guest & Driver Flight Tracking (airport transfers, chauffeurs, hosts).
+// Fully separate from MonitoredTrip/Guardian/EU261. See docs/ops_schema_ops_flights.sql.
+enum OpsFlightStatus {
+  ON_TIME
+  DELAYED
+  EARLY
+  CANCELLED
+  DIVERTED
+  LANDED
+  UNKNOWN // not (yet) verified with the flight-data provider
+}
+
+model OpsFlight {
+  id               String          @id @default(cuid())
+  userId           String
+  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  flightNumber     String          // normalised, e.g. "TK1999"
+  flightDate       String          // "YYYY-MM-DD" as requested from the provider
+  guestName        String?
+  driverName       String?
+  driverPhone      String?
+  pickupNote       String?
+
+  origin           String?         // IATA
+  destination      String?         // IATA
+  scheduledArrival DateTime?
+  estimatedArrival DateTime?
+  status           OpsFlightStatus @default(UNKNOWN)
+  terminal         String?
+  gate             String?
+  delayMinutes     Int?            // signed: + late, - early, against the scheduled arrival
+
+  shareToken       String          @unique // 192-bit random, read-only driver link
+  lastCheckedAt    DateTime?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  // Phase 2: scheduled refresh + alerts
+  alertEmail            String?          // optional override; the owner's email when null
+  lastAlertStatus       OpsFlightStatus? // what the operator was last told (baseline: the status when added)
+  lastAlertDelayMinutes Int?             // ... and the delay they were last told
+  lastAlertedAt         DateTime?
+  nextCheckAt           DateTime?        // the one pending QStash checkpoint; null = nothing scheduled / finished
+  lastManualRefreshAt   DateTime?        // "Refresh now" rate limit (once per 10 minutes per flight)
+
+  @@index([userId, flightDate])
+  @@index([userId, createdAt])
+  @@index([nextCheckAt])
 }
