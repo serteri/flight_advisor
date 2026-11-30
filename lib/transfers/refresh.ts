@@ -1,7 +1,8 @@
 // lib/transfers/refresh.ts
 //
-// One run of the refresh job: recheck due flights, record what changed, then
-// email pending alerts. Safe to run repeatedly and concurrently.
+// One run of the refresh job: recheck due flights, record what changed, email
+// pending alerts, then schedule the next wake-ups. Safe to run repeatedly and
+// concurrently.
 
 import type { NormalizedFlight } from '@/lib/flightData/aerodatabox';
 import type { FlightMovementsResult } from '@/lib/flightData/client';
@@ -11,6 +12,7 @@ import type { OpsCapDecision } from '@/lib/transfers/lookupCap';
 import type { DueFlight, RefreshStore } from '@/lib/transfers/refreshStore';
 import { GIVE_UP_AFTER_ARRIVAL_MIN, MAX_REFRESHES_PER_FLIGHT, nextCheckAt, retryAt } from '@/lib/transfers/schedule';
 import { deriveArrival, signedDelayMinutes } from '@/lib/transfers/status';
+import { WAKE_HORIZON_MS } from '@/lib/transfers/wake';
 
 const MINUTE = 60_000;
 const LEASE_MIN = 15;
@@ -27,6 +29,8 @@ export interface RefreshDeps {
     sendEmail: (message: ReturnType<typeof buildAlertEmail>) => Promise<{ success: boolean }>;
     /** Absolute URL of an app path. */
     url: (path: string) => string;
+    /** Asks to be run again at these times. Must not throw. */
+    scheduleWakes: (times: Date[], now: Date) => Promise<void>;
     now?: () => Date;
 }
 
@@ -138,13 +142,28 @@ async function sendAlerts(deps: RefreshDeps, summary: RefreshSummary) {
     }
 }
 
-export async function runRefresh(deps: RefreshDeps): Promise<RefreshSummary> {
+/** `sweep`: the daily run, which also schedules every check coming up. */
+export async function runRefresh(input: RefreshDeps, options: { sweep?: boolean } = {}): Promise<RefreshSummary> {
+    const wakes: Date[] = [];
+    const deps: RefreshDeps = {
+        ...input,
+        store: {
+            ...input.store,
+            save: async (id, data) => {
+                await input.store.save(id, data);
+                if (data.nextCheckAt instanceof Date) wakes.push(data.nextCheckAt);
+            },
+        },
+    };
     const now = deps.now?.() ?? new Date();
     const summary: RefreshSummary = { checked: 0, failed: 0, blocked: 0, expired: 0, alertsSent: 0, alertsFailed: 0 };
 
     // Guests on the same flight share one provider call.
     const groups = new Map<string, DueFlight[]>();
-    for (const flight of await deps.store.listDue(now, MAX_FLIGHTS_PER_RUN)) {
+    const due = await deps.store.listDue(now, MAX_FLIGHTS_PER_RUN);
+    // A full batch may have left flights behind: come straight back.
+    if (due.length === MAX_FLIGHTS_PER_RUN) wakes.push(now);
+    for (const flight of due) {
         if (!(await deps.store.claim(flight, new Date(now.getTime() + LEASE_MIN * MINUTE)))) continue;
         const arrival = flight.estimatedArrival ?? flight.scheduledArrival;
         // After an outage, do not spend calls on arrivals that are long over.
@@ -163,10 +182,16 @@ export async function runRefresh(deps: RefreshDeps): Promise<RefreshSummary> {
             await checkGroup(deps, flights, now, summary);
         } catch (error) {
             summary.failed += flights.length;
+            wakes.push(new Date(now.getTime() + LEASE_MIN * MINUTE));
             console.error(`[OpsRefresh] ${flights[0].flightNumber} ${flights[0].flightDate} failed`, error);
         }
     }
 
     await sendAlerts(deps, summary);
+    if (summary.alertsFailed > 0) wakes.push(new Date(now.getTime() + FAILED_RETRY_MIN * MINUTE));
+    if (options.sweep) {
+        wakes.push(...await deps.store.listCheckTimes(new Date(now.getTime() + WAKE_HORIZON_MS)));
+    }
+    await deps.scheduleWakes(wakes, now);
     return summary;
 }

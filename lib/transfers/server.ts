@@ -8,6 +8,7 @@ import { prisma } from '@/lib/prisma';
 import { createOpsFlightHandlers, type HandlerDeps } from '@/lib/transfers/handlers';
 import { reserveOpsLookup } from '@/lib/transfers/lookupCap';
 import { createCapStore, createOpsFlightStore } from '@/lib/transfers/store';
+import { scheduleWakes } from '@/lib/transfers/wakeServer';
 
 const capStore = createCapStore(prisma);
 
@@ -21,6 +22,7 @@ export const transfersDeps: HandlerDeps = {
     getUserId: getOpsUserId,
     store: createOpsFlightStore(prisma),
     lookup: lookupFlightMovements,
+    scheduleWakes,
     reserveLookup: (userId, now) => reserveOpsLookup(capStore, userId, now),
 };
 

@@ -10,6 +10,7 @@ import { reserveOpsRefresh } from '@/lib/transfers/lookupCap';
 import type { RefreshDeps } from '@/lib/transfers/refresh';
 import { createRefreshStore } from '@/lib/transfers/refreshStore';
 import { createCapStore } from '@/lib/transfers/store';
+import { scheduleWakes } from '@/lib/transfers/wakeServer';
 
 const capStore = createCapStore(prisma);
 
@@ -19,4 +20,5 @@ export const refreshDeps: RefreshDeps = {
     reserveRefresh: (userId, now) => reserveOpsRefresh(capStore, userId, now),
     sendEmail: (message) => deliverEmail('ops-alert', message),
     url: appUrl,
+    scheduleWakes,
 };

@@ -1,5 +1,8 @@
-// Creates (or updates — fixed scheduleId) the QStash schedule that calls
-// POST /api/ops/refresh every 15 minutes.
+// Creates (or updates — fixed scheduleId) the daily QStash sweep that calls
+// POST /api/ops/refresh. Individual flight checks are not polled: each one is
+// published as its own delayed message (lib/transfers/wake.ts). The sweep runs
+// at the same hour as the consumer publish-due run, so the database is not
+// woken an extra time.
 //
 //   npx tsx scripts/setup-ops-refresh-schedule.ts            # prints what it would do
 //   VERCEL_ENV=production npx tsx scripts/setup-ops-refresh-schedule.ts --apply
@@ -13,7 +16,7 @@ loadEnv({ path: '.env.local' });
 loadEnv({ path: '.env' });
 
 const SCHEDULE_ID = 'flightagent-ops-refresh';
-const CRON = '*/15 * * * *';
+const CRON = '0 3 * * *'; // 03:00 UTC daily
 
 async function main() {
     const missing = ['QSTASH_TOKEN', 'QSTASH_URL', 'APP_BASE_URL'].filter((k) => !process.env[k]?.trim());
@@ -33,7 +36,10 @@ async function main() {
         process.exit(2);
     }
     const client = new Client({ token: process.env.QSTASH_TOKEN!, baseUrl: process.env.QSTASH_URL });
-    const res = await client.schedules.create({ destination, cron: CRON, scheduleId: SCHEDULE_ID, method: 'POST', retries: 1 });
+    const res = await client.schedules.create({
+        destination, cron: CRON, scheduleId: SCHEDULE_ID, method: 'POST', retries: 3,
+        body: JSON.stringify({ sweep: true }), headers: { 'Content-Type': 'application/json' },
+    });
     console.log(`\nSchedule ready: ${res.scheduleId}`);
 }
 

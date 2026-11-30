@@ -26,6 +26,8 @@ export interface TransfersDeps {
     store: OpsFlightStore;
     lookup: (flightNumber: string, date: string, kind: CheckKind) => Promise<FlightMovementsResult>;
     reserveLookup: (userId: string, now: Date) => Promise<OpsCapDecision>;
+    /** Asks for the refresh job to run at these times. Must not throw. */
+    scheduleWakes?: (times: Date[], now: Date) => Promise<void>;
     now?: () => Date;
 }
 
@@ -135,6 +137,7 @@ export async function addOpsFlight(
         alertedArrival: expectedArrival,
         nextCheckAt: nextCheckAt({ expectedArrival, status: arrival.status, refreshCount: 0, now }),
     });
+    if (flight.nextCheckAt) await deps.scheduleWakes?.([flight.nextCheckAt], now);
     return { ok: true, flight };
 }
 

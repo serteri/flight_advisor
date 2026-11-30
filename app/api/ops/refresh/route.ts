@@ -1,5 +1,6 @@
-// POST /api/ops/refresh — target of the QStash schedule created by
-// scripts/setup-ops-refresh-schedule.ts. Signed with the QStash keys.
+// POST /api/ops/refresh — target of the per-check QStash wake-ups and of the
+// daily sweep ({"sweep": true}, scripts/setup-ops-refresh-schedule.ts).
+// Signed with the QStash keys.
 
 import { isQStashAuthorized } from '@/lib/guardian/qstashAuth';
 import { runRefresh } from '@/lib/transfers/refresh';
@@ -14,7 +15,7 @@ export async function POST(request: Request) {
         return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
     try {
-        const summary = await runRefresh(refreshDeps);
+        const summary = await runRefresh(refreshDeps, { sweep: rawBody.includes('"sweep":true') });
         console.log('[OpsRefresh] run complete', summary);
         return Response.json(summary);
     } catch (error) {

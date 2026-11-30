@@ -30,6 +30,8 @@ export interface BoardRow {
     lastChecked: string | null;
     nextCheck: string | null;
     alert: string | null;
+    /** Expected arrival (epoch ms) while still being monitored, else null. */
+    liveArrival: number | null;
 }
 
 const SECTIONS: Array<{ bucket: BoardRow['bucket']; title: string; empty: string | null }> = [
@@ -66,7 +68,7 @@ export function OpsBoard({ rows }: { rows: BoardRow[] }) {
 
     return (
         <div className="min-h-screen bg-slate-50">
-            <AutoRefresh />
+            <AutoRefresh arrivals={rows.flatMap((r) => (r.liveArrival === null ? [] : [r.liveArrival]))} />
             <header className="border-b bg-white">
                 <div className="max-w-5xl mx-auto flex items-center justify-between gap-3 px-4 py-4">
                     <div>

@@ -7,6 +7,7 @@ import { buildAlertEmail, describeChange } from '@/lib/transfers/alerts';
 import { MAX_ALERT_ATTEMPTS, runRefresh, type RefreshDeps } from '@/lib/transfers/refresh';
 import type { DueFlight, PendingAlert, RefreshStore } from '@/lib/transfers/refreshStore';
 import { MAX_REFRESHES_PER_FLIGHT, nextCheckAt } from '@/lib/transfers/schedule';
+import { publishWakes, wakeSlots } from '@/lib/transfers/wake';
 
 const at = (time: string) => new Date(`2026-01-15T${time}:00.000Z`);
 const NOW = at('14:30');
@@ -24,11 +25,14 @@ function setup(due: DueFlight[], over: Partial<RefreshDeps> = {}) {
     const finished: string[] = [];
     const sent: string[] = [];
     const calls = { lookup: 0 };
+    const wakes: Date[] = [];
+    const upcoming: Date[] = [];
     const store: RefreshStore = {
         listDue: async () => due,
         claim: async () => true,
         save: async (id, data) => { saved.set(id, { ...saved.get(id), ...data }); },
         listPendingAlerts: async () => pending,
+        listCheckTimes: async () => upcoming,
         claimAlert: async () => true,
         finishAlert: async (a) => { finished.push(a.id); },
     };
@@ -38,10 +42,11 @@ function setup(due: DueFlight[], over: Partial<RefreshDeps> = {}) {
         reserveRefresh: async () => 'OK',
         sendEmail: async (m) => { sent.push(m.to); return { success: true }; },
         url: (path) => `https://app.test${path}`,
+        scheduleWakes: async (times) => { wakes.push(...times); },
         now: () => NOW,
         ...over,
     };
-    return { deps, saved, pending, finished, sent, calls };
+    return { deps, saved, pending, finished, sent, calls, wakes, upcoming };
 }
 
 const alert = (attempts: number): PendingAlert => ({
@@ -159,4 +164,30 @@ test('alerts: sent to the owner; failures are retried, then dropped', async () =
     last.pending.push(alert(MAX_ALERT_ATTEMPTS - 1));
     await runRefresh(last.deps);
     assert.deepEqual(last.finished, ['f1']);
+});
+
+test('wake-ups: shared 5-minute slots, never early, nothing beyond the horizon', async () => {
+    const times = [at('15:01'), at('15:04'), at('15:05'), at('10:00'), new Date('2026-01-20T00:00:00Z')];
+    assert.deepEqual(wakeSlots(times, NOW), [at('14:35'), at('15:05'), at('15:10')]);
+    // A failing publish is swallowed and the others still go out.
+    const published: Date[] = [];
+    await publishWakes(async (slot) => {
+        if (published.push(slot) === 1) throw new Error('qstash down');
+    }, [at('15:01'), at('16:01')], NOW);
+    assert.equal(published.length, 2);
+});
+
+test('refresh: an idle run schedules nothing; only the sweep reads upcoming checks', async () => {
+    const idle = setup([]);
+    idle.upcoming.push(at('16:00'));
+    await runRefresh(idle.deps);
+    assert.deepEqual(idle.wakes, []);
+    await runRefresh(idle.deps, { sweep: true });
+    assert.deepEqual(idle.wakes, [at('16:00')]);
+});
+
+test('refresh: schedules its own retry', async () => {
+    const s = setup([flight()], { lookup: async () => ({ ok: false, code: 'HTTP_ERROR', message: '' }) });
+    await runRefresh(s.deps);
+    assert.deepEqual(s.wakes, [at('14:50')]);
 });

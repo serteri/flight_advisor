@@ -15,9 +15,12 @@ export default async function DriverSharePage({ params }: { params: Promise<{ lo
     const flight = await getSharedFlight(transfersDeps, token);
     if (!flight) notFound();
 
+    const finished = flight.status === 'LANDED' || flight.status === 'CANCELLED';
+    const arrival = flight.estimatedArrival ?? flight.scheduledArrival;
+
     return (
         <>
-            <AutoRefresh />
+            <AutoRefresh arrivals={finished ? [] : [arrival.getTime()]} />
             <DriverView flight={flight} />
         </>
     );

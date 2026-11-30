@@ -23,6 +23,8 @@ export interface RefreshStore {
     /** Takes the check for this run; false when another run already has it. */
     claim(flight: DueFlight, leaseUntil: Date): Promise<boolean>;
     save(id: string, data: Prisma.OpsFlightUpdateManyMutationInput): Promise<void>;
+    /** Check times up to `until`, overdue ones included. */
+    listCheckTimes(until: Date): Promise<Date[]>;
     listPendingAlerts(limit: number): Promise<PendingAlert[]>;
     claimAlert(alert: PendingAlert): Promise<boolean>;
     /** Marks this alert done, unless a newer one has replaced it meanwhile. */
@@ -39,6 +41,9 @@ export function createRefreshStore(db: Pick<PrismaClient, 'opsFlight'>): Refresh
         })).count === 1,
         // updateMany: a flight deleted during the run is not an error.
         save: async (id, data) => { await db.opsFlight.updateMany({ where: { id }, data }); },
+        listCheckTimes: async (until) => (await db.opsFlight.findMany({
+            where: { nextCheckAt: { lte: until } }, select: { nextCheckAt: true }, distinct: ['nextCheckAt'], take: 500,
+        })).flatMap((row) => (row.nextCheckAt ? [row.nextCheckAt] : [])),
         listPendingAlerts: (limit) => db.opsFlight.findMany({
             where: { alertPending: true }, orderBy: { alertAt: 'asc' }, take: limit, select: ALERT_SELECT,
         }),
