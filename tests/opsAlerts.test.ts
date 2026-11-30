@@ -1,4 +1,6 @@
 import { test } from 'node:test';
+import { createOpsLimits } from '@/lib/ops/limits';
+import { leaseMarker } from '@/lib/ops/check';
 import assert from 'node:assert/strict';
 import { createHmac, createHash } from 'node:crypto';
 
@@ -178,13 +180,15 @@ function harness(flight: CheckableFlight | null = baseFlight(), over: Partial<{
     const store: CheckStore = {
         async findForCheck() { return state.flight; },
         async claimCheck(_id, runAt) {
-            if (!state.flight || state.flight.nextCheckAt?.getTime() !== runAt.getTime()) return false;
-            state.flight.nextCheckAt = null;
-            return true;
+            if (!state.flight || state.flight.nextCheckAt?.getTime() !== runAt.getTime()) return 'STALE';
+            state.flight.nextCheckAt = leaseMarker(runAt);
+            return 'CLAIMED';
         },
-        async releaseClaim(_id, runAt) { if (state.flight && state.flight.nextCheckAt === null) state.flight.nextCheckAt = runAt; },
+        async releaseClaim(_id, runAt) {
+            if (state.flight && state.flight.nextCheckAt?.getTime() === leaseMarker(runAt).getTime()) state.flight.nextCheckAt = runAt;
+        },
         async findFreshSnapshot() {
-            return over.reuse ? { origin: 'FRA', destination: 'MAD', scheduledArrival: ARRIVAL, estimatedArrival: T('10:55'), status: 'DELAYED', terminal: '1', gate: null, delayMinutes: 25 } : null;
+            return over.reuse ? { checkedAt: T('08:20'), origin: 'FRA', destination: 'MAD', scheduledArrival: ARRIVAL, estimatedArrival: T('10:55'), status: 'DELAYED', terminal: '1', gate: null, delayMinutes: 25 } : null;
         },
         async saveCheck(_id, patch: CheckPatch) {
             if (over.saveThrows) throw new Error('db down');
@@ -197,6 +201,7 @@ function harness(flight: CheckableFlight | null = baseFlight(), over: Partial<{
     };
     const deps: CheckDeps = {
         store,
+        limits: { reserve: async () => true },
         lookup: async () => { state.lookups++; return queue.length > 1 ? queue.shift()! : queue[0]; },
         sendEmail: async (to, subject, text, html) => { state.emails.push({ to, subject, text, html }); return over.emailOk === false ? { success: false, error: 'boom' } : { success: true }; },
         sendSms: async (to, body) => { state.sms.push({ to, body }); return { outcome: (over.smsOutcome ?? 'SENT') as 'SENT' }; },
@@ -283,10 +288,10 @@ test('runner: CANCELLED sends one alert (no ETA) and ends monitoring', async () 
 
 test('runner: a flight already LANDED or CANCELLED in the database does nothing, even for a manual refresh', async () => {
     for (const status of ['LANDED', 'CANCELLED'] as const) {
-        const h = harness(baseFlight({ status, nextCheckAt: T('08:30') }));
+        const h = harness(baseFlight({ status, lastAlertStatus: status, nextCheckAt: T('08:30') }));
         assert.equal((await h.run(T('08:30'), T('08:30'))).result, 'FINISHED');
         assert.equal(h.state.lookups, 0);
-        const m = harness(baseFlight({ status, nextCheckAt: T('09:00') }));
+        const m = harness(baseFlight({ status, lastAlertStatus: status, nextCheckAt: T('09:00') }));
         assert.equal((await runOpsCheck(m.deps, 'f1', { manual: true })).result, 'FINISHED');
         assert.equal(m.state.lookups, 0);
         assert.equal(m.state.flight!.nextCheckAt, null);
@@ -499,7 +504,7 @@ function createDeps(over: Partial<OpsDeps> = {}, lookupResult: FlightLookupResul
         async countFromDate() { return 0; }, async findFreshSnapshot() { return null; }, async claimManualRefresh() { return { status: 'NOT_FOUND' as const }; },
     };
     const deps: OpsDeps = {
-        getUserId: async () => 'u1', store, lookup: async () => lookupResult,
+        getUserId: async () => 'u1', store, limits: { reserve: async () => true }, lookup: async () => lookupResult,
         publishCheck: async (id, at) => { published.push({ id, at: at.toISOString().slice(11, 16) }); },
         now: () => T('07:00'), ...over,
     };
@@ -559,4 +564,78 @@ test('email: ops alerts omit the compensation disclaimer; every other email keep
     assert.equal(bodies.length, 2);
     assert.ok(!/law firm|Compensation information/.test(bodies[0]), 'ops alert has no disclaimer');
     assert.ok(/law firm/.test(bodies[1]), 'default send keeps the disclaimer');
+});
+
+// -- hardening ---------------------------------------------------------------
+
+test('runner: an undelivered final alert is retried without another provider call', async () => {
+    const h = harness(baseFlight(), { lookups: [provider('cancelled', null)], emailOk: false, smsOutcome: 'FAILED' });
+    const first = await h.run(T('08:30'));
+    assert.ok(first.result === 'CHECKED' && first.nextCheckAt);
+    h.deps.sendEmail = async () => ({ success: true });
+    const second = await h.run(T('09:00'));
+    assert.ok(second.result === 'CHECKED' && second.facts === 'STORED' && second.alert === 'SENT');
+    assert.equal(second.nextCheckAt, null);
+    assert.equal(h.state.lookups, 1);
+});
+
+test('runner: a reused snapshot keeps the time the provider was really asked', async () => {
+    const h = harness(baseFlight(), { reuse: true });
+    await h.run(T('08:30'));
+    assert.deepEqual(h.state.flight!.lastCheckedAt, T('08:20'));
+});
+
+test('runner: a checkpoint held by another run is BUSY so that QStash retries', async () => {
+    const h = harness();
+    h.deps.store.claimCheck = async () => 'BUSY';
+    assert.equal((await h.run(T('08:30'))).result, 'BUSY');
+    assert.equal(h.state.lookups, 0);
+});
+
+test('runner: message and lookup ceilings stop the spend', async () => {
+    const h = harness(baseFlight(), { lookups: [provider('scheduled', 25)] });
+    h.deps.limits = { reserve: async (action) => action === 'lookup' };
+    const out = await h.run(T('08:30'));
+    assert.ok(out.result === 'CHECKED' && out.email === 'LIMITED' && out.sms === 'LIMITED');
+    assert.equal(h.state.emails.length + h.state.sms.length, 0);
+    const none = harness();
+    none.deps.limits = { reserve: async () => false };
+    await none.run(T('08:30'));
+    assert.equal(none.state.lookups, 0);
+});
+
+test('limits: counted per account and per module, independent of stored flights', async () => {
+    const used = new Map<string, number>();
+    const store = {
+        takeSlot: async (provider: string, period: string, limit: number) => {
+            const key = `${provider}|${period}`;
+            if ((used.get(key) ?? 0) >= limit) return false;
+            used.set(key, (used.get(key) ?? 0) + 1);
+            return true;
+        },
+    };
+    const limits = createOpsLimits(store, () => T('08:00'), { OPS_SMS_DAILY_CAP: '1', OPS_SMS_MONTHLY_CAP: '2' });
+    assert.equal(await limits.reserve('sms', 'a'), true);
+    assert.equal(await limits.reserve('sms', 'a'), false);
+    assert.equal(await limits.reserve('sms', 'b'), true);
+    assert.equal(await limits.reserve('sms', 'c'), false);
+});
+
+test('create: links are refused in the fields repeated in alerts', async () => {
+    for (const field of ['guestName', 'pickupNote']) {
+        const { deps } = createDeps();
+        const res = await handleCreate(deps, { flightNumber: 'XX1000', flightDate: DATE, [field]: 'see https://evil.example' });
+        assert.equal(res.status, 400, field);
+    }
+});
+
+test('create: the add ceiling answers 429 and the lookup ceiling saves unverified', async () => {
+    const capped = createDeps({ limits: { reserve: async () => false } });
+    assert.equal((await handleCreate(capped.deps, { flightNumber: 'XX1000', flightDate: DATE })).status, 429);
+    assert.equal(capped.created.length, 0);
+    let lookups = 0;
+    const quiet = createDeps({ limits: { reserve: async (a) => a === 'add' }, lookup: async () => { lookups++; return provider('scheduled', 0); } });
+    const res = await handleCreate(quiet.deps, { flightNumber: 'XX1000', flightDate: DATE });
+    assert.equal((res.body as { lookup: string }).lookup, 'QUOTA');
+    assert.equal(lookups, 0);
 });

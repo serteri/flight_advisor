@@ -7,7 +7,7 @@ import SessionProvider from "@/components/SessionProvider";
 import BuyNowVariantBootstrap from '@/components/experiment/BuyNowVariantBootstrap';
 import { AnalyticsProvider } from "@/components/analytics/AnalyticsProvider";
 import Footer from "@/components/Footer";
-import HideOnOpsRoutes from "@/components/ops/HideOnOpsRoutes";
+import HideOnOpsRoutes, { HideOnDriverLink } from "@/components/ops/HideOnOpsRoutes";
 import { assertRequiredRuntimeEnv } from "@/lib/config/runtimeEnv";
 import "../globals.css";
 import { GA_MEASUREMENT_ID } from "@/lib/analytics/ga";
@@ -64,14 +64,17 @@ export default async function RootLayout({
                     wait_for_update:      500,
                   });
 
-                  gtag('config', '${GA_ID}');
+                  // A driver link's URL is its secret: never report it.
+                  if (location.pathname.indexOf('/ops/share/') === -1) {
+                    gtag('config', '${GA_ID}');
+                  }
                 `}
             </Script>
 
             <body className="antialiased bg-[#fafafa] text-slate-900" suppressHydrationWarning>
                 <SessionProvider>
                     <NextIntlClientProvider messages={messages}>
-                        <BuyNowVariantBootstrap />
+                        <HideOnDriverLink><BuyNowVariantBootstrap /></HideOnDriverLink>
                         <div className="flex min-h-screen flex-col">
                             <div className="flex-1">{children}</div>
                             <HideOnOpsRoutes><Footer /></HideOnOpsRoutes>
@@ -80,7 +83,7 @@ export default async function RootLayout({
                 </SessionProvider>
 
                 {/* Restores prior consent + shows banner for first-time visitors */}
-                <AnalyticsProvider />
+                <HideOnDriverLink><AnalyticsProvider /></HideOnDriverLink>
             </body>
         </html>
     );

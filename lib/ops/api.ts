@@ -15,6 +15,7 @@ import { validateOpsFlightInput } from '@/lib/ops/validation';
 import { EMPTY_SNAPSHOT, addDays, localDateIn, selectBoard, snapshotFromFlight, type OpsSnapshot, type OpsStatus } from '@/lib/ops/status';
 import { newShareToken } from '@/lib/ops/shareView';
 import { nextCheckpoint } from '@/lib/ops/checkpoints';
+import type { OpsLimits } from '@/lib/ops/limits';
 
 /** Spend limits: guest-flight lookups draw on the AeroDataBox quota shared with trip monitoring. */
 export const MAX_ADDS_PER_DAY = 40;
@@ -46,6 +47,9 @@ export interface OpsRecord extends OpsSnapshot {
 /** "Refresh now" is allowed once per this long per flight. */
 export const MANUAL_REFRESH_GAP_MS = 10 * 60 * 1000;
 
+/** Another flight's provider facts, with the time the provider was actually asked. */
+export type FreshSnapshot = OpsSnapshot & { checkedAt: Date };
+
 export type OpsCreateData = Omit<OpsRecord, 'id' | 'createdAt'>;
 
 export interface OpsStore {
@@ -57,7 +61,7 @@ export interface OpsStore {
     countCreatedSince(userId: string, since: Date): Promise<number>;
     countFromDate(userId: string, fromDate: string): Promise<number>;
     /** Provider facts of another flight checked since `since`; `excludeId` keeps a flight from reusing its own old data. */
-    findFreshSnapshot(flightNumber: string, flightDate: string, arrivalAirport: string | null, since: Date, excludeId?: string): Promise<OpsSnapshot | null>;
+    findFreshSnapshot(flightNumber: string, flightDate: string, arrivalAirport: string | null, since: Date, excludeId?: string): Promise<FreshSnapshot | null>;
     /** Atomically stamps lastManualRefreshAt when the flight is the caller's and was not refreshed within `gapMs`. */
     claimManualRefresh(id: string, userId: string, now: Date, gapMs: number): Promise<{ status: 'CLAIMED' } | { status: 'TOO_SOON'; availableAt: Date } | { status: 'NOT_FOUND' }>;
 }
@@ -65,6 +69,7 @@ export interface OpsStore {
 export interface OpsDeps {
     getUserId(): Promise<string | null>;
     store: OpsStore;
+    limits: OpsLimits;
     lookup(flightNumber: string, date: string, arrivalAirport: string | null): Promise<FlightLookupResult>;
     /** Hands the pending checkpoint to the scheduler (QStash) after the record is saved. Failures are its own to log. */
     publishCheck?(flightId: string, runAt: Date): Promise<void>;
@@ -127,7 +132,12 @@ export async function handleCreate(deps: OpsDeps, body: unknown): Promise<OpsRes
         return json(429, { error: `You are tracking ${MAX_UPCOMING_FLIGHTS} flights already. Remove finished ones first.`, code: 'TRACKING_LIMIT' });
     }
 
-    let snapshot = EMPTY_SNAPSHOT;
+    // Counted separately from the rows, which the user can delete.
+    if (!(await deps.limits.reserve('add', userId))) {
+        return json(429, { error: 'You have reached today\'s limit for adding guest flights. Try again tomorrow.', code: 'DAILY_LIMIT' }, { 'Retry-After': '3600' });
+    }
+
+    let snapshot: OpsSnapshot = EMPTY_SNAPSHOT;
     let checkedAt: Date | null = null;
     let outcome: LookupOutcome = 'UNAVAILABLE';
 
@@ -136,8 +146,10 @@ export async function handleCreate(deps: OpsDeps, body: unknown): Promise<OpsRes
         .catch(() => null);
     if (reusable) {
         snapshot = reusable;
-        checkedAt = now;
+        checkedAt = reusable.checkedAt;
         outcome = 'VERIFIED';
+    } else if (!(await deps.limits.reserve('lookup', userId))) {
+        outcome = 'QUOTA';
     } else {
         let result: FlightLookupResult;
         try {

@@ -59,6 +59,7 @@ function deps(over: Partial<OpsDeps> & { userId?: string | null; store?: OpsStor
     const d: OpsDeps = {
         getUserId: async () => (over.userId === undefined ? 'u1' : over.userId),
         store: over.store ?? memoryStore().store,
+        limits: over.limits ?? { reserve: async () => true },
         lookup: over.lookup ?? (async (n, date) => { lookups.push(n); return { ok: true, flight: flightFor(n, date) }; }),
         now: () => NOW,
     };
@@ -170,7 +171,7 @@ test('create: flight not found near departure is refused (422); far out it is sa
 
 test('create: a fresh snapshot of the same flight is reused without a provider call', async () => {
     const mem = memoryStore();
-    mem.store.findFreshSnapshot = async () => ({ ...record('u9', 'x'), });
+    mem.store.findFreshSnapshot = async () => ({ ...record('u9', 'x'), checkedAt: NOW });
     const { d, lookups } = deps({ store: mem.store });
     const res = await handleCreate(d, { flightNumber: 'XX1000', flightDate: TODAY });
     assert.equal(res.status, 201);

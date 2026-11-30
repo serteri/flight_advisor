@@ -10,6 +10,15 @@ const OPS_PATH = /^\/(?:(?:en|tr|de)\/)?(?:ops|transfers)(?:\/|$)/;
 
 export const isOpsPath = (pathname: string | null | undefined): boolean => OPS_PATH.test(pathname ?? '');
 
+const DRIVER_LINK_PATH = /^\/(?:(?:en|tr|de)\/)?ops\/share\//;
+
+export const isDriverLinkPath = (pathname: string | null | undefined): boolean => DRIVER_LINK_PATH.test(pathname ?? '');
+
+/** Keeps analytics and experiments off the public driver view. */
+export function HideOnDriverLink({ children }: { children: React.ReactNode }) {
+    return isDriverLinkPath(usePathname()) ? null : <>{children}</>;
+}
+
 export default function HideOnOpsRoutes({ children }: { children: React.ReactNode }) {
     return isOpsPath(usePathname()) ? null : <>{children}</>;
 }

@@ -5,10 +5,11 @@ import type { CheckDeps } from '@/lib/ops/check';
 import { lookupOpsFlight } from '@/lib/ops/lookup';
 import { publishOpsCheckVoid } from '@/lib/ops/publisher';
 import { sendOpsSms } from '@/lib/ops/sms';
-import { prismaCheckStore } from '@/lib/ops/store';
+import { opsLimits, prismaCheckStore } from '@/lib/ops/store';
 
 export const checkDeps: CheckDeps = {
     store: prismaCheckStore,
+    limits: opsLimits,
     lookup: (flightNumber, date, arrivalAirport) => lookupOpsFlight(flightNumber, date, arrivalAirport),
     sendEmail: (to, subject, text, html) =>
         // These alerts are not about passenger compensation: no compensation disclaimer.

@@ -5,11 +5,12 @@
 // carries the userId; the only unscoped read is the share-token lookup.
 
 import { prisma } from '@/lib/prisma';
+import type { CapStore } from '@/lib/flightData/anonLookupCap';
 import type { OpsCreateData, OpsRecord, OpsStore } from '@/lib/ops/api';
-import type { CheckableFlight, CheckPatch, CheckStore } from '@/lib/ops/check';
+import { CLAIM_LEASE_MS, leaseMarker, type CheckableFlight, type CheckPatch, type CheckStore } from '@/lib/ops/check';
 import { dueWindow, type PendingCheckpoint } from '@/lib/ops/publishDue';
 import type { ShareRecord, ShareStore } from '@/lib/ops/shareView';
-import type { OpsSnapshot } from '@/lib/ops/status';
+import { createOpsLimits } from '@/lib/ops/limits';
 
 export const prismaOpsStore: OpsStore = {
     create: (data: OpsCreateData) => prisma.opsFlight.create({ data }) as Promise<OpsRecord>,
@@ -39,7 +40,7 @@ export const prismaOpsStore: OpsStore = {
     },
 
     // Provider facts only (no guest, driver or owner data) from a recent lookup of the same flight.
-    findFreshSnapshot: async (flightNumber, flightDate, arrivalAirport, since, excludeId): Promise<OpsSnapshot | null> => {
+    findFreshSnapshot: async (flightNumber, flightDate, arrivalAirport, since, excludeId) => {
         const row = await prisma.opsFlight.findFirst({
             where: {
                 flightNumber, flightDate, lastCheckedAt: { gte: since }, status: { not: 'UNKNOWN' },
@@ -48,8 +49,9 @@ export const prismaOpsStore: OpsStore = {
             },
             orderBy: { lastCheckedAt: 'desc' },
         });
-        if (!row) return null;
+        if (!row?.lastCheckedAt) return null;
         return {
+            checkedAt: row.lastCheckedAt,
             origin: row.origin, destination: row.destination, scheduledArrival: row.scheduledArrival,
             estimatedArrival: row.estimatedArrival, status: row.status, terminal: row.terminal,
             gate: row.gate, delayMinutes: row.delayMinutes,
@@ -64,9 +66,17 @@ export const prismaCheckStore: CheckStore = {
         const { user, ...flight } = row;
         return { ...(flight as OpsRecord), ownerEmail: user.email };
     },
-    claimCheck: async (id, runAt) => (await prisma.opsFlight.updateMany({ where: { id, nextCheckAt: runAt }, data: { nextCheckAt: null } })).count === 1,
+    claimCheck: async (id, runAt, now) => {
+        const lease = leaseMarker(runAt);
+        const claimed = await prisma.opsFlight.updateMany({
+            where: { id, OR: [{ nextCheckAt: runAt }, { nextCheckAt: lease, updatedAt: { lte: new Date(now.getTime() - CLAIM_LEASE_MS) } }] },
+            data: { nextCheckAt: lease },
+        });
+        if (claimed.count === 1) return 'CLAIMED';
+        return (await prisma.opsFlight.count({ where: { id, nextCheckAt: lease } })) === 1 ? 'BUSY' : 'STALE';
+    },
     releaseClaim: async (id, runAt) => {
-        await prisma.opsFlight.updateMany({ where: { id, nextCheckAt: null }, data: { nextCheckAt: runAt } });
+        await prisma.opsFlight.updateMany({ where: { id, nextCheckAt: leaseMarker(runAt) }, data: { nextCheckAt: runAt } });
     },
     findFreshSnapshot: (flightNumber, flightDate, arrivalAirport, since, excludeId) =>
         prismaOpsStore.findFreshSnapshot(flightNumber, flightDate, arrivalAirport, since, excludeId),
@@ -118,3 +128,17 @@ export const prismaShareStore: ShareStore = {
             },
         }),
 };
+
+// Provider-call and message counters in ApiQuotaState, under the module's own keys.
+const capStore: CapStore = {
+    takeSlot: async (provider, period, limit) => {
+        await prisma.apiQuotaState.createMany({ data: [{ provider, period }], skipDuplicates: true });
+        const taken = await prisma.apiQuotaState.updateMany({
+            where: { provider, period, callsUsed: { lt: limit } },
+            data: { callsUsed: { increment: 1 } },
+        });
+        return taken.count === 1;
+    },
+};
+
+export const opsLimits = createOpsLimits(capStore);

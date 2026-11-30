@@ -23,6 +23,7 @@ export type OpsValidation =
 
 export const LIMITS = { guestName: 80, driverName: 80, driverPhone: 30, pickupNote: 300 } as const;
 const EMAIL_RE = /^[^\s@<>"',;]+@[^\s@<>"',;]+\.[^\s@<>"',;]{2,}$/;
+const LINK_RE = /(?:[a-z][a-z0-9+.-]*:\/\/|\bwww\.)/i;
 const PHONE_RE = /^\+?[\d\s().-]{5,29}$/;
 
 // eslint-disable-next-line no-control-regex
@@ -68,6 +69,10 @@ export function validateOpsFlightInput(body: unknown, now: Date = new Date()): O
         const value = text(b[key], LIMITS[key]);
         if (value === 'TOO_LONG') return { ok: false, field: key, code: 'TOO_LONG', error: `Maximum ${LIMITS[key]} characters` };
         if (value === 'INVALID') return { ok: false, field: key, code: 'INVALID', error: 'Must be text' };
+        // These two are repeated in alerts sent from our address and number.
+        if (value && (key === 'guestName' || key === 'pickupNote') && LINK_RE.test(value)) {
+            return { ok: false, field: key, code: 'NO_LINKS', error: 'Links are not allowed here' };
+        }
         fields[key] = value;
     }
     if (fields.driverPhone && !PHONE_RE.test(fields.driverPhone)) {
