@@ -21,10 +21,11 @@
 // can run the check instead of finding it already taken.
 
 import type { FlightLookupResult } from '@/lib/flightData/client';
-import type { OpsRecord } from '@/lib/ops/api';
+import type { FreshSnapshot, OpsRecord } from '@/lib/ops/api';
+import type { OpsLimits } from '@/lib/ops/limits';
 import { decideAlert } from '@/lib/ops/alertPolicy';
 import { buildAlert } from '@/lib/ops/alertMessages';
-import { isFinishedStatus, nextCheckpoint } from '@/lib/ops/checkpoints';
+import { isFinishedStatus, nextCheckpoint, planningArrival, TAIL_INTERVAL_MS, TAIL_WINDOW_MS } from '@/lib/ops/checkpoints';
 import { snapshotFromFlight, type OpsSnapshot, type OpsStatus } from '@/lib/ops/status';
 import type { SmsResult } from '@/lib/ops/sms';
 
@@ -42,13 +43,22 @@ export interface CheckPatch {
     alerted?: { status: OpsStatus; delayMinutes: number | null; at: Date };
 }
 
+export type ClaimResult = 'CLAIMED' | 'BUSY' | 'STALE';
+export const CLAIM_LEASE_MS = 2 * 60 * 1000;
+/** nextCheckAt while the checkpoint `runAt` is being run. */
+export const leaseMarker = (runAt: Date): Date => new Date(runAt.getTime() + 1);
+
 export interface CheckStore {
     findForCheck(id: string): Promise<CheckableFlight | null>;
-    /** nextCheckAt === runAt → null, atomically; true only for the caller that did it. */
-    claimCheck(id: string, runAt: Date): Promise<boolean>;
+    /**
+     * Atomically takes the checkpoint `runAt` by moving nextCheckAt to a lease
+     * marker, so a run that dies midway leaves something to recover. BUSY: another
+     * run holds it; one idle longer than CLAIM_LEASE_MS can be taken again.
+     */
+    claimCheck(id: string, runAt: Date, now: Date): Promise<ClaimResult>;
     /** Puts runAt back after a failed run, only where nothing else has been planned since. */
     releaseClaim(id: string, runAt: Date): Promise<void>;
-    findFreshSnapshot(flightNumber: string, flightDate: string, arrivalAirport: string | null, since: Date, excludeId?: string): Promise<OpsSnapshot | null>;
+    findFreshSnapshot(flightNumber: string, flightDate: string, arrivalAirport: string | null, since: Date, excludeId?: string): Promise<FreshSnapshot | null>;
     saveCheck(id: string, patch: CheckPatch): Promise<void>;
 }
 
@@ -56,6 +66,7 @@ export type EmailSendResult = { success: boolean; mocked?: boolean; error?: stri
 
 export interface CheckDeps {
     store: CheckStore;
+    limits: OpsLimits;
     lookup(flightNumber: string, date: string, arrivalAirport: string | null): Promise<FlightLookupResult>;
     sendEmail(to: string, subject: string, text: string, html: string): Promise<EmailSendResult>;
     sendSms(to: string | null, body: string): Promise<SmsResult>;
@@ -64,15 +75,21 @@ export interface CheckDeps {
     now?: () => Date;
 }
 
+// STORED: a finished flight whose final alert has not been delivered yet.
+type Facts = 'PROVIDER' | 'REUSED' | 'STORED' | 'UNCHANGED_PROVIDER_ISSUE';
+type EmailState = 'SENT' | 'FAILED' | 'LIMITED' | 'NO_RECIPIENT' | 'NOT_ATTEMPTED';
+type SmsState = SmsResult['outcome'] | 'LIMITED' | 'NOT_ATTEMPTED';
+
 export type CheckOutcome =
     | { result: 'STALE' }                       // duplicate / superseded / deleted: nothing done
+    | { result: 'BUSY' }                        // another run holds this checkpoint: retry later
     | { result: 'FINISHED' }                    // already landed or cancelled: nothing done
     | {
         result: 'CHECKED';
-        facts: 'PROVIDER' | 'REUSED' | 'UNCHANGED_PROVIDER_ISSUE';
+        facts: Facts;
         alert: 'NONE' | 'SENT' | 'NOT_DELIVERED';
-        email: 'SENT' | 'FAILED' | 'NO_RECIPIENT' | 'NOT_ATTEMPTED';
-        sms: SmsResult['outcome'] | 'NOT_ATTEMPTED';
+        email: EmailState;
+        sms: SmsState;
         nextCheckAt: string | null;
     };
 
@@ -90,30 +107,35 @@ export async function runOpsCheck(
     const { store } = deps;
     const scheduled = opts.runAt !== undefined && !opts.manual;
 
-    if (scheduled && !(await store.claimCheck(flightId, opts.runAt!))) return { result: 'STALE' };
+    if (scheduled) {
+        const claim = await store.claimCheck(flightId, opts.runAt!, now);
+        if (claim !== 'CLAIMED') return { result: claim };
+    }
 
     try {
         const flight = await store.findForCheck(flightId);
         if (!flight) return { result: 'STALE' };
-        if (isFinishedStatus(flight.status)) {
-            if (scheduled) return { result: 'FINISHED' };      // the claim already cleared nextCheckAt
+        const finished = isFinishedStatus(flight.status);
+        const untold = finished && flight.lastAlertStatus !== flight.status;
+        if (finished && !untold) {
             await store.saveCheck(flightId, { nextCheckAt: null });
             return { result: 'FINISHED' };
         }
 
         // 2. facts
         let snapshot = snapshotOf(flight);
-        let facts: 'PROVIDER' | 'REUSED' | 'UNCHANGED_PROVIDER_ISSUE' = 'UNCHANGED_PROVIDER_ISSUE';
+        let facts: Facts = untold ? 'STORED' : 'UNCHANGED_PROVIDER_ISSUE';
         let checkedAt: Date | undefined;
 
-        const reusable = await store
+        const reusable = untold ? null : await store
             .findFreshSnapshot(flight.flightNumber, flight.flightDate, flight.destination, new Date(now.getTime() - CHECK_REUSE_MS), flight.id)
             .catch(() => null);
         if (reusable) {
-            snapshot = reusable;
+            const { checkedAt: fetchedAt, ...reused } = reusable;
+            snapshot = reused;
             facts = 'REUSED';
-            checkedAt = now;
-        } else {
+            checkedAt = fetchedAt;
+        } else if (!untold && (await deps.limits.reserve('lookup', flight.userId))) {
             let result: FlightLookupResult;
             try {
                 result = await deps.lookup(flight.flightNumber, flight.flightDate, flight.destination);
@@ -132,8 +154,8 @@ export async function runOpsCheck(
 
         // 3. alert
         let alert: 'NONE' | 'SENT' | 'NOT_DELIVERED' = 'NONE';
-        let email: 'SENT' | 'FAILED' | 'NO_RECIPIENT' | 'NOT_ATTEMPTED' = 'NOT_ATTEMPTED';
-        let sms: SmsResult['outcome'] | 'NOT_ATTEMPTED' = 'NOT_ATTEMPTED';
+        let email: EmailState = 'NOT_ATTEMPTED';
+        let sms: SmsState = 'NOT_ATTEMPTED';
         let alerted: CheckPatch['alerted'];
 
         const decision = facts === 'UNCHANGED_PROVIDER_ISSUE'
@@ -144,7 +166,9 @@ export async function runOpsCheck(
             const content = buildAlert(decision.kind, { ...flight, ...snapshot }, deps.shareUrl(flight.shareToken));
             const to = flight.alertEmail ?? flight.ownerEmail;
 
-            if (to) {
+            if (to && !(await deps.limits.reserve('email', flight.userId))) {
+                email = 'LIMITED';
+            } else if (to) {
                 try {
                     email = (await deps.sendEmail(to, content.subject, content.text, content.html)).success ? 'SENT' : 'FAILED';
                 } catch (error) {
@@ -157,7 +181,9 @@ export async function runOpsCheck(
             }
 
             // Independent of the email: SMS trouble never blocks it, email trouble never blocks the SMS.
-            if (flight.driverPhone) {
+            if (flight.driverPhone && !(await deps.limits.reserve('sms', flight.userId))) {
+                sms = 'LIMITED';
+            } else if (flight.driverPhone) {
                 try {
                     sms = (await deps.sendSms(flight.driverPhone, content.sms)).outcome;
                 } catch (error) {
@@ -172,9 +198,14 @@ export async function runOpsCheck(
         }
 
         // 4. save, then plan the next checkpoint
-        const nextCheckAt = nextCheckpoint(now, { flightDate: flight.flightDate, ...snapshot });
+        let nextCheckAt = nextCheckpoint(now, { flightDate: flight.flightDate, ...snapshot });
+        // Landed / cancelled but nobody was told: keep trying for a while.
+        const retryUntil = planningArrival({ flightDate: flight.flightDate, ...snapshot }).getTime() + TAIL_WINDOW_MS;
+        if (isFinishedStatus(snapshot.status) && alert === 'NOT_DELIVERED' && now.getTime() < retryUntil) {
+            nextCheckAt = new Date(now.getTime() + TAIL_INTERVAL_MS);
+        }
         await store.saveCheck(flightId, {
-            ...(facts === 'UNCHANGED_PROVIDER_ISSUE' ? {} : { snapshot, lastCheckedAt: checkedAt }),
+            ...(facts === 'PROVIDER' || facts === 'REUSED' ? { snapshot, lastCheckedAt: checkedAt } : {}),
             nextCheckAt,
             alerted,
         });

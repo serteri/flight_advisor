@@ -41,7 +41,8 @@ export async function POST(request: Request) {
     try {
         assertRequiredRuntimeEnv('ops-check');
         const outcome = await runOpsCheck(checkDeps, flightId, { runAt });
-        return NextResponse.json({ flightId, outcome });
+        // 503 makes QStash retry: if the other run died, the retry takes over.
+        return NextResponse.json({ flightId, outcome }, { status: outcome.result === 'BUSY' ? 503 : 200 });
     } catch (error) {
         console.error(`[OpsCheck] Unexpected failure for flight ${flightId}:`, error);
         return NextResponse.json({ error: 'Unexpected error' }, { status: 500 });
