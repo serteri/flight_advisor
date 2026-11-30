@@ -47,6 +47,7 @@ model User {
   alertEvents     AlertEvent[]
   usageRecords    UsageRecord[]
   userPlan        UserPlan?
+  opsFlights      OpsFlight[]
   
   // 🧪 EXPERIMENT ASSIGNMENTS
   experimentAssignments ExperimentAssignment[]
@@ -1212,4 +1213,42 @@ model FlightLookupAttempt {
   createdAt DateTime @default(now())
 
   @@index([ipHash, createdAt])
+}
+
+// B2B transfers module: guest flights tracked for drivers and hosts.
+// Isolated from the consumer Guardian tables.
+enum OpsFlightStatus {
+  ON_TIME
+  DELAYED
+  EARLY
+  CANCELLED
+  DIVERTED
+  LANDED
+}
+
+model OpsFlight {
+  id                  String           @id @default(cuid())
+  userId              String
+  user                User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  flightNumber        String
+  flightDate          String           // YYYY-MM-DD as entered (local flight date)
+  guestName           String
+  driverName          String?
+  driverPhone         String?
+  pickupNote          String?
+  origin              String?
+  destination         String?
+  destinationTimeZone String?          // IANA zone of the arrival airport, for local times
+  scheduledArrival    DateTime
+  estimatedArrival    DateTime?
+  status              OpsFlightStatus? // null: the provider reported no usable status
+  terminal            String?
+  gate                String?
+  delayMinutes        Int?             // signed: negative means early
+  shareToken          String           @unique
+  lastCheckedAt       DateTime?
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  @@index([userId, scheduledArrival])
 }

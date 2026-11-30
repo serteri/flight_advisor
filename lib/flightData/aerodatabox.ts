@@ -55,6 +55,7 @@ export interface NormalizedAirport {
     countryCode: string | null;
     lat: number | null;
     lon: number | null;
+    timeZone?: string | null;
 }
 
 export interface NormalizedFlight {
@@ -113,6 +114,7 @@ const normalizeAirport = (airport?: AdbAirport): NormalizedAirport => ({
     countryCode: airport?.countryCode ? airport.countryCode.toUpperCase() : null,
     lat: typeof airport?.location?.lat === 'number' ? airport.location.lat : null,
     lon: typeof airport?.location?.lon === 'number' ? airport.location.lon : null,
+    timeZone: airport?.timeZone ?? null,
 });
 
 // The leg a trip was registered on (airports as stored on the trip segment).

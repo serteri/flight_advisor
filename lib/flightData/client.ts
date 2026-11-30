@@ -137,6 +137,43 @@ export async function lookupFlight(
     }
 }
 
+export type FlightMovementsResult =
+    | { ok: true; flights: NormalizedFlight[] }
+    | FlightLookupFailure;
+
+// Every physical leg of the number on that day with live status, terminal and
+// gate, from ONE provider call (codeshare repeats collapsed, operator wins).
+export async function lookupFlightMovements(
+    flightNumberInput: string,
+    date: string,
+    kind: CheckKind,
+): Promise<FlightMovementsResult> {
+    const fetched = await fetchPayload(flightNumberInput, date, kind);
+    if (!fetched.ok) return fetched;
+    const { payload, source, flightNumber } = fetched;
+
+    try {
+        const items = (Array.isArray(payload) ? payload : [payload]) as Array<{ codeshareStatus?: string } | null>;
+        const operatorFirst = [...items].sort(
+            (a, b) => Number(b?.codeshareStatus === 'IsOperator') - Number(a?.codeshareStatus === 'IsOperator'),
+        );
+        const byLeg = new Map<string, NormalizedFlight>();
+        for (const item of operatorFirst) {
+            const flight = parseAeroDataBoxResponse([item], flightNumber, date, source);
+            if (!flight) continue;
+            const key = `${flight.origin.iata}-${flight.destination.iata}-${flight.scheduledArrivalUtc}`;
+            if (!byLeg.has(key)) byLeg.set(key, flight);
+        }
+        if (byLeg.size === 0) {
+            return { ok: false, code: 'NOT_FOUND', message: `No flight found for ${flightNumber} on ${date}` };
+        }
+        return { ok: true, flights: [...byLeg.values()] };
+    } catch (error) {
+        console.error(`[AeroDataBox] ${source} response parse failed for ${flightNumber}: ${error instanceof Error ? error.message : error}`);
+        return { ok: false, code: 'EXCEPTION', message: 'Could not parse AeroDataBox response' };
+    }
+}
+
 // Every leg of the flight number on that day (one option per physical leg).
 export async function lookupFlightLegs(flightNumberInput: string, date: string): Promise<FlightLegsResult> {
     const fetched = await fetchPayload(flightNumberInput, date, 'FORM_LOOKUP');
