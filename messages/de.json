@@ -17,6 +17,11 @@
     "purpose_family": "Familie"
   },
   "Navbar": {
+    "connections": "Anschlüsse",
+    "rescue": "Soforthilfe",
+    "seats": "Sitzplätze",
+    "transfers": "Für Transfers",
+    "menu": "Menü",
     "home": "Startseite",
     "search": "Flug Bewerten",
     "pricing": "Preise",
@@ -1255,7 +1260,6 @@
     "disclaimer": "FlightAgent ist keine Anwaltskanzlei und bietet keine Rechtsberatung. Angaben zur Entschädigung sind Schätzungen auf Basis von Flugdaten; die Airline kann den Anspruch bestreiten, z. B. unter Berufung auf außergewöhnliche Umstände.",
     "termsTitle": "Nutzungsbedingungen",
     "privacyTitle": "Datenschutzerklärung",
-    "placeholder": "Diese Seite wird vorbereitet und vor dem Start veröffentlicht.",
     "claimUnavailable": "Das Einreichen von Ansprüchen mit Dokumenten ist vorübergehend nicht verfügbar. Sie können weiterhin auf Ihrer Reiseseite ein Anspruchsschreiben kopieren und selbst an die Airline senden."
   },
   "Waitlist": {

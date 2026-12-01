@@ -17,6 +17,11 @@
     "purpose_family": "Aile"
   },
   "Navbar": {
+    "connections": "Aktarma",
+    "rescue": "Kriz Yardımı",
+    "seats": "Koltuklar",
+    "transfers": "Transferciler İçin",
+    "menu": "Menü",
     "home": "Ana Sayfa",
     "search": "Bir Uçuşu Skorla",
     "pricing": "Fiyatlandırma",
@@ -1255,7 +1260,6 @@
     "disclaimer": "FlightAgent bir hukuk bürosu değildir ve hukuki tavsiye vermez. Tazminat bilgileri uçuş verilerine dayalı bir tahmindir; havayolu, örneğin olağanüstü koşulları gerekçe göstererek hakkınıza itiraz edebilir.",
     "termsTitle": "Kullanım Koşulları",
     "privacyTitle": "Gizlilik Politikası",
-    "placeholder": "Bu sayfa hazırlanıyor ve lansmandan önce yayımlanacak.",
     "claimUnavailable": "Belgeyle talep gönderimi geçici olarak kullanılamıyor. Yolculuk sayfanızdan talep mektubunu kopyalayıp havayoluna kendiniz gönderebilirsiniz."
   },
   "Waitlist": {
