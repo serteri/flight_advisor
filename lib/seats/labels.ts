@@ -1,14 +1,13 @@
-import type { BodyType, CabinClass, TypicalRange } from './types';
+import type { CabinCode, SeatFlag } from './layouts';
 
-export const CABIN_LABEL: Record<CabinClass, string> = {
-    BUSINESS: 'Business', PREMIUM_ECONOMY: 'Premium Economy', ECONOMY: 'Economy',
+export const CABIN_LABEL: Record<CabinCode, string> = {
+    FIRST: 'First', BUSINESS: 'Business', PREMIUM: 'Premium Economy', ECONOMY: 'Economy',
 };
 
-export const BODY_LABEL: Record<BodyType, string> = { WIDEBODY: 'Widebody (twin aisle)', NARROWBODY: 'Narrowbody (single aisle)' };
-
-export const RANGE_LABEL: Record<TypicalRange, string> = {
-    SHORT_HAUL: 'Short haul',
-    SHORT_TO_MEDIUM_HAUL: 'Short to medium haul',
-    MEDIUM_TO_LONG_HAUL: 'Medium to long haul',
-    LONG_HAUL: 'Long haul',
+export const FLAG_LABEL: Record<SeatFlag, string> = {
+    exitRow: 'Exit row / extra legroom', bulkhead: 'Bulkhead', limitedRecline: 'Limited recline',
+    missingWindow: 'No window', bassinet: 'Bassinet position', bestSeat: 'Good pick', avoidSeat: 'Think twice',
 };
+
+export const SEAT_MAP_NOTE =
+    'Unofficial seat maps compiled from AeroLOPA (checked December 2026). Pitch, width and seat advice are approximate. Airlines change layouts and swap aircraft: check the map in your booking before choosing.';

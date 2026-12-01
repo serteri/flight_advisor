@@ -4,17 +4,17 @@ import { readFileSync } from 'node:fs';
 
 import sitemap from '@/app/sitemap';
 import { AIRPORTS } from '@/lib/connections/airports';
-import { AIRCRAFT } from '@/lib/seats/aircraft';
+import { SEAT_MAPS } from '@/lib/seats/layouts';
 
 const urls = sitemap().map((entry) => entry.url);
 
-test('sitemap lists core pages and every airport and aircraft guide, once', () => {
+test('sitemap lists core pages and every airport guide and seat map, once', () => {
     for (const path of ['', '/transfers', '/connections', '/rescue', '/seats', '/privacy', '/terms']) {
         assert.ok(urls.includes(`https://www.flightagent.io${path}`), path || '/');
     }
     for (const a of AIRPORTS) assert.ok(urls.includes(`https://www.flightagent.io/connections/${a.iata.toLowerCase()}`), a.iata);
-    for (const a of AIRCRAFT) assert.ok(urls.includes(`https://www.flightagent.io/seats/${a.slug}`), a.slug);
-    assert.equal(urls.length, 7 + AIRPORTS.length + AIRCRAFT.length);
+    for (const a of SEAT_MAPS) assert.ok(urls.includes(`https://www.flightagent.io/seats/${a.slug}`), a.slug);
+    assert.equal(urls.length, 7 + AIRPORTS.length + SEAT_MAPS.length);
     assert.equal(new Set(urls).size, urls.length);
 });
 

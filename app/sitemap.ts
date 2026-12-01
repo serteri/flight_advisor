@@ -3,7 +3,7 @@
 
 import type { MetadataRoute } from 'next';
 import { AIRPORTS } from '@/lib/connections/airports';
-import { AIRCRAFT } from '@/lib/seats/aircraft';
+import { SEAT_MAPS } from '@/lib/seats/layouts';
 import { SITE_URL } from '@/lib/config/site';
 
 const CORE_PATHS = ['/', '/transfers', '/connections', '/rescue', '/seats', '/privacy', '/terms'];
@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const paths = [
         ...CORE_PATHS,
         ...AIRPORTS.map((a) => `/connections/${a.iata.toLowerCase()}`),
-        ...AIRCRAFT.map((a) => `/seats/${a.slug}`),
+        ...SEAT_MAPS.map((m) => `/seats/${m.slug}`),
     ];
     return paths.map((path) => ({ url: path === '/' ? SITE_URL : `${SITE_URL}${path}` }));
 }

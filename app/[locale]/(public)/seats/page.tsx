@@ -1,12 +1,12 @@
 import { setRequestLocale } from 'next-intl/server';
 import { SeatDirectory } from '@/components/seats/SeatDirectory';
-import { CONFIGURATION_NOTE } from '@/lib/seats/aircraft';
+import { SEAT_MAP_NOTE } from '@/lib/seats/labels';
 import { seatsMetadata } from '@/lib/seats/seo';
 
 export const metadata = seatsMetadata(
     '/seats',
-    'Aircraft seat guide: best seats by plane type',
-    'Find the best seats on major aircraft: typical cabin layouts, legroom and width, zones to pick and avoid, and a free seat priority advisor.',
+    'Airline seat maps: every row and seat',
+    'Row-by-row seat maps for Turkish Airlines, Emirates, Qantas, Singapore Airlines and Lufthansa long-haul aircraft, with seats to pick and avoid.',
 );
 
 export default async function SeatsPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -16,11 +16,11 @@ export default async function SeatsPage({ params }: { params: Promise<{ locale: 
             <header>
                 <h1 className="text-4xl font-extrabold text-slate-900">Which seat should you pick?</h1>
                 <p className="mt-3 max-w-2xl text-lg text-slate-600">
-                    Typical cabin layouts and the zones worth choosing or avoiding on major aircraft. Free, no sign-in.
+                    Row-by-row maps of specific airline cabins, with every seat. Free, no sign-in.
                 </p>
             </header>
             <SeatDirectory />
-            <p className="text-xs text-slate-500">{CONFIGURATION_NOTE}</p>
+            <p className="text-xs text-slate-500">{SEAT_MAP_NOTE}</p>
         </div>
     );
 }

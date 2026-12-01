@@ -1,0 +1,90 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { filterSeatMaps, matchSeats, PRIORITIES } from '@/lib/seats/advisor';
+import { allSeats, findSeatMap, SEAT_MAPS, type CabinCode, type SeatMap } from '@/lib/seats/layouts';
+
+// slug: total, seats per cabin, and the exact row numbers used.
+const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+const EXPECTED: Record<string, { total: number; cabins: Partial<Record<CabinCode, number>>; rows: number[] }> = {
+    'turkish-airlines-boeing-777-300er-349': { total: 349, cabins: { BUSINESS: 49, ECONOMY: 300 }, rows: [...range(1, 7), ...range(11, 16), ...range(23, 38), ...range(40, 53)] },
+    'turkish-airlines-boeing-787-9': { total: 300, cabins: { BUSINESS: 30, ECONOMY: 270 }, rows: range(1, 40) },
+    'emirates-boeing-777-300er-354': { total: 354, cabins: { FIRST: 8, BUSINESS: 42, ECONOMY: 304 }, rows: [1, 2, ...range(6, 11), ...range(17, 21), ...range(23, 50)] },
+    'qantas-boeing-787-9': { total: 236, cabins: { BUSINESS: 42, PREMIUM: 28, ECONOMY: 166 }, rows: [...range(1, 8), ...range(10, 12), ...range(20, 23), ...range(40, 44), ...range(46, 59)] },
+    'singapore-airlines-a350-900-lh': { total: 253, cabins: { BUSINESS: 42, PREMIUM: 24, ECONOMY: 187 }, rows: [11, 12, ...range(14, 22), ...range(31, 33), ...range(41, 62)] },
+    'lufthansa-a350-900-293': { total: 293, cabins: { BUSINESS: 48, PREMIUM: 21, ECONOMY: 224 }, rows: [...range(1, 8), 12, 14, 15, 16, ...range(18, 42)] },
+};
+const map = (slug: string): SeatMap => findSeatMap(slug)!;
+
+test('exactly the six configurations', () => {
+    assert.deepEqual(SEAT_MAPS.map((m) => m.slug), Object.keys(EXPECTED));
+});
+
+test('rendered seats equal the total and every cabin count', () => {
+    for (const m of SEAT_MAPS) {
+        const want = EXPECTED[m.slug];
+        const seats = allSeats(m);
+        assert.equal(m.totalSeats, want.total, m.slug);
+        assert.equal(seats.length, m.totalSeats, m.slug);
+        assert.equal(m.cabins.reduce((n, c) => n + c.seats, 0), m.totalSeats, m.slug);
+        for (const c of m.cabins) {
+            assert.equal(c.seats, want.cabins[c.code], `${m.slug} ${c.code}`);
+            assert.equal(seats.filter((s) => s.cabin === c.code).length, c.seats, `${m.slug} ${c.code}`);
+        }
+        assert.equal(new Set(seats.map((s) => s.id)).size, seats.length, `${m.slug} duplicate seat`);
+    }
+});
+
+test('full row lists with real jumps, each row drawn once', () => {
+    for (const m of SEAT_MAPS) {
+        assert.deepEqual(m.rows.map((r) => r.rowNumber), EXPECTED[m.slug].rows, m.slug);
+        assert.equal(m.segments.filter((s) => s.type === 'row').length, m.rows.length, m.slug);
+        for (const r of m.rows) {
+            assert.deepEqual(r.letters.filter(Boolean), r.blocks.flat().map((s) => s.letter));
+            assert.equal(r.blocks.length, 3, `${m.slug} ${r.rowNumber}`);
+        }
+        assert.ok(m.segments.filter((s) => s.type === 'door').length >= 4);
+        assert.ok(m.segments.some((s) => s.type === 'service' && s.lavatories > 0));
+        assert.ok(m.rows.some((r) => r.rowNumber === m.wingSpan.startRow) && m.rows.some((r) => r.rowNumber === m.wingSpan.endRow));
+        assert.match(m.sourceUrl, /^https:\/\/www\.aerolopa\.com\//);
+    }
+});
+
+test('spot checks: letters and tapered rows', () => {
+    const letters = (slug: string, row: number) => map(slug).rows.find((r) => r.rowNumber === row)!.letters;
+    assert.deepEqual(letters('turkish-airlines-boeing-777-300er-349', 51), ['A', 'B', null, 'D', 'E', 'G', null, 'J', 'K']);
+    assert.deepEqual(letters('turkish-airlines-boeing-787-9', 8), ['A', null, 'K']);
+    assert.deepEqual(letters('emirates-boeing-777-300er-354', 50), ['J', 'K']);
+    assert.deepEqual(letters('qantas-boeing-787-9', 59), ['B', 'C', null, 'D', 'E', 'F', null, 'H', 'J']);
+    assert.deepEqual(letters('lufthansa-a350-900-293', 16), ['A', 'B', null, 'D', 'E', 'G', null, 'J', 'K']);
+});
+
+test('every flagged seat explains itself', () => {
+    for (const m of SEAT_MAPS) {
+        for (const s of allSeats(m)) assert.equal(s.notes.length > 0, s.flags.length > 0, `${m.slug} ${s.id}`);
+        assert.ok(allSeats(m).some((s) => s.flags.includes('exitRow')), m.slug);
+    }
+});
+
+test('priority filter highlights real seats that fit', () => {
+    for (const m of SEAT_MAPS) {
+        const seats = new Map(allSeats(m).map((s) => [s.id, s]));
+        for (const p of PRIORITIES) {
+            const ids = [...matchSeats(m, p)];
+            assert.ok(ids.length > 0 && ids.length < seats.size, `${m.slug} ${p}`);
+            const picked = ids.map((id) => seats.get(id)!);
+            assert.ok(picked.every(Boolean), `${m.slug} ${p}`);
+            if (p === 'EXTRA_LEGROOM') assert.ok(picked.every((s) => s.flags.includes('exitRow') || s.flags.includes('bulkhead')));
+            if (p === 'COUPLES_TWO_SEAT') assert.ok(picked.every((s) => s.blockSize === 2));
+            if (p === 'WINDOW_VIEW') assert.ok(picked.every((s) => s.letter === 'A' || s.letter === 'K'));
+            if (p === 'QUIET_SLEEP') assert.ok(picked.every((s) => !s.flags.includes('avoidSeat') && !s.flags.includes('bassinet')));
+        }
+    }
+});
+
+test('directory filters by airline and aircraft', () => {
+    assert.equal(filterSeatMaps(SEAT_MAPS, '', '').length, 6);
+    assert.equal(filterSeatMaps(SEAT_MAPS, 'Turkish Airlines', '').length, 2);
+    assert.equal(filterSeatMaps(SEAT_MAPS, '', 'Boeing 787-9').length, 2);
+    assert.equal(filterSeatMaps(SEAT_MAPS, 'Emirates', 'Airbus A350-900').length, 0);
+});

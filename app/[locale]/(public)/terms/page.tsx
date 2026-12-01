@@ -28,7 +28,7 @@ const SECTIONS: LegalSection[] = [
         title: 'Connection times and seat guides are estimates',
         items: [
             'Connection times are typical planning baselines prepared by FlightAgent. They are not official minimum connection times from airlines or airports and do not guarantee that you will make a connection.',
-            'Cabin layouts, seat measurements, zone drawings and seat suggestions are typical, non-official baselines. The aircraft and configuration on your flight can differ or change. Check your airline’s seat map.',
+            'Seat maps, seat measurements and seat suggestions are non-official baselines compiled from third-party sources. The aircraft and configuration on your flight can differ or change. Check your airline’s seat map.',
         ],
     },
     {
