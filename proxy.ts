@@ -147,6 +147,6 @@ export const config = {
     matcher: [
         // /api is included so the env fail-fast above covers API routes too;
         // apiBypass() passes them through untouched otherwise.
-        '/((?!_next/static|_next/image|favicon.ico|airlines|\.well-known).*)'
+        '/((?!_next/static|_next/image|favicon.ico|sitemap\\.xml|airlines|\.well-known).*)'
     ]
 };

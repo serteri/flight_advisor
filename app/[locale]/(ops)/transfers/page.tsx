@@ -3,6 +3,8 @@
 
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { setRequestLocale } from 'next-intl/server';
+import OpsTopBar from '@/components/ops/OpsTopBar';
 
 export const metadata: Metadata = {
     title: 'Guest & driver flight tracking for airport transfers',
@@ -18,10 +20,13 @@ const STEPS = [
 
 const FOR = ['Airport transfer companies', 'Chauffeurs and private drivers', 'Boutique hotels', 'Airbnb and holiday-rental hosts'];
 
-export default function TransfersPage() {
+export default async function TransfersPage({ params }: { params: Promise<{ locale: string }> }) {
+    setRequestLocale((await params).locale);
     return (
+        <>
+        <OpsTopBar active="transfers" />
         <main className="bg-white text-slate-900">
-            <section className="mx-auto max-w-4xl px-5 pb-16 pt-24 text-center">
+            <section className="mx-auto max-w-4xl px-5 pb-16 pt-16 text-center">
                 <p className="text-sm font-semibold uppercase tracking-wide text-emerald-700">For transfer companies and hosts</p>
                 <h1 className="mt-3 text-4xl font-extrabold leading-tight sm:text-5xl">
                     Stop paying drivers to wait at the airport
@@ -62,5 +67,6 @@ export default function TransfersPage() {
                 </div>
             </section>
         </main>
+        </>
     );
 }

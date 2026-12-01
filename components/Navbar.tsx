@@ -17,6 +17,10 @@ export default function Navbar() {
 
     const navLinks = [
         { name: tNav('home'), href: "/" },
+        { name: tNav('connections'), href: "/connections" },
+        { name: tNav('rescue'), href: "/rescue" },
+        { name: tNav('seats'), href: "/seats" },
+        { name: tNav('transfers'), href: "/transfers" },
         { name: "Guardian", href: "/dashboard/guardian" },
         { name: tNav('pricing'), href: "/pricing" },
         { name: tNav('blog'), href: "/blog" },
@@ -37,7 +41,7 @@ export default function Navbar() {
                         </Link>
                     </div>
 
-                    <div className="hidden lg:flex flex-1 justify-center items-center gap-8 px-10">
+                    <div className="hidden xl:flex flex-1 justify-center items-center gap-5 px-6">
                         {navLinks.map((link) => {
                             const isActive = link.href === "/"
                                 ? pathname === "/"
@@ -60,7 +64,7 @@ export default function Navbar() {
                         })}
                     </div>
 
-                    <div className="hidden md:flex items-center gap-3 shrink-0">
+                    <div className="hidden md:flex items-center gap-3 shrink-0 ml-auto mr-2 xl:mx-0">
                         <LanguageSwitcher />
 
                         {!session ? (
@@ -92,9 +96,11 @@ export default function Navbar() {
                         </Link>
                     </div>
 
-                    <div className="md:hidden">
+                    <div className="xl:hidden">
                         <button
                             type="button"
+                            aria-label={tNav('menu')}
+                            aria-expanded={mobileOpen}
                             className="p-2 text-slate-600 hover:text-slate-900 transition rounded-lg hover:bg-slate-100"
                             onClick={() => setMobileOpen((v) => !v)}
                         >
@@ -105,7 +111,7 @@ export default function Navbar() {
             </nav>
 
             {mobileOpen && (
-                <div className="md:hidden mt-2 max-w-7xl mx-auto rounded-2xl bg-white/95 border border-slate-200/80 shadow-sm overflow-hidden animate-in fade-in slide-in-from-top-2 duration-200">
+                <div className="xl:hidden mt-2 max-h-[calc(100dvh-6rem)] overflow-y-auto max-w-7xl mx-auto rounded-2xl bg-white border border-slate-200/80 shadow-sm animate-in fade-in slide-in-from-top-2 duration-200">
                     <div className="px-4 py-4 flex flex-col gap-1">
                         {navLinks.map((link) => (
                             <Link

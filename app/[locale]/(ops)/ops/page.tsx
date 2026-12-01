@@ -4,6 +4,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import ArrivalsBoard from '@/components/ops/ArrivalsBoard';
+import OpsTopBar from '@/components/ops/OpsTopBar';
 import { getOpsUserId } from '@/lib/ops/session';
 
 export const dynamic = 'force-dynamic';
@@ -16,8 +17,11 @@ export const metadata: Metadata = {
 export default async function OpsPage() {
     if (!(await getOpsUserId())) redirect('/login?callbackUrl=/ops');
     return (
-        <main className="min-h-screen bg-slate-50">
-            <ArrivalsBoard />
-        </main>
+        <div className="min-h-screen bg-slate-50">
+            <OpsTopBar active="ops" />
+            <main>
+                <ArrivalsBoard />
+            </main>
+        </div>
     );
 }
