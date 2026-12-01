@@ -7,7 +7,7 @@ import SessionProvider from "@/components/SessionProvider";
 import BuyNowVariantBootstrap from '@/components/experiment/BuyNowVariantBootstrap';
 import { AnalyticsProvider } from "@/components/analytics/AnalyticsProvider";
 import Footer from "@/components/Footer";
-import HideOnOpsRoutes, { HideOnDriverLink } from "@/components/ops/HideOnOpsRoutes";
+import HideOnOpsRoutes, { HideOnSecretUrls } from "@/components/ops/HideOnOpsRoutes";
 import { assertRequiredRuntimeEnv } from "@/lib/config/runtimeEnv";
 import "../globals.css";
 import { GA_MEASUREMENT_ID } from "@/lib/analytics/ga";
@@ -64,8 +64,9 @@ export default async function RootLayout({
                     wait_for_update:      500,
                   });
 
-                  // A driver link's URL is its secret: never report it.
-                  if (location.pathname.indexOf('/ops/share/') === -1) {
+                  // Driver links and the sign-in confirm page carry a secret in the
+                  // URL: never report them.
+                  if (location.pathname.indexOf('/ops/share/') === -1 && location.pathname.indexOf('/confirm-login') === -1) {
                     gtag('config', '${GA_ID}');
                   }
                 `}
@@ -74,7 +75,7 @@ export default async function RootLayout({
             <body className="antialiased bg-[#fafafa] text-slate-900" suppressHydrationWarning>
                 <SessionProvider>
                     <NextIntlClientProvider messages={messages}>
-                        <HideOnDriverLink><BuyNowVariantBootstrap /></HideOnDriverLink>
+                        <HideOnSecretUrls><BuyNowVariantBootstrap /></HideOnSecretUrls>
                         <div className="flex min-h-screen flex-col">
                             <div className="flex-1">{children}</div>
                             <HideOnOpsRoutes><Footer /></HideOnOpsRoutes>
@@ -83,7 +84,7 @@ export default async function RootLayout({
                 </SessionProvider>
 
                 {/* Restores prior consent + shows banner for first-time visitors */}
-                <HideOnDriverLink><AnalyticsProvider /></HideOnDriverLink>
+                <HideOnSecretUrls><AnalyticsProvider /></HideOnSecretUrls>
             </body>
         </html>
     );

@@ -14,9 +14,14 @@ const DRIVER_LINK_PATH = /^\/(?:(?:en|tr|de)\/)?ops\/share\//;
 
 export const isDriverLinkPath = (pathname: string | null | undefined): boolean => DRIVER_LINK_PATH.test(pathname ?? '');
 
-/** Keeps analytics and experiments off the public driver view. */
-export function HideOnDriverLink({ children }: { children: React.ReactNode }) {
-    return isDriverLinkPath(usePathname()) ? null : <>{children}</>;
+// /confirm-login?token=... carries a one-time sign-in token.
+const SECRET_URL_PATH = /^\/(?:(?:en|tr|de)\/)?(?:ops\/share\/|confirm-login(?:\/|$))/;
+
+export const isSecretUrlPath = (pathname: string | null | undefined): boolean => SECRET_URL_PATH.test(pathname ?? '');
+
+/** Keeps analytics and experiments off pages whose URL is a secret. */
+export function HideOnSecretUrls({ children }: { children: React.ReactNode }) {
+    return isSecretUrlPath(usePathname()) ? null : <>{children}</>;
 }
 
 export default function HideOnOpsRoutes({ children }: { children: React.ReactNode }) {
