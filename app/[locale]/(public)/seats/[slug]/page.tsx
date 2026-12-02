@@ -55,7 +55,7 @@ export default async function SeatMapPage({ params }: Props) {
             </div>
             <SeatMapView key={map.slug} slug={map.slug} />
             <p className="text-xs text-slate-500">
-                {SEAT_MAP_NOTE} Source for this layout: <a href={map.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">AeroLOPA</a>. FlightAgent is not affiliated with {map.airline} or AeroLOPA.
+                {SEAT_MAP_NOTE} FlightAgent is not affiliated with {map.airline}.
             </p>
         </div>
     );

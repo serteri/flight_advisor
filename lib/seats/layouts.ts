@@ -1,12 +1,9 @@
 // Airline-specific seat maps, row by row.
 //
-// Row numbers, seat blocks, doors, galleys, lavatories, wing position and
-// bassinet rows were read from the AeroLOPA map of each configuration on
-// 2026-12-02. Not official airline data, and airlines swap aircraft.
-// Two things the source does not label: the letters of the two-seat blocks at
-// the back of both 777s (AB / JK used here), and seat pitch / width, which are
-// approximate typical figures. Missing windows are not recorded, so no seat is
-// flagged for one.
+// Unofficial reference data. Row numbers, seat blocks, doors, galleys,
+// lavatories, wing position and bassinet rows were compiled in December 2026;
+// pitch and width are approximate typical figures. The letters of tapered
+// rear two-seat blocks are inferred. Missing windows are not recorded.
 
 export type CabinCode = 'FIRST' | 'BUSINESS' | 'PREMIUM' | 'ECONOMY';
 export type SeatFlag = 'exitRow' | 'bulkhead' | 'limitedRecline' | 'missingWindow' | 'bassinet' | 'bestSeat' | 'avoidSeat';
@@ -38,7 +35,6 @@ export type SeatMap = {
     segments: Segment[];
     rows: Row[];
     wingSpan: { startRow: number; endRow: number };
-    sourceUrl: string;
 };
 
 const NOTES: Record<SeatFlag, string> = {
@@ -114,8 +110,7 @@ const AIRBUS_PAIR_ECONOMY = 'ABC DEG HJK';
 export const SEAT_MAPS: SeatMap[] = [
     build({
         slug: 'turkish-airlines-boeing-777-300er-349', airline: 'Turkish Airlines', airlineCode: 'TK',
-        aircraft: 'Boeing 777-300ER', variantLabel: '349-seat 2-class', totalSeats: 349,
-        sourceUrl: 'https://www.aerolopa.com/tk-77w-1', wingSpan: { startRow: 11, endRow: 31 },
+        aircraft: 'Boeing 777-300ER', variantLabel: '349-seat 2-class', totalSeats: 349, wingSpan: { startRow: 11, endRow: 31 },
         cabins: [
             { code: 'BUSINESS', seats: 49, layout: '2-3-2', pitch: 'about 60 in, angled-flat', width: 'about 21 in' },
             { code: 'ECONOMY', seats: 300, layout: '3-3-3', pitch: '31–32 in', width: 'about 18 in' },
@@ -138,8 +133,7 @@ export const SEAT_MAPS: SeatMap[] = [
     }),
     build({
         slug: 'turkish-airlines-boeing-787-9', airline: 'Turkish Airlines', airlineCode: 'TK',
-        aircraft: 'Boeing 787-9', variantLabel: '300-seat 2-class', totalSeats: 300,
-        sourceUrl: 'https://www.aerolopa.com/tk-789', wingSpan: { startRow: 9, endRow: 24 },
+        aircraft: 'Boeing 787-9', variantLabel: '300-seat 2-class', totalSeats: 300, wingSpan: { startRow: 9, endRow: 24 },
         cabins: [
             { code: 'BUSINESS', seats: 30, layout: '1-2-1', pitch: 'lie-flat bed', width: 'about 21 in' },
             { code: 'ECONOMY', seats: 270, layout: '3-3-3', pitch: '31–32 in', width: 'about 17 in' },
@@ -163,8 +157,7 @@ export const SEAT_MAPS: SeatMap[] = [
     }),
     build({
         slug: 'emirates-boeing-777-300er-354', airline: 'Emirates', airlineCode: 'EK',
-        aircraft: 'Boeing 777-300ER', variantLabel: '354-seat 3-class', totalSeats: 354,
-        sourceUrl: 'https://www.aerolopa.com/ek-77wq', wingSpan: { startRow: 17, endRow: 31 },
+        aircraft: 'Boeing 777-300ER', variantLabel: '354-seat 3-class', totalSeats: 354, wingSpan: { startRow: 17, endRow: 31 },
         cabins: [
             { code: 'FIRST', seats: 8, layout: '1-2-1', pitch: 'private suite', width: 'suite' },
             { code: 'BUSINESS', seats: 42, layout: '2-3-2', pitch: 'about 60 in', width: 'about 20 in' },
@@ -189,8 +182,7 @@ export const SEAT_MAPS: SeatMap[] = [
     }),
     build({
         slug: 'qantas-boeing-787-9', airline: 'Qantas', airlineCode: 'QF',
-        aircraft: 'Boeing 787-9', variantLabel: '236-seat 3-class', totalSeats: 236,
-        sourceUrl: 'https://www.aerolopa.com/qf-789', wingSpan: { startRow: 10, endRow: 44 },
+        aircraft: 'Boeing 787-9', variantLabel: '236-seat 3-class', totalSeats: 236, wingSpan: { startRow: 10, endRow: 44 },
         cabins: [
             { code: 'BUSINESS', seats: 42, layout: '1-2-1', pitch: 'lie-flat bed', width: 'about 22 in' },
             { code: 'PREMIUM', seats: 28, layout: '2-3-2', pitch: 'about 38 in', width: 'about 19–20 in' },
@@ -213,8 +205,7 @@ export const SEAT_MAPS: SeatMap[] = [
     }),
     build({
         slug: 'singapore-airlines-a350-900-lh', airline: 'Singapore Airlines', airlineCode: 'SQ',
-        aircraft: 'Airbus A350-900', variantLabel: '253-seat long-haul 3-class', totalSeats: 253,
-        sourceUrl: 'https://www.aerolopa.com/sq-359-lh', wingSpan: { startRow: 19, endRow: 46 },
+        aircraft: 'Airbus A350-900', variantLabel: '253-seat long-haul 3-class', totalSeats: 253, wingSpan: { startRow: 19, endRow: 46 },
         cabins: [
             { code: 'BUSINESS', seats: 42, layout: '1-2-1', pitch: 'lie-flat bed', width: 'about 28 in' },
             { code: 'PREMIUM', seats: 24, layout: '2-4-2', pitch: 'about 38 in', width: 'about 19 in' },
@@ -238,8 +229,7 @@ export const SEAT_MAPS: SeatMap[] = [
     }),
     build({
         slug: 'lufthansa-a350-900-293', airline: 'Lufthansa', airlineCode: 'LH',
-        aircraft: 'Airbus A350-900', variantLabel: '293-seat 3-class', totalSeats: 293,
-        sourceUrl: 'https://www.aerolopa.com/lh-359', wingSpan: { startRow: 7, endRow: 26 },
+        aircraft: 'Airbus A350-900', variantLabel: '293-seat 3-class', totalSeats: 293, wingSpan: { startRow: 7, endRow: 26 },
         cabins: [
             { code: 'BUSINESS', seats: 48, layout: '2-2-2', pitch: 'lie-flat bed', width: 'about 20 in' },
             { code: 'PREMIUM', seats: 21, layout: '2-3-2', pitch: 'about 38 in', width: 'about 18–19 in' },
@@ -259,6 +249,101 @@ export const SEAT_MAPS: SeatMap[] = [
             ['bassinet', 1, 'ACHK'], ['bassinet', 27, 'DEG'],
             ['avoidSeat', 26, '*'], ['avoidSeat', 41, SIDES],
             ['bestSeat', 28, 'AK', OPEN_AHEAD],
+        ],
+    }),
+    build({
+        slug: 'qatar-airways-a350-1000', airline: 'Qatar Airways', airlineCode: 'QR',
+        aircraft: 'Airbus A350-1000', variantLabel: '327-seat 2-class (Qsuite)', totalSeats: 327, wingSpan: { startRow: 11, endRow: 29 },
+        cabins: [
+            { code: 'BUSINESS', seats: 46, layout: '1-2-1', pitch: 'Qsuite lie-flat bed', width: 'about 21 in' },
+            { code: 'ECONOMY', seats: 281, layout: '3-3-3', pitch: 'about 31 in', width: 'about 18 in' },
+        ],
+        parts: [
+            { lav: 2, galley: true }, 'door', { cabin: 'BUSINESS', columns: 'AB DEFG JK' },
+            { rows: [[1, 1, 'A EF K'], [2, 2, 'B DG J'], [3, 3, 'A EF K'], [4, 4, 'B DG J'], [5, 5, 'A EF K'], [6, 6, 'B DG J'], [7, 7, 'A EF K'], [8, 8, 'B DG J'], [9, 9, 'A EF K'], [10, 10, '- EF -']] },
+            'door', { lav: 1, galley: true }, { rows: [[11, 11, 'A EF K'], [12, 12, 'B DG J']] },
+            { cabin: 'ECONOMY', columns: 'ABC DEF HJK' }, { rows: [[16, 16, 'AB DEF JK'], [17, 29, 'ABC DEF HJK']] }, { lav: 4, galley: true }, 'door',
+            { rows: [[30, 30, 'BC - HJ'], [31, 31, 'ABC - HJK'], [32, 47, 'ABC DEF HJK'], [48, 48, '- DEF -']] }, { lav: 2, galley: true }, 'door', { lav: 0, galley: true },
+        ],
+        marks: [
+            ['bulkhead', 1, '*'], ['bulkhead', 11, '*'], ['bulkhead', 16, '*'], ['bulkhead', 32, 'DEF'],
+            ['exitRow', 30, '*'], ['exitRow', 31, 'AK', OPEN_AHEAD],
+            ['limitedRecline', 10, '*'], ['limitedRecline', 12, '*'], ['limitedRecline', 29, '*'], ['limitedRecline', 47, SIDES], ['limitedRecline', 48, '*'],
+            ['bassinet', 16, '*'], ['bassinet', 32, 'DEF'],
+            ['avoidSeat', 29, '*'], ['avoidSeat', 47, SIDES],
+            ['bestSeat', 31, 'AK', OPEN_AHEAD],
+        ],
+    }),
+    build({
+        slug: 'british-airways-a350-1000', airline: 'British Airways', airlineCode: 'BA',
+        aircraft: 'Airbus A350-1000', variantLabel: '331-seat 3-class (Club Suite)', totalSeats: 331, wingSpan: { startRow: 17, endRow: 41 },
+        cabins: [
+            { code: 'BUSINESS', seats: 56, layout: '1-2-1', pitch: 'Club Suite lie-flat bed', width: 'about 20 in' },
+            { code: 'PREMIUM', seats: 56, layout: '2-4-2', pitch: 'about 38 in', width: 'about 18.5 in' },
+            { code: 'ECONOMY', seats: 219, layout: '3-3-3', pitch: 'about 31 in', width: 'about 17.5 in' },
+        ],
+        parts: [
+            { lav: 1, galley: true }, 'door', { cabin: 'BUSINESS', columns: 'A EF K' },
+            { rows: [[1, 11, 'A EF K']] }, { lav: 2, galley: true }, 'door', { rows: [[15, 17, 'A EF K']] },
+            { cabin: 'PREMIUM', columns: 'AB DEFG JK' }, { rows: [[20, 26, 'AB DEFG JK']] }, 'door',
+            { cabin: 'ECONOMY', columns: 'ABC DEF HJK' }, { rows: [[30, 30, 'BC - HJ'], [31, 35, 'ABC DEF HJK']] }, { lav: 4 }, 'door',
+            { rows: [[40, 40, '- DEF -'], [41, 58, 'ABC DEF HJK'], [59, 59, 'BC DEF -']] }, { lav: 2, galley: true }, 'door',
+        ],
+        marks: [
+            ['bulkhead', 1, '*'], ['bulkhead', 15, '*'], ['bulkhead', 20, '*'], ['bulkhead', 31, 'DEF'], ['bulkhead', 40, 'DEF'],
+            ['exitRow', 30, '*'], ['exitRow', 31, 'AK', OPEN_AHEAD], ['exitRow', 41, SIDES],
+            ['limitedRecline', 11, '*'], ['limitedRecline', 17, '*'], ['limitedRecline', 35, '*'], ['limitedRecline', 58, 'HJK'], ['limitedRecline', 59, '*'],
+            ['bassinet', 1, 'K'], ['bassinet', 15, 'AK'], ['bassinet', 20, '*'], ['bassinet', 30, '*'], ['bassinet', 31, 'DEF'], ['bassinet', 40, 'DEF'],
+            ['avoidSeat', 35, '*'], ['avoidSeat', 59, '*'],
+            ['bestSeat', 31, 'AK', OPEN_AHEAD],
+        ],
+    }),
+    build({
+        slug: 'united-boeing-787-9', airline: 'United Airlines', airlineCode: 'UA',
+        aircraft: 'Boeing 787-9', variantLabel: '257-seat 3-class (Polaris)', totalSeats: 257, wingSpan: { startRow: 10, endRow: 35 },
+        cabins: [
+            { code: 'BUSINESS', seats: 48, layout: '1-2-1', pitch: 'Polaris lie-flat bed', width: 'about 20 in' },
+            { code: 'PREMIUM', seats: 21, layout: '2-3-2', pitch: 'about 38 in', width: 'about 18.5 in' },
+            { code: 'ECONOMY', seats: 188, layout: '3-3-3', pitch: '31–32 in', width: 'about 17 in' },
+        ],
+        parts: [
+            { lav: 2, galley: true }, 'door', { cabin: 'BUSINESS', columns: 'A DF L' },
+            { rows: [[1, 8, 'A DF L']] }, { lav: 1, galley: true }, 'door', { rows: [[9, 12, 'A DF L']] },
+            { cabin: 'PREMIUM', columns: 'AC DEF JL' }, { rows: [[20, 22, 'AC DEF JL']] },
+            { cabin: 'ECONOMY', columns: 'ABC DEF JKL' }, { rows: [[30, 35, 'ABC DEF JKL']] }, { lav: 4 }, 'door',
+            { rows: [[42, 43, 'ABC - JKL'], [44, 55, 'ABC DEF JKL'], [56, 57, 'BC DEF JK']] }, 'door', { lav: 0, galley: true },
+        ],
+        marks: [
+            ['bulkhead', 1, '*'], ['bulkhead', 9, '*'], ['bulkhead', 20, '*'], ['bulkhead', 30, '*'], ['bulkhead', 44, 'DEF'],
+            ['exitRow', 42, SIDES.replace('H', 'L')],
+            ['limitedRecline', 8, '*'], ['limitedRecline', 35, '*'], ['limitedRecline', 57, '*'],
+            ['bassinet', 1, '*'], ['bassinet', 20, '*'], ['bassinet', 30, '*'], ['bassinet', 44, 'DEF'],
+            ['avoidSeat', 35, '*'], ['avoidSeat', 57, '*'],
+        ],
+    }),
+    build({
+        slug: 'air-france-a350-900-324', airline: 'Air France', airlineCode: 'AF',
+        aircraft: 'Airbus A350-900', variantLabel: '324-seat 3-class', totalSeats: 324, wingSpan: { startRow: 10, endRow: 30 },
+        cabins: [
+            { code: 'BUSINESS', seats: 34, layout: '1-2-1', pitch: 'lie-flat bed', width: 'about 21 in' },
+            { code: 'PREMIUM', seats: 24, layout: '2-4-2', pitch: 'about 38 in', width: 'about 19 in' },
+            { code: 'ECONOMY', seats: 266, layout: '3-3-3', pitch: 'about 31 in', width: 'about 17.5 in' },
+        ],
+        parts: [
+            { lav: 1, galley: true }, 'door', { cabin: 'BUSINESS', columns: 'AC DEGH JL' },
+            { rows: [[1, 1, 'C - J'], [2, 2, 'A EG L'], [3, 3, 'C DH J'], [4, 4, 'A EG L'], [5, 5, 'C DH J'], [6, 6, 'A EG L'], [7, 7, 'C DH J'], [8, 8, 'A EG L'], [9, 9, 'C DH J']] },
+            { lav: 2, galley: true }, 'door',
+            { cabin: 'PREMIUM', columns: 'AC DEGH JL' }, { rows: [[10, 12, 'AC DEGH JL']] },
+            { cabin: 'ECONOMY', columns: 'ABC DEH JKL' }, { rows: [[16, 29, 'ABC DEH JKL']] }, { lav: 4 }, 'door',
+            { rows: [[30, 30, 'BC DEH JK'], [31, 44, 'ABC DEH JKL'], [45, 45, 'BC DEH JK']] }, { lav: 2, galley: true }, 'door',
+        ],
+        marks: [
+            ['bulkhead', 1, '*'], ['bulkhead', 10, '*'], ['bulkhead', 16, '*'], ['bulkhead', 30, 'DEH'],
+            ['exitRow', 30, 'BCJK'], ['exitRow', 31, 'AL', 'Window seat with no seat directly ahead (the row in front has no seat here): extra legroom.'],
+            ['limitedRecline', 9, '*'], ['limitedRecline', 12, '*'], ['limitedRecline', 29, '*'], ['limitedRecline', 45, '*'],
+            ['bassinet', 10, '*'], ['bassinet', 16, '*'], ['bassinet', 30, 'DEH'],
+            ['avoidSeat', 29, '*'], ['avoidSeat', 45, '*'],
+            ['bestSeat', 31, 'AL', 'Window seat with no seat directly ahead (the row in front has no seat here): extra legroom.'],
         ],
     }),
 ];
