@@ -17,10 +17,14 @@ const EXPECTED: Record<string, { total: number; cabins: Partial<Record<CabinCode
     'british-airways-a350-1000': { total: 331, cabins: { BUSINESS: 56, PREMIUM: 56, ECONOMY: 219 }, rows: [...range(1, 11), ...range(15, 17), ...range(20, 26), ...range(30, 35), ...range(40, 59)] },
     'united-boeing-787-9': { total: 257, cabins: { BUSINESS: 48, PREMIUM: 21, ECONOMY: 188 }, rows: [...range(1, 12), ...range(20, 22), ...range(30, 35), ...range(42, 57)] },
     'air-france-a350-900-324': { total: 324, cabins: { BUSINESS: 34, PREMIUM: 24, ECONOMY: 266 }, rows: [...range(1, 12), ...range(16, 45)] },
+    'delta-air-lines-a350-900-306': { total: 306, cabins: { BUSINESS: 32, PREMIUM: 48, ECONOMY: 226 }, rows: [...range(1, 9), ...range(20, 25), ...range(30, 55)] },
+    'ana-boeing-787-9-246': { total: 246, cabins: { BUSINESS: 40, PREMIUM: 14, ECONOMY: 192 }, rows: [...range(1, 11), 15, 16, ...range(20, 42)] },
+    'cathay-pacific-a350-900-280': { total: 280, cabins: { BUSINESS: 38, PREMIUM: 28, ECONOMY: 214 }, rows: [11, 12, ...range(14, 21), ...range(30, 33), ...range(39, 48), ...range(59, 74)] },
+    'klm-boeing-787-9-275': { total: 275, cabins: { BUSINESS: 30, PREMIUM: 21, ECONOMY: 224 }, rows: [...range(1, 8), 11, 12, 14, ...range(17, 26), ...range(30, 45)] },
 };
 const map = (slug: string): SeatMap => findSeatMap(slug)!;
 
-test('exactly the ten configurations', () => {
+test('exactly the fourteen configurations', () => {
     assert.deepEqual(SEAT_MAPS.map((m) => m.slug), Object.keys(EXPECTED));
 });
 
@@ -92,9 +96,15 @@ test('no third-party source names in the seats module', async () => {
     for (const file of files) assert.doesNotMatch(readFileSync(file, 'utf8'), /aerolopa/i, file);
 });
 
+test('Batch 3 spot checks', () => {
+    const letters = (slug: string, row: number) => map(slug).rows.find((r) => r.rowNumber === row)!.letters;
+    assert.deepEqual(letters('delta-air-lines-a350-900-306', 40), ['B', 'C', null, 'D', 'E', 'F', null, 'G', 'H']);
+    assert.deepEqual(letters('klm-boeing-787-9-275', 44), ['D', 'E', 'G', null, 'H', 'J']);
+});
+
 test('directory filters by airline and aircraft', () => {
-    assert.equal(filterSeatMaps(SEAT_MAPS, '', '').length, 10);
+    assert.equal(filterSeatMaps(SEAT_MAPS, '', '').length, 14);
     assert.equal(filterSeatMaps(SEAT_MAPS, 'Turkish Airlines', '').length, 2);
-    assert.equal(filterSeatMaps(SEAT_MAPS, '', 'Boeing 787-9').length, 3);
+    assert.equal(filterSeatMaps(SEAT_MAPS, '', 'Boeing 787-9').length, 5);
     assert.equal(filterSeatMaps(SEAT_MAPS, 'Emirates', 'Airbus A350-900').length, 0);
 });
