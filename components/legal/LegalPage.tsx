@@ -6,6 +6,20 @@ export interface LegalSection {
     title: string;
     body?: string[];
     items?: string[];
+    subsections?: Omit<LegalSection, 'subsections'>[];
+}
+
+function Blocks({ body, items }: Pick<LegalSection, 'body' | 'items'>) {
+    return (
+        <>
+            {body?.map((p) => <p key={p} className="mt-3 leading-relaxed text-slate-700">{p}</p>)}
+            {items && (
+                <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-slate-700">
+                    {items.map((item) => <li key={item}>{item}</li>)}
+                </ul>
+            )}
+        </>
+    );
 }
 
 export function ContactEmail() {
@@ -29,12 +43,13 @@ export function LegalPage({ title, updated, intro, sections }: {
             {sections.map((section) => (
                 <section key={section.title} className="mt-8">
                     <h2 className="text-xl font-bold text-slate-900">{section.title}</h2>
-                    {section.body?.map((p) => <p key={p} className="mt-3 leading-relaxed text-slate-700">{p}</p>)}
-                    {section.items && (
-                        <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed text-slate-700">
-                            {section.items.map((item) => <li key={item}>{item}</li>)}
-                        </ul>
-                    )}
+                    <Blocks body={section.body} items={section.items} />
+                    {section.subsections?.map((sub) => (
+                        <div key={sub.title} className="mt-5">
+                            <h3 className="font-bold text-slate-900">{sub.title}</h3>
+                            <Blocks body={sub.body} items={sub.items} />
+                        </div>
+                    ))}
                 </section>
             ))}
             <section className="mt-8">
