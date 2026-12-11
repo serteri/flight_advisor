@@ -1,6 +1,13 @@
 // components/dashboard/ProtectionPanel.tsx
 'use client'; // For interactive tooltips if needed later
-import { FareRulesAnalysis } from '@/lib/parser/fareDecoder';
+
+interface FareRulesAnalysis {
+    isRefundable: boolean;
+    refundPenalty: string;
+    isChangeable: boolean;
+    changePenalty: string;
+    summary: string;
+}
 
 interface ProtectionPanelProps {
     fareInfo: FareRulesAnalysis | null;
@@ -20,7 +27,7 @@ export default function ProtectionPanel({ fareInfo }: ProtectionPanelProps) {
         <div className="bg-white border rounded-3xl p-6 shadow-sm">
             <div className="mb-6">
                 <div className="text-slate-500 text-sm font-semibold uppercase tracking-wider mb-2">Yapay Zeka Özeti</div>
-                <p className="text-lg text-slate-800 font-medium">"{fareInfo.summary}"</p>
+                <p className="text-lg text-slate-800 font-medium">&quot;{fareInfo.summary}&quot;</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

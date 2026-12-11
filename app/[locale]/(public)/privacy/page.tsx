@@ -85,7 +85,7 @@ const SECTIONS: LegalSection[] = [
             {
                 title: 'Third-party AI and automation providers',
                 body: [
-                    'We do not send your personal information to any third-party AI model. Our code contains an unused connector for Google’s Gemini AI; no live feature calls it. We will update this page before any AI feature handles personal information.',
+                    'We do not send your personal information to any third-party AI model. We will update this page before any AI feature handles personal information.',
                     'The automation described above relies on providers listed under “Service providers”, including AeroDataBox (flight data), Upstash QStash (timing of checks), Resend or Mailjet (email), Twilio (SMS), and Vercel and Neon (running the programs and storing data). The eligibility and alert rules are our own.',
                 ],
             },
