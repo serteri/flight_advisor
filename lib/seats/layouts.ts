@@ -441,6 +441,99 @@ export const SEAT_MAPS: SeatMap[] = [
             ['avoidSeat', 26, '*', 'Backs onto the lavatories: little recline and queue traffic.'], ['avoidSeat', 45, '*', 'Last row, next to the rear galley and lavatory.'],
         ],
     }),
+    build({
+        slug: 'american-airlines-boeing-787-9-285', airline: 'American Airlines', airlineCode: 'AA',
+        aircraft: 'Boeing 787-9', variantLabel: '285-seat 3-class (Flagship Business)', totalSeats: 285, wingSpan: { startRow: 10, endRow: 26 },
+        cabins: [
+            { code: 'BUSINESS', seats: 30, layout: '1-2-1', pitch: 'Flagship Business lie-flat bed', width: 'about 21 in' },
+            { code: 'PREMIUM', seats: 21, layout: '2-3-2', pitch: 'about 38 in', width: 'about 19 in' },
+            { code: 'ECONOMY', seats: 234, layout: '3-3-3', pitch: '31–32 in (about 35 in in Main Cabin Extra)', width: 'about 17 in' },
+        ],
+        parts: [
+            { lav: 1, galley: true }, 'door', { cabin: 'BUSINESS', columns: 'A DH L' },
+            { rows: [[1, 7, 'A DH L'], [8, 8, 'A - L']] }, { lav: 1, galley: true }, 'door',
+            { cabin: 'PREMIUM', columns: 'AC DEH JL' }, { rows: [[9, 11, 'AC DEH JL']] },
+            { cabin: 'ECONOMY', columns: 'ABC DEH JKL' }, { rows: [[12, 22, 'ABC DEH JKL'], [23, 23, '- DEH -']] }, { lav: 4 }, 'door',
+            { rows: [[24, 37, 'ABC DEH JKL'], [38, 39, '- DEH -']] }, { lav: 1, galley: true }, 'door',
+        ],
+        marks: [
+            ['bulkhead', 1, '*'], ['bulkhead', 9, '*'], ['bulkhead', 12, '*'], ['bulkhead', 24, 'DEH'],
+            ['exitRow', 24, 'ABCJKL', 'Behind the door: extra legroom and no seat directly ahead.'], ['missingWindow', 24, 'AL'],
+            ['bassinet', 9, 'DEH'], ['bassinet', 12, 'DEH'], ['bassinet', 24, 'DEH'],
+            ['limitedRecline', 8, '*'], ['limitedRecline', 23, '*'], ['limitedRecline', 39, '*'],
+            ['avoidSeat', 22, 'ABCJKL'], ['avoidSeat', 23, '*'], ['avoidSeat', 39, '*', 'Last row, next to the rear galley and lavatory.'],
+        ],
+    }),
+    build({
+        slug: 'air-canada-boeing-787-9-298', airline: 'Air Canada', airlineCode: 'AC',
+        aircraft: 'Boeing 787-9', variantLabel: '298-seat 3-class (Signature Class)', totalSeats: 298, wingSpan: { startRow: 14, endRow: 30 },
+        cabins: [
+            { code: 'BUSINESS', seats: 30, layout: '1-2-1', pitch: 'Signature Class lie-flat bed', width: 'about 21 in' },
+            { code: 'PREMIUM', seats: 21, layout: '2-3-2', pitch: 'about 38 in', width: 'about 19.5 in' },
+            { code: 'ECONOMY', seats: 247, layout: '3-3-3', pitch: 'about 31 in', width: 'about 17 in' },
+        ],
+        parts: [
+            { lav: 1, galley: true }, 'door', { cabin: 'BUSINESS', columns: 'A DG K' },
+            { rows: [[1, 1, 'A - K'], [2, 8, 'A DG K']] }, { lav: 2, galley: true }, 'door',
+            { cabin: 'PREMIUM', columns: 'AC DEG HK' }, { rows: [[12, 14, 'AC DEG HK']] },
+            { cabin: 'ECONOMY', columns: 'ABC DEG HJK' }, { rows: [[18, 29, 'ABC DEG HJK'], [30, 30, 'ABC - -']] }, { lav: 2 }, 'door',
+            { rows: [[31, 44, 'ABC DEG HJK'], [45, 45, 'BC DEG HJ'], [46, 46, '- DEG -']] }, { lav: 2, galley: true }, 'door',
+        ],
+        marks: [
+            ['bulkhead', 1, '*'], ['bulkhead', 12, '*'], ['bulkhead', 18, '*'], ['bulkhead', 31, 'DEG'],
+            ['exitRow', 31, SIDES, 'At the door: extra legroom, though the door can intrude on the window seats.'],
+            ['bassinet', 2, 'DG'], ['bassinet', 12, 'DEG'], ['bassinet', 18, 'DEG'], ['bassinet', 31, 'DEG'],
+            ['limitedRecline', 30, '*'], ['limitedRecline', 46, '*'],
+            ['avoidSeat', 30, '*'], ['avoidSeat', 45, 'BCHJ'], ['avoidSeat', 46, '*'],
+        ],
+    }),
+    build({
+        slug: 'japan-airlines-a350-1000-239', airline: 'Japan Airlines', airlineCode: 'JL',
+        aircraft: 'Airbus A350-1000', variantLabel: '239-seat 4-class', totalSeats: 239, wingSpan: { startRow: 15, endRow: 50 },
+        cabins: [
+            { code: 'FIRST', seats: 6, layout: '1-1-1', pitch: 'private suite', width: 'suite' },
+            { code: 'BUSINESS', seats: 54, layout: '1-2-1', pitch: 'lie-flat suite', width: 'about 22 in' },
+            { code: 'PREMIUM', seats: 24, layout: '2-4-2', pitch: 'about 42 in', width: 'about 19 in' },
+            { code: 'ECONOMY', seats: 155, layout: '3-3-3', pitch: 'about 33 in', width: 'about 18 in' },
+        ],
+        parts: [
+            { lav: 1, galley: true }, 'door', { cabin: 'FIRST', columns: 'A DG K' }, { rows: [[1, 1, 'A D K'], [2, 2, 'A G K']] },
+            { cabin: 'BUSINESS', columns: 'A DG K' }, { rows: [[3, 7, 'A DG K']] }, { lav: 2, galley: true }, 'door',
+            { rows: [[8, 15, 'A DG K'], [16, 16, '- DG -']] },
+            { cabin: 'PREMIUM', columns: 'AC DEFG HK' }, { rows: [[17, 19, 'AC DEFG HK']] }, { lav: 2, galley: true }, 'door',
+            { cabin: 'ECONOMY', columns: 'ABC DEG HJK' }, { rows: [[45, 61, 'ABC DEG HJK'], [62, 62, 'AC - -']] }, { lav: 2, galley: true }, 'door',
+        ],
+        marks: [
+            ['bulkhead', 1, '*'], ['bulkhead', 3, '*'], ['bulkhead', 17, '*'], ['bulkhead', 45, '*'],
+            ['exitRow', 45, SIDES, 'Behind the door: extra legroom and no seat directly ahead.'],
+            ['missingWindow', 12, 'K'], ['missingWindow', 13, 'K'], ['missingWindow', 14, 'K'], ['missingWindow', 15, 'K'],
+            ['bassinet', 17, 'EF'], ['bassinet', 45, 'DG'],
+            ['limitedRecline', 19, '*'], ['limitedRecline', 62, '*'],
+            ['avoidSeat', 19, 'DEFG'], ['avoidSeat', 61, '*'], ['avoidSeat', 62, '*'],
+        ],
+    }),
+    build({
+        slug: 'etihad-airways-a350-1000-371', airline: 'Etihad Airways', airlineCode: 'EY',
+        aircraft: 'Airbus A350-1000', variantLabel: '371-seat 2-class (Business Studios)', totalSeats: 371, wingSpan: { startRow: 24, endRow: 44 },
+        cabins: [
+            { code: 'BUSINESS', seats: 44, layout: '1-2-1', pitch: 'Business Studio lie-flat bed', width: 'about 20 in' },
+            { code: 'ECONOMY', seats: 327, layout: '3-3-3', pitch: 'about 31 in', width: 'about 18 in' },
+        ],
+        parts: [
+            { lav: 2, galley: true }, 'door', { cabin: 'BUSINESS', columns: 'A DG K' },
+            { rows: [[5, 15, 'A DG K']] }, { lav: 3, galley: true }, 'door',
+            { cabin: 'ECONOMY', columns: 'ABC DEG HJK' }, { rows: [[20, 36, 'ABC DEG HJK'], [37, 37, 'ABC - HJK']] }, { lav: 2 },
+            { rows: [[38, 38, '- DEG -']] }, 'door',
+            { rows: [[39, 56, 'ABC DEG HJK'], [57, 57, '- DEG -']] }, { lav: 2, galley: true }, 'door',
+        ],
+        marks: [
+            ['bulkhead', 5, '*'], ['bulkhead', 20, '*'], ['bulkhead', 38, 'DEG'], ['bulkhead', 39, SIDES],
+            ['exitRow', 39, SIDES, 'Behind the door: extra legroom and no seat directly ahead.'],
+            ['bassinet', 20, 'DEG'], ['bassinet', 38, 'DEG'],
+            ['limitedRecline', 15, '*'], ['limitedRecline', 38, '*'], ['limitedRecline', 57, '*'],
+            ['avoidSeat', 37, '*'], ['avoidSeat', 57, '*', 'Last row, next to the rear galley and lavatories.'],
+        ],
+    }),
 ];
 
 export function findSeatMap(slug: string): SeatMap | undefined {

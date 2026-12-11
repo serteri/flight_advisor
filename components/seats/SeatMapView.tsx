@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { matchSeats, PRIORITIES, PRIORITY_INFO, type Priority } from '@/lib/seats/advisor';
+import { matchSeats, PRIORITIES, PRIORITY_INFO, windowIds, type Priority } from '@/lib/seats/advisor';
 import { CABIN_LABEL, FLAG_LABEL } from '@/lib/seats/labels';
 import { allSeats, findSeatMap, type Seat, type Segment } from '@/lib/seats/layouts';
 
@@ -140,7 +140,7 @@ export function SeatMapView({ slug }: { slug: string }) {
                             </div>
                             <p className="text-sm text-slate-600">{CABIN_LABEL[seat.cabin]} · {cabin.layout} · pitch {cabin.pitch} · width {cabin.width}</p>
                             <ul className="mt-3 space-y-2 text-sm text-slate-800">
-                                {(seat.letter === 'A' || seat.letter === 'K') && <li>Window seat.</li>}
+                                {windowIds(map).has(seat.id) && <li>Window seat.</li>}
                                 {seat.blockSize === 2 && <li>One of a two-seat block.</li>}
                                 {seat.row >= startRow && seat.row <= endRow && <li>Over the wing: usually steadier, with a partly blocked view.</li>}
                                 {seat.flags.length > 0 && <li className="font-bold">{seat.flags.map((f) => FLAG_LABEL[f]).join(' · ')}</li>}

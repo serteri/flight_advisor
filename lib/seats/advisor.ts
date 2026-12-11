@@ -24,11 +24,16 @@ export const PRIORITY_INFO: Record<Priority, { label: string; tradeOff: string }
     },
     WINDOW_VIEW: {
         label: 'Window view',
-        tradeOff: 'A and K seats. Over the wing the view is partly blocked, and a few window seats on real aircraft have poorly aligned windows.',
+        tradeOff: 'The outermost seats on each side. Over the wing the view is partly blocked, and a few window seats on real aircraft have poorly aligned windows.',
     },
 };
 
-const isWindow = (s: Seat) => s.letter === 'A' || s.letter === 'K';
+/** Window letters differ by airline and cabin (K, L, J or D on the right), so read them from each cabin's columns. */
+export function windowIds(map: SeatMap): Set<string> {
+    const edges = new Map(map.segments.flatMap((s) =>
+        s.type === 'cabin' ? [[s.cabin, [s.columns[0][0], s.columns.at(-1)!.at(-1)]] as const] : []));
+    return new Set(allSeats(map).filter((s) => edges.get(s.cabin)?.includes(s.letter)).map((s) => s.id));
+}
 const has = (s: Seat, ...flags: Seat['flags']) => flags.some((f) => s.flags.includes(f));
 
 /** Aisle seat: it sits on the inner edge of a side block or the edge of the middle block. */
@@ -45,6 +50,8 @@ function aisleIds(map: SeatMap): Set<string> {
 
 export function matchSeats(map: SeatMap, priority: Priority): Set<string> {
     const seats = allSeats(map);
+    const windows = windowIds(map);
+    const isWindow = (s: Seat) => windows.has(s.id);
     let matches: Seat[];
     if (priority === 'EXTRA_LEGROOM') {
         matches = seats.filter((s) => has(s, 'exitRow', 'bulkhead'));
