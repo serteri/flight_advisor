@@ -10,4 +10,4 @@ export const FLAG_LABEL: Record<SeatFlag, string> = {
 };
 
 export const SEAT_MAP_NOTE =
-    'Unofficial cabin reference maps based on published airline specifications. Pitch, width, and seat notes are approximate. Airlines change configurations and swap aircraft—always verify on your airline\'s official seat map before selecting or paying for a seat.';
+    'Unofficial cabin reference maps. Pitch, width, and seat notes are approximate and, unless a source is shown, have not been checked against the airline. Airlines change configurations and swap aircraft—always verify on your airline\'s official seat map before selecting or paying for a seat.';

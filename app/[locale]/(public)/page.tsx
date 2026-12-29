@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
     title: "FlightAgent — Flight Monitoring & EU261 Compensation",
-    description: "Monitor your flights, get disruption alerts, and generate EU261 compensation claims automatically.",
+    description: "Get email alerts when a booked flight is delayed or cancelled, and check EU261 and UK261 compensation eligibility.",
 };
 
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {

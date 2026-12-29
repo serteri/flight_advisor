@@ -156,6 +156,7 @@
         "item4": "Einfaches Anspruchsschreiben",
         "cta": "Kostenlos starten"
       },
+      "firstFlightOnly": "Bei Umsteigeverbindungen überwachen wir derzeit nur den ersten Flug einer Buchung.",
       "pro": {
         "item1": "Unbegrenzt viele Flüge überwachen",
         "item2": "Warnungsverlauf",
@@ -444,8 +445,8 @@
     "guardian": {
       "badge": "Überwachung von Flugstörungen",
       "hero": {
-        "title": "Jede Buchung überwachen,",
-        "titleHighlight": "vor Störungen reagieren",
+        "title": "Gebuchten Flug überwachen,",
+        "titleHighlight": "Änderungen erfahren",
         "subtitle": "Wir überwachen Ihre gebuchten Flüge, benachrichtigen Sie per E-Mail bei Verspätung oder Annullierung und zeigen, ob Sie möglicherweise Anspruch auf Entschädigung nach EU261 oder UK261 haben."
       },
       "cta": {
@@ -459,11 +460,11 @@
         },
         "alerts": {
           "title": "Störungswarnungen",
-          "desc": "Erhalte gezielte Benachrichtigungen für Verspätungen, Stornierungen und Planabweichungen."
+          "desc": "Erhalte eine E-Mail, wenn ein geplanter Check eine Verspätung oder Annullierung findet."
         },
         "compensation": {
           "title": "EU261-Entschädigung",
-          "desc": "Erstelle antragsfertige Dokumente und handle schneller, wenn eine Reise gestört ist."
+          "desc": "Prüfe den Anspruch nach EU261 und UK261 und erhalte ein Anspruchsschreiben zum Selbstversenden."
         }
       },
       "trust": {
@@ -472,8 +473,8 @@
           "desc": "Überwachung ist periodisch, und jeder Snapshot ist zeitgestempelt, damit die Erwartungen klar bleiben."
         },
         "warnings": {
-          "title": "Frühwarnungen",
-          "desc": "Handle, bevor Probleme sich häufen, indem du strukturierte Störungssignale von Guardian verwendest."
+          "title": "E-Mail-Benachrichtigungen",
+          "desc": "Benachrichtigungen beruhen auf dem letzten geplanten Check. Sie erfolgen periodisch, nicht sofort."
         },
         "protection": {
           "title": "Schutzfokus",
@@ -486,6 +487,7 @@
         "dateLabel": "Flugdatum",
         "emailLabel": "E-Mail",
         "emailPlaceholder": "E-Mail für Benachrichtigungen",
+        "firstFlightOnly": "Bei Umsteigeverbindungen überwachen wir derzeit nur den ersten Flug einer Buchung.",
         "consentText": "Ich stimme zu, Flugbenachrichtigungen für diese Reise per E-Mail zu erhalten.",
         "submit": "Meinen Flug verfolgen",
         "submitting": "Bestätigung wird gesendet...",

@@ -126,3 +126,9 @@ test('directory filters by airline and aircraft', () => {
     assert.equal(filterSeatMaps(SEAT_MAPS, '', 'Boeing 787-9').length, 7);
     assert.equal(filterSeatMaps(SEAT_MAPS, 'Emirates', 'Airbus A350-900').length, 0);
 });
+
+test('Qantas 787-9 widths match the airline page they cite', () => {
+    const qantas = map('qantas-boeing-787-9');
+    assert.deepEqual(qantas.cabins.map((c) => [c.code, c.width]), [['BUSINESS', '23–24 in'], ['PREMIUM', '22.8 in'], ['ECONOMY', '17.2 in']]);
+    assert.deepEqual(qantas.widthSource, { url: 'https://www.qantas.com/en-au/onboard/fleet/787', verified: '2026-12-29' });
+});

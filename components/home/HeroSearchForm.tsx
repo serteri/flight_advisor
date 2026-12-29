@@ -288,6 +288,8 @@ export function HeroSearchForm() {
                 )}
             </div>
 
+            <p className="text-xs text-slate-500">{t('firstFlightOnly')}</p>
+
             {error && (
                 <p className="text-sm font-medium text-red-600">{error}</p>
             )}

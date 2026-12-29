@@ -41,7 +41,7 @@ export default async function SeatMapPage({ params }: Props) {
             <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-4">
                 <table className="w-full text-left text-sm">
                     <thead className="text-slate-500">
-                        <tr><th className="py-1">Cabin</th><th>Seats</th><th>Layout</th><th>Pitch (approx.)</th><th>Width (approx.)</th></tr>
+                        <tr><th className="py-1">Cabin</th><th>Seats</th><th>Layout</th><th>Pitch (approx.)</th><th>{map.widthSource ? 'Width' : 'Width (approx.)'}</th></tr>
                     </thead>
                     <tbody>
                         {map.cabins.map((c) => (
@@ -53,6 +53,11 @@ export default async function SeatMapPage({ params }: Props) {
                     </tbody>
                 </table>
             </div>
+            {map.widthSource && (
+                <p className="text-xs text-slate-500">
+                    Seat widths from <a className="underline" href={map.widthSource.url} rel="noopener noreferrer" target="_blank">{map.airline}&apos;s official page</a>, checked {map.widthSource.verified}.
+                </p>
+            )}
             <SeatMapView key={map.slug} slug={map.slug} />
             <p className="text-xs text-slate-500">
                 {SEAT_MAP_NOTE} FlightAgent is not affiliated with {map.airline}.
