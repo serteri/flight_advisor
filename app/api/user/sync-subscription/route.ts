@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { stripe } from '@/lib/stripe';
 import { prisma } from '@/lib/prisma';
+import { isEntitlingStatus, planForPriceId } from '@/lib/billing/entitlements';
 
 const toDateFromUnixSeconds = (value: unknown): Date | null => {
     if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
@@ -66,7 +67,7 @@ export async function GET() {
 
         // Find the active or trialing subscription
         const activeSubscription = subscriptions.data.find(
-            (sub) => sub.status === 'active' || sub.status === 'trialing'
+            (sub) => isEntitlingStatus(sub.status)
         );
 
         if (!activeSubscription) {
@@ -98,18 +99,7 @@ export async function GET() {
 
         // Determine plan from price ID
         const priceId = activeSubscription.items.data[0]?.price?.id;
-        const PRICE_TO_PLAN: Record<string, 'PRO' | 'ELITE'> = {
-            [process.env.STRIPE_PRO_MONTHLY_PRICE_ID || '']: 'PRO',
-            [process.env.STRIPE_PRO_YEARLY_PRICE_ID || '']: 'PRO',
-            [process.env.STRIPE_PRO_TEST_MONTHLY_PRICE_ID || '']: 'PRO',
-            [process.env.STRIPE_PRO_TEST_YEARLY_PRICE_ID || '']: 'PRO',
-            [process.env.STRIPE_ELITE_MONTHLY_PRICE_ID || '']: 'ELITE',
-            [process.env.STRIPE_ELITE_YEARLY_PRICE_ID || '']: 'ELITE',
-            [process.env.STRIPE_ELITE_TEST_MONTHLY_PRICE_ID || '']: 'ELITE',
-            [process.env.STRIPE_ELITE_TEST_YEARLY_PRICE_ID || '']: 'ELITE',
-        };
-
-        const plan = priceId ? PRICE_TO_PLAN[priceId] || null : null;
+        const plan = planForPriceId(priceId);
 
         if (!plan) {
             console.error('[MANUAL_SYNC] ❌ Unknown plan for price:', priceId);

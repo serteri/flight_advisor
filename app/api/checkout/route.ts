@@ -3,6 +3,7 @@ import { auth } from '@/lib/auth';
 import { stripe } from '@/lib/stripe';
 import { prisma } from '@/lib/prisma';
 import { getAppBaseUrl } from '@/lib/config/runtimeEnv';
+import { isPaidCheckoutEnabled } from '@/lib/featureFlags';
 
 type PlanType = 'PRO';
 type BillingCycle = 'monthly';
@@ -29,6 +30,9 @@ function resolveBaseUrl() {
 }
 
 export async function POST(req: Request) {
+    if (!isPaidCheckoutEnabled()) {
+        return NextResponse.json({ error: 'Paid plans are not available yet' }, { status: 503 });
+    }
     try {
         if (process.env.NODE_ENV !== 'production') {
             console.warn('⚠️ [ENV] NODE_ENV is not production:', process.env.NODE_ENV);
@@ -42,7 +46,7 @@ export async function POST(req: Request) {
         } catch (dbError) {
             console.error('❌ [DB_PING_FAILED]', dbError);
             return NextResponse.json(
-                { error: 'Database connection failed', details: String(dbError) },
+                { error: 'Database connection failed' },
                 { status: 500 }
             );
         }
@@ -97,20 +101,8 @@ export async function POST(req: Request) {
         });
 
         if (!priceId) {
-            console.error('❌ [PRICE_ID_MISSING]', {
-                plan,
-                billingCycle,
-                envVarName,
-                availableEnvVars: Object.keys(process.env).filter(k => k.startsWith('STRIPE_')),
-            });
-            return NextResponse.json(
-                { 
-                    error: 'Stripe Configuration Error',
-                    details: `Missing price ID for PRO ${normalizedBillingCycle}`,
-                    expectedEnvVar: envVarName,
-                }, 
-                { status: 500 }
-            );
+            console.error('[PRICE_ID_MISSING]', { envVarName });
+            return NextResponse.json({ error: 'Plan not available' }, { status: 503 });
         }
 
         // Resolve user record by email (self-healing upsert)
@@ -222,7 +214,6 @@ export async function POST(req: Request) {
                 return NextResponse.json(
                     {
                         error: 'Failed to create Stripe customer',
-                        details: stripeError?.message || 'Unknown Stripe error',
                     },
                     { status: 500 }
                 );
@@ -300,10 +291,7 @@ export async function POST(req: Request) {
             });
             return NextResponse.json(
                 { 
-                    error: 'Stripe API Error',
-                    details: stripeError?.message || 'Failed to create checkout session',
-                    stripeErrorType: stripeError?.type,
-                    stripeErrorCode: stripeError?.code,
+                    error: 'Could not start checkout',
                 },
                 { status: 500 }
             );
@@ -319,9 +307,7 @@ export async function POST(req: Request) {
         });
         return NextResponse.json(
             { 
-                error: error?.message || 'Internal Server Error',
-                details: 'Checkout handler crashed unexpectedly',
-                errorType: error?.name,
+                error: 'Internal Server Error',
             },
             { status: 500 }
         );

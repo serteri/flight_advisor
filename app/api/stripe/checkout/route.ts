@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { stripe } from "@/lib/stripe";
 import { prisma } from "@/lib/prisma";
-import { SUBSCRIPTION_PLANS } from "@/config/subscriptions";
+import { checkoutPriceId } from "@/lib/billing/entitlements";
+import { isPaidCheckoutEnabled } from "@/lib/featureFlags";
 import { getAppBaseUrl } from "@/lib/config/runtimeEnv";
 
 type PlanType = 'PRO' | 'ELITE';
@@ -18,24 +19,6 @@ console.log('🔧 [STRIPE CONFIG - GET]', {
     secretKeyConfigured: Boolean(process.env.STRIPE_SECRET_KEY),
 });
 
-const PRICE_MAP: Record<PlanType, Record<BillingCycle, string | undefined>> = {
-    PRO: {
-        monthly: process.env[`STRIPE_PRO_${priceIdSuffix}MONTHLY_PRICE_ID`],
-        yearly: process.env[`STRIPE_PRO_${priceIdSuffix}YEARLY_PRICE_ID`],
-    },
-    ELITE: {
-        monthly: process.env[`STRIPE_ELITE_${priceIdSuffix}MONTHLY_PRICE_ID`],
-        yearly: process.env[`STRIPE_ELITE_${priceIdSuffix}YEARLY_PRICE_ID`],
-    },
-};
-
-console.log('💰 [PRICE MAP - GET]', {
-    PRO_monthly: PRICE_MAP.PRO.monthly || 'MISSING',
-    PRO_yearly: PRICE_MAP.PRO.yearly || 'MISSING',
-    ELITE_monthly: PRICE_MAP.ELITE.monthly || 'MISSING',
-    ELITE_yearly: PRICE_MAP.ELITE.yearly || 'MISSING',
-});
-
 function resolveBaseUrl() {
     return getAppBaseUrl();
 }
@@ -49,7 +32,11 @@ function resolvePlanParam(planParam: string | null): PlanType | null {
     return null;
 }
 
+const checkoutDisabled = () =>
+    NextResponse.json({ error: 'Paid plans are not available yet' }, { status: 503 });
+
 export async function GET(req: Request) {
+    if (!isPaidCheckoutEnabled()) return checkoutDisabled();
     try {
         const session = await auth();
         const user = session?.user;
@@ -76,34 +63,10 @@ export async function GET(req: Request) {
             return new NextResponse("Missing or invalid plan", { status: 400 });
         }
 
-        const envVarName = `STRIPE_${plan}_${priceIdSuffix}${cycle.toUpperCase()}_PRICE_ID`;
-        const priceId = PRICE_MAP[plan]?.[cycle];
-
-        console.log('🚀 [STRIPE_CHECKOUT_GET]', {
-            userId: user.id,
-            plan,
-            billingCycle: cycle,
-            trial,
-            stripeMode: isStripeTestMode ? 'TEST' : 'LIVE',
-            envVarName,
-            priceId: priceId || '❌ MISSING',
-        });
-
+        const priceId = checkoutPriceId(plan, cycle);
         if (!priceId) {
-            console.error('❌ [PRICE_ID_MISSING - GET]', {
-                plan,
-                cycle,
-                envVarName,
-                availableEnvVars: Object.keys(process.env).filter(k => k.startsWith('STRIPE_')),
-            });
-            return NextResponse.json(
-                {
-                    error: 'Stripe Configuration Error',
-                    details: `Missing price ID for ${plan} ${cycle}`,
-                    expectedEnvVar: envVarName,
-                },
-                { status: 500 }
-            );
+            console.error('[STRIPE_CHECKOUT] No approved price configured', { plan, cycle });
+            return NextResponse.json({ error: 'Plan not available' }, { status: 503 });
         }
 
         // Resolve user record by email (create if missing)
@@ -285,6 +248,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+    if (!isPaidCheckoutEnabled()) return checkoutDisabled();
     try {
         const session = await auth();
         const user = session?.user;
@@ -293,25 +257,19 @@ export async function POST(req: Request) {
             return new NextResponse("Unauthorized", { status: 401 });
         }
 
-        const { priceId, planId } = await req.json();
-
-        // Verify the plan exists in our config
-        const plan = Object.values(SUBSCRIPTION_PLANS).find(p => p.id === planId);
-        if (!plan) {
+        // Only the plan and cycle are read from the client. The price always
+        // comes from server configuration.
+        const { planId, billingCycle } = await req.json();
+        const resolvedPlan = planId === 'guardian' ? 'PRO' : planId === 'elite' ? 'ELITE' : null;
+        if (!resolvedPlan) {
             return new NextResponse("Invalid Plan", { status: 400 });
         }
 
-        const finalPriceId = priceId || plan.stripePriceId;
-        if (!finalPriceId) {
-            return new NextResponse("Missing Price ID", { status: 400 });
+        const cycle = billingCycle === 'yearly' ? 'yearly' : 'monthly';
+        const priceId = checkoutPriceId(resolvedPlan, cycle);
+        if (!priceId) {
+            return NextResponse.json({ error: 'Plan not available' }, { status: 503 });
         }
-
-        const resolvedPlan =
-            plan.id === 'guardian'
-                ? 'PRO'
-                : plan.id === 'elite'
-                  ? 'ELITE'
-                  : null;
 
         // Resolve user record by email (create if missing)
         const sessionUserId = user.id;
@@ -374,7 +332,7 @@ export async function POST(req: Request) {
             billing_address_collection: "auto",
             line_items: [
                 {
-                    price: finalPriceId,
+                    price: priceId,
                     quantity: 1,
                 },
             ],
@@ -382,14 +340,14 @@ export async function POST(req: Request) {
                 trial_period_days: 7,
                 metadata: {
                     userId: effectiveUserId,
-                    planId: plan.id,
-                    plan: resolvedPlan || '',
+                    planId,
+                    plan: resolvedPlan,
                 },
             },
             metadata: {
                 userId: effectiveUserId,
-                planId: plan.id,
-                plan: resolvedPlan || '',
+                planId,
+                plan: resolvedPlan,
             },
             success_url: `${getAppBaseUrl()}/en/dashboard?success=true`,
             cancel_url: `${getAppBaseUrl()}/en/pricing?canceled=true`,

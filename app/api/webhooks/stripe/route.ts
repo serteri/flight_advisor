@@ -3,19 +3,7 @@ import { NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
 import { prisma } from '@/lib/prisma';
 import Stripe from 'stripe';
-
-const PRICE_TO_PLAN: Record<string, 'PRO' | 'ELITE'> = {
-    [process.env.STRIPE_PRO_MONTHLY_PRICE_ID || '']: 'PRO',
-    [process.env.STRIPE_PRO_YEARLY_PRICE_ID || '']: 'PRO',
-    [process.env.STRIPE_PRO_TEST_MONTHLY_PRICE_ID || '']: 'PRO',
-    [process.env.STRIPE_PRO_TEST_YEARLY_PRICE_ID || '']: 'PRO',
-    [process.env.STRIPE_ELITE_MONTHLY_PRICE_ID || '']: 'ELITE',
-    [process.env.STRIPE_ELITE_YEARLY_PRICE_ID || '']: 'ELITE',
-    [process.env.STRIPE_ELITE_TEST_MONTHLY_PRICE_ID || '']: 'ELITE',
-    [process.env.STRIPE_ELITE_TEST_YEARLY_PRICE_ID || '']: 'ELITE',
-    [process.env.STRIPE_PRO_PRICE_ID || '']: 'PRO',
-    [process.env.STRIPE_ELITE_PRICE_ID || '']: 'ELITE',
-};
+import { isEntitlingStatus, planForPriceId } from '@/lib/billing/entitlements';
 
 const resolveCustomerProfile = async (customerId: string | null) => {
     if (!customerId) {
@@ -35,18 +23,6 @@ const resolveCustomerProfile = async (customerId: string | null) => {
         email: customer.email || null,
         name: customer.name || null,
     };
-};
-
-const resolvePlan = (priceId?: string | null, metadataPlan?: string | null) => {
-    if (metadataPlan === 'PRO' || metadataPlan === 'ELITE') {
-        return metadataPlan;
-    }
-
-    if (!priceId) {
-        return null;
-    }
-
-    return PRICE_TO_PLAN[priceId] || null;
 };
 
 const getPriceId = (subscription: Stripe.Subscription) => {
@@ -86,15 +62,21 @@ const toDateFromUnixSeconds = (value: unknown): Date | null => {
 
 const syncSubscriptionToUser = async (
     subscription: Stripe.Subscription,
-    userId: string | null | undefined,
-    metadataPlan: string | null
+    userId: string | null | undefined
 ) => {
     console.log('[SYNC] 🔄 Starting sync for subscription:', subscription.id);
     
-    const priceId = getPriceId(subscription);
-    const plan = resolvePlan(priceId, metadataPlan);
+    // An unpaid subscription grants nothing; cancellation is handled by
+    // customer.subscription.deleted.
+    if (!isEntitlingStatus(subscription.status)) {
+        console.warn('[SYNC] Subscription not entitling, nothing granted:', subscription.id, subscription.status);
+        return;
+    }
 
-    console.log('[SYNC] 📊 Resolved plan details:', { priceId, plan, metadataPlan });
+    const priceId = getPriceId(subscription);
+    const plan = planForPriceId(priceId);
+
+    console.log('[SYNC] 📊 Resolved plan details:', { priceId, plan });
 
     if (!plan) {
         console.error('[SYNC] ❌ Unknown plan for price:', priceId);
@@ -325,11 +307,7 @@ export async function POST(req: Request) {
             });
             
             console.log('[STRIPE_WEBHOOK] 🔄 Starting syncSubscriptionToUser');
-            await syncSubscriptionToUser(
-                subscription,
-                session.metadata?.userId || null,
-                session.metadata?.plan || null
-            );
+            await syncSubscriptionToUser(subscription, session.metadata?.userId || null);
             console.log('[STRIPE_WEBHOOK] ✅ checkout.session.completed COMPLETED SUCCESSFULLY');
             return new NextResponse(null, { status: 200 });
         } catch (error: any) {
@@ -353,11 +331,7 @@ export async function POST(req: Request) {
         });
 
         try {
-            await syncSubscriptionToUser(
-                subscription,
-                subscription.metadata?.userId || null,
-                subscription.metadata?.plan || null
-            );
+            await syncSubscriptionToUser(subscription, subscription.metadata?.userId || null);
             console.log('[STRIPE_WEBHOOK] ✅ customer.subscription.created sync SUCCESS');
         } catch (error: any) {
             console.error('[STRIPE_WEBHOOK] ❌ customer.subscription.created update failed:', {
@@ -385,7 +359,7 @@ export async function POST(req: Request) {
 
         try {
             const subscription = await stripe.subscriptions.retrieve(subscriptionId);
-            await syncSubscriptionToUser(subscription, null, null);
+            await syncSubscriptionToUser(subscription, null);
             console.log('[STRIPE_WEBHOOK] ✅ invoice.paid sync SUCCESS');
         } catch (error: any) {
             console.error('[STRIPE_WEBHOOK] ❌ invoice.paid update failed:', {
