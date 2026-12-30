@@ -7,6 +7,8 @@
 // no flight-status URL for any airline.
 
 import { getAirlineClaimPortal } from '@/lib/airlineClaimPortals';
+import { alertCopy } from '@/lib/guardian/alertCopy';
+import type { AppLocale } from '@/lib/i18n/appLocale';
 
 export interface AirlineActions {
     airlineName: string | null;
@@ -21,17 +23,17 @@ export interface AirlineActions {
 const MANAGE_BOOKING = /managebooking|manage-booking/i;
 const CLAIM_PAGE = /complain|complaint|feedback|claim|passenger-right/i;
 
-export function airlineActions(airlineCode: string | null | undefined, providerName?: string | null): AirlineActions {
+export function airlineActions(airlineCode: string | null | undefined, providerName?: string | null, locale: AppLocale = 'en'): AirlineActions {
     const portal = getAirlineClaimPortal(airlineCode);
     const none = { manageBookingUrl: null, flightStatusUrl: null, supportUrl: null, claimUrl: null, link: null };
     if (!portal) return { airlineName: providerName?.trim() || null, ...none };
 
     const { name, url } = portal;
     if (MANAGE_BOOKING.test(url)) {
-        return { airlineName: name, ...none, manageBookingUrl: url, link: { url, label: `Manage booking with ${name}` } };
+        return { airlineName: name, ...none, manageBookingUrl: url, link: { url, label: alertCopy(locale).manageBooking(name) } };
     }
     if (CLAIM_PAGE.test(url)) {
-        return { airlineName: name, ...none, claimUrl: url, link: { url, label: `${name} feedback and claims page` } };
+        return { airlineName: name, ...none, claimUrl: url, link: { url, label: alertCopy(locale).claimsPage(name) } };
     }
-    return { airlineName: name, ...none, supportUrl: url, link: { url, label: `Contact ${name}` } };
+    return { airlineName: name, ...none, supportUrl: url, link: { url, label: alertCopy(locale).contact(name) } };
 }

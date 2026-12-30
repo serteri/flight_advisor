@@ -6,6 +6,7 @@
 // There is no polling loop — see lib/guardian/checkpoints.ts for the plan.
 
 import { createHash, randomUUID } from "node:crypto";
+import { loadUserLanguage } from '@/lib/i18n/userLanguage';
 import type { Prisma } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
@@ -705,7 +706,7 @@ async function deriveAndDispatchEvents(ctx: {
             } else if (!recipientEmail) {
                 console.warn(`[GUARDIAN] Missing recipient email for proactive claim alert on trip ${trip.id}`);
             } else {
-                const disruptionEmailResult = await sendDisruptionAlert(recipientEmail, trip.id, fullFlightNumber, ruleType);
+                const disruptionEmailResult = await sendDisruptionAlert(recipientEmail, trip.id, fullFlightNumber, ruleType, await loadUserLanguage(trip.userId));
                 if (disruptionEmailResult.success) {
                     void trackGuardianEvent('guardian_alert_sent', { event_type: 'COMPENSATION', rule: ruleType });
                     const sentAt = new Date();

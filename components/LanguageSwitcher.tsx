@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from "@/i18n/routing";
 import { useLocale } from "next-intl";
+import { useSession } from "next-auth/react";
 import { Check, ChevronDown, Globe } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -9,6 +10,7 @@ export function LanguageSwitcher() {
     const router = useRouter();
     const pathname = usePathname();
     const locale = useLocale();
+    const { data: session } = useSession();
     const [open, setOpen] = useState(false);
     const menuRef = useRef<HTMLDivElement>(null);
 
@@ -24,6 +26,15 @@ export function LanguageSwitcher() {
     }, []);
 
     const switchLocale = (locale: string) => {
+        if (session) {
+            // Also the language of this account's alert emails.
+            void fetch("/api/user/preferences", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ language: locale }),
+                keepalive: true,
+            }).catch(() => {});
+        }
         router.replace(pathname, { locale: locale as "en" | "tr" | "de" });
         setOpen(false);
     };

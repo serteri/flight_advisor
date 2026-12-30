@@ -1,3 +1,4 @@
+import { RelatedTools } from '@/components/RelatedTools';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
@@ -62,6 +63,7 @@ export default async function SeatMapPage({ params }: Props) {
             <p className="text-xs text-slate-500">
                 {SEAT_MAP_NOTE} FlightAgent is not affiliated with {map.airline}.
             </p>
+            <div className="mx-auto mt-8 max-w-5xl px-4"><RelatedTools tools={['track', 'connections', 'rescue']} /></div>
         </div>
     );
 }

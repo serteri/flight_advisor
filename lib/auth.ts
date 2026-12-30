@@ -1,4 +1,5 @@
 import NextAuth from "next-auth"
+import { effectivePlan } from "@/lib/billing/effectivePlan"
 import Google from "next-auth/providers/google"
 import GitHub from "next-auth/providers/github"
 import MicrosoftEntraID from "next-auth/providers/microsoft-entra-id"
@@ -127,14 +128,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
                             subscriptionStatus: true,
                             trialEndsAt: true,
                             stripeSubscriptionId: true,
+                            stripeCurrentPeriodEnd: true,
                         },
                     });
                     
                     if (dbUser) {
+                        const current = effectivePlan(dbUser);
                         // Update session with fresh DB data
-                        (session.user as any).subscriptionPlan = dbUser.subscriptionPlan as 'FREE' | 'PRO' | 'ELITE' | undefined;
-                        (session.user as any).isPremium = dbUser.isPremium;
-                        (session.user as any).subscriptionStatus = dbUser.subscriptionStatus;
+                        (session.user as any).subscriptionPlan = current.subscriptionPlan as 'FREE' | 'PRO' | 'ELITE' | undefined;
+                        (session.user as any).isPremium = current.isPremium;
+                        (session.user as any).subscriptionStatus = current.subscriptionStatus;
                         (session.user as any).trialEndsAt = dbUser.trialEndsAt;
                     }
                 } catch (error: any) {

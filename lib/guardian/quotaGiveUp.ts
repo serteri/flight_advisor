@@ -8,6 +8,8 @@ import { deliverEmail } from '@/lib/email/sender';
 import { appUrl } from '@/lib/config/runtimeEnv';
 import { escapeHtml } from '@/lib/guardian/notificationPolicy';
 import { loadGuardianPreferences } from '@/services/notifications/guardianPreferences';
+import { emailCopy } from '@/lib/email/emailCopy';
+import { loadUserLanguage } from '@/lib/i18n/userLanguage';
 
 export async function handleQuotaGiveUp(
     trip: { id: string; userId: string; user: { email: string | null } | null },
@@ -26,9 +28,11 @@ export async function handleQuotaGiveUp(
     const finish = (status: 'sent' | 'skipped' | 'failed', lastError: string | null = null) =>
         prisma.notificationDelivery.updateMany({ where: { eventId, channel: 'EMAIL' }, data: { status, lastError, sentAt: new Date() } });
 
-    const message = `We could not check ${flight} because our flight-data limit was reached. Please check its status with the airline.`;
+    const locale = await loadUserLanguage(trip.userId);
+    const c = emailCopy(locale).quotaGap;
+    const message = c.message(flight);
     await prisma.guardianAlert.create({
-        data: { tripId: trip.id, segmentId: segment.id, type: 'STATUS_UNAVAILABLE', severity: 'MEDIUM', title: `${flight} could not be checked`, message, isRead: false },
+        data: { tripId: trip.id, segmentId: segment.id, type: 'STATUS_UNAVAILABLE', severity: 'MEDIUM', title: c.title(flight), message, isRead: false },
     });
 
     const to = trip.user?.email;
@@ -36,13 +40,13 @@ export async function handleQuotaGiveUp(
     if (!to || !preferences.disruptionAlerts) {
         await finish('skipped', to ? 'User notification preference disabled' : 'No email address');
     } else {
-        const url = appUrl(`/dashboard/guardian/${trip.id}`);
-        const text = `${message}\n\nView trip details: ${url}`;
+        const url = appUrl(`${locale === 'en' ? '' : `/${locale}`}/dashboard/guardian/${trip.id}`);
+        const text = `${message}\n\n${c.viewTrip}: ${url}`;
         const result = await deliverEmail('guardian-monitoring-gap', {
             to,
-            subject: `We could not check ${flight}: please confirm it with the airline`,
+            subject: c.subject(flight),
             text,
-            html: `<p>${escapeHtml(message)}</p><p><a href="${escapeHtml(url)}">View trip details</a></p>`,
+            html: `<p>${escapeHtml(message)}</p><p><a href="${escapeHtml(url)}">${escapeHtml(c.viewTrip)}</a></p>`,
         });
         await finish(result.success ? 'sent' : 'failed', result.success ? null : String(result.error ?? 'send failed'));
     }

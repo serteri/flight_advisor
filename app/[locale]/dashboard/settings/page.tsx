@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useSession, signOut } from 'next-auth/react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { APP_LOCALES, intlLocaleFor, toAppLocale, type AppLocale } from '@/lib/i18n/appLocale';
 import { Link } from '@/i18n/routing';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -52,10 +53,11 @@ const toPlanLabel = (plan?: string): 'Free' | 'Basic' | 'Pro' => {
     return 'Free';
 };
 
-const toStatusLabel = (status?: string | null): 'Active' | 'Cancelled' | 'Trial' | 'Unknown' => {
+const toStatusLabel = (status?: string | null): 'Active' | 'Cancelled' | 'Trial' | 'TrialEnded' | 'Unknown' => {
     const normalized = (status || '').toLowerCase();
     if (normalized === 'active') return 'Active';
     if (normalized === 'trialing') return 'Trial';
+    if (normalized === 'trial_expired') return 'TrialEnded';
     if (normalized === 'canceled' || normalized === 'cancelled') return 'Cancelled';
     return 'Unknown';
 };
@@ -64,6 +66,9 @@ export default function SettingsPage() {
     const t = useTranslations('Dashboard');
     const ts = useTranslations('Settings');
     const tv = useTranslations('GuardianV2');
+    const tp = useTranslations('Portal');
+    const locale = useLocale();
+    const [emailLanguage, setEmailLanguage] = useState<AppLocale>(toAppLocale(locale));
     const { data: session, status } = useSession();
 
     const [name, setName] = useState('');
@@ -121,6 +126,7 @@ export default function SettingsPage() {
                         setScheduleChangeAlerts(prefData.scheduleChangeAlerts !== false);
                         setGateAlerts(prefData.gateAlerts !== false);
                         setCriticalAlerts(prefData.criticalAlerts === true);
+                        setEmailLanguage(toAppLocale((prefData as { language?: string }).language));
                         setPreferencesLoaded(true);
                     }
                 }
@@ -185,6 +191,21 @@ export default function SettingsPage() {
             toast.error(tv('settingsNotifications.saveFailed'));
         } finally {
             setSavingPreferences(false);
+        }
+    };
+
+    const onChangeEmailLanguage = async (language: AppLocale) => {
+        const previous = emailLanguage;
+        setEmailLanguage(language);
+        const res = await fetch('/api/user/preferences', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ language }),
+        }).catch(() => null);
+        if (res?.ok) toast.success(tv('settingsNotifications.saved'));
+        else {
+            setEmailLanguage(previous);
+            toast.error(tv('settingsNotifications.saveFailed'));
         }
     };
 
@@ -289,17 +310,17 @@ export default function SettingsPage() {
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                                     <div className="rounded-lg border border-slate-200 p-4 bg-slate-50">
                                         <p className="text-xs uppercase text-slate-500 font-semibold">{ts('subscription.plan')}</p>
-                                        <p className="text-lg font-semibold text-slate-900">{planLabel}</p>
+                                        <p className="text-lg font-semibold text-slate-900">{tp(`plan.${planLabel}`)}</p>
                                     </div>
                                     <div className="rounded-lg border border-slate-200 p-4 bg-slate-50">
                                         <p className="text-xs uppercase text-slate-500 font-semibold">{ts('subscription.status')}</p>
-                                        <p className="text-lg font-semibold text-slate-900">{statusLabel}</p>
+                                        <p className="text-lg font-semibold text-slate-900">{tp(`subscriptionStatus.${statusLabel}`)}</p>
                                     </div>
                                     <div className="rounded-lg border border-slate-200 p-4 bg-slate-50">
                                         <p className="text-xs uppercase text-slate-500 font-semibold">{ts('subscription.nextBilling')}</p>
                                         <p className="text-lg font-semibold text-slate-900">
                                             {statusLabel === 'Active' && nextBillingDate
-                                                ? new Date(nextBillingDate).toLocaleDateString('en-US')
+                                                ? new Date(nextBillingDate).toLocaleDateString(intlLocaleFor(locale), { day: 'numeric', month: 'short', year: 'numeric' })
                                                 : '-'}
                                         </p>
                                     </div>
@@ -348,6 +369,21 @@ export default function SettingsPage() {
                                         {tv('settingsNotifications.disruptionOffWarning')}
                                     </p>
                                 )}
+                                <div className="flex flex-wrap items-center justify-between gap-3">
+                                    <div>
+                                        <Label htmlFor="email-language" className="font-medium text-slate-900">{tp('emailLanguage')}</Label>
+                                        <p className="text-sm text-slate-500">{tp('emailLanguageDesc')}</p>
+                                    </div>
+                                    <select
+                                        id="email-language"
+                                        value={emailLanguage}
+                                        disabled={!preferencesLoaded}
+                                        onChange={(e) => void onChangeEmailLanguage(toAppLocale(e.target.value))}
+                                        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                                    >
+                                        {APP_LOCALES.map((code) => <option key={code} value={code}>{({ en: 'English', tr: 'Türkçe', de: 'Deutsch' })[code]}</option>)}
+                                    </select>
+                                </div>
                                 <p className="text-xs text-slate-500">{tv('settingsNotifications.note')}</p>
                                 <Button onClick={onSavePreferences} disabled={savingPreferences || !preferencesLoaded}>
                                     {savingPreferences && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

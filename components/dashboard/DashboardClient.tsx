@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { FileText, Plus, Plane } from 'lucide-react';
 import { Link } from '@/i18n/routing';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { intlLocaleFor } from '@/lib/i18n/appLocale';
 import { AddTripModal } from './AddTripModal';
 import { routeText, tripStatusLabelKey } from '@/lib/guardian/tripDisplay';
 import { pnrLabel, routeVerifyingApplies, splitTrips } from '@/lib/guardian/tripBuckets';
@@ -41,6 +42,7 @@ export function DashboardClient({ trips, user }: DashboardClientProps) {
     const [isModalOpen, setIsModalOpen] = useState(false);
 
     const t = useTranslations('Dashboard');
+    const locale = useLocale();
     const tDisplay = useTranslations('TripDisplay');
     // One model: current trips on this page (count and cards come from the same list), the rest is history.
     const { current: currentTrips, history: historyTrips } = splitTrips(trips);
@@ -120,7 +122,7 @@ export function DashboardClient({ trips, user }: DashboardClientProps) {
                                                 )}
                                                 {departureForCard && (
                                                     <>
-                                                        <span>{new Date(departureForCard).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}</span>
+                                                        <span>{new Date(departureForCard).toLocaleDateString(intlLocaleFor(locale), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}</span>
                                                         {flightLabel && <span aria-hidden="true">•</span>}
                                                     </>
                                                 )}

@@ -9,7 +9,6 @@ export default async function Footer() {
 
     const links = [
         { name: t('links.home'), href: '/' },
-        { name: t('links.guardian'), href: '/dashboard/guardian' },
         { name: t('links.pricing'), href: '/pricing' },
         { name: t('links.blog'), href: '/blog' },
         { name: t('links.about'), href: '/about' },

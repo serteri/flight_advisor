@@ -70,6 +70,12 @@ const syncSubscriptionToUser = async (
     // customer.subscription.deleted.
     if (!isEntitlingStatus(subscription.status)) {
         console.warn('[SYNC] Subscription not entitling, nothing granted:', subscription.id, subscription.status);
+        // A trial that ended without payment must not stay stored as a running
+        // trial. Only that case is touched, and access can only be removed.
+        await prisma.user.updateMany({
+            where: { stripeSubscriptionId: subscription.id, subscriptionStatus: 'trialing' },
+            data: { subscriptionStatus: subscription.status, subscriptionPlan: 'FREE', plan: 'FREE', isPremium: false },
+        });
         return;
     }
 
@@ -339,6 +345,20 @@ export async function POST(req: Request) {
                 stack: error.stack,
             });
             return new NextResponse('Webhook update failed', { status: 500 });
+        }
+    }
+
+    // Trial endings that do not convert (paused, unpaid, incomplete_expired)
+    // only show up as updates. Entitling states are granted by the events above.
+    if (event.type === 'customer.subscription.updated') {
+        const subscription = event.data.object as Stripe.Subscription;
+        if (!isEntitlingStatus(subscription.status)) {
+            try {
+                await syncSubscriptionToUser(subscription, subscription.metadata?.userId || null);
+            } catch (error) {
+                console.error('[STRIPE_WEBHOOK] customer.subscription.updated failed:', error);
+                return new NextResponse('Webhook update failed', { status: 500 });
+            }
         }
     }
 

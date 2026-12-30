@@ -2,10 +2,12 @@
 
 import { LogOut, UserCircle2 } from 'lucide-react';
 import { signOut, useSession } from 'next-auth/react';
+import { useTranslations } from 'next-intl';
 
 export function DashboardUserMenu() {
     const { data: session } = useSession();
-    const name = session?.user?.name || 'Account';
+    const t = useTranslations('Portal');
+    const name = session?.user?.name || t('account');
     const email = session?.user?.email || '';
 
     return (
@@ -20,7 +22,7 @@ export function DashboardUserMenu() {
                 onClick={() => signOut({ callbackUrl: '/' })}
                 className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
             >
-                <LogOut className="h-3.5 w-3.5" /> Logout
+                <LogOut className="h-3.5 w-3.5" /> {t('logout')}
             </button>
         </div>
     );

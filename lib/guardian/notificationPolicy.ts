@@ -20,7 +20,6 @@ import {
     compensationNote,
     describeChange,
     emailSubject,
-    flightLabel,
     isNotifiable,
     routeLabel,
     type AirlineActions,
@@ -28,6 +27,8 @@ import {
     type CompensationLike,
     type FlightIdentity,
 } from '@/lib/guardian/disruptionContent';
+import { alertCopy } from '@/lib/guardian/alertCopy';
+import type { AppLocale } from '@/lib/i18n/appLocale';
 
 export interface PolicyEvent {
     type: string;
@@ -93,6 +94,7 @@ export function isCategoryEnabled(
 export type NotificationDecision =
     | {
         notify: true;
+        locale: AppLocale;
         severity: NotificationSeverity;
         category: PreferenceCategory;
         facts: ChangeFacts;
@@ -196,7 +198,7 @@ export function factsFromEvent(event: PolicyEvent): ChangeFacts | null {
     }
 }
 
-export function decideNotification(event: PolicyEvent, compensation?: CompensationLike | null): NotificationDecision {
+export function decideNotification(event: PolicyEvent, compensation?: CompensationLike | null, locale: AppLocale = 'en'): NotificationDecision {
     const facts = factsFromEvent(event);
     if (!facts) return { notify: false, severity: 'INFO', reason: NO_MAPPING_REASON };
 
@@ -205,14 +207,16 @@ export function decideNotification(event: PolicyEvent, compensation?: Compensati
     if (!isNotifiable(facts)) return { notify: false, severity: 'INFO', reason: 'No material change since the last notification' };
 
     const flight = flightIdentityFromEvent(event);
-    const airline = airlineActions(flight.airlineCode);
-    const described = describeChange(facts, flight);
-    const guidance = actionGuidance(facts, airline.airlineName);
+    const c = alertCopy(locale);
+    const airline = airlineActions(flight.airlineCode, null, locale);
+    const described = describeChange(facts, flight, locale);
+    const guidance = actionGuidance(facts, airline.airlineName, locale);
     const onward = str(rec(event.current).onwardNote);
-    if (onward) { guidance.steps = [onward, ...guidance.steps]; guidance.required = true; }
-    const subject = emailSubject(facts, flight);
+    if (onward && locale === 'en') { guidance.steps = [onward, ...guidance.steps]; guidance.required = true; }
+    const subject = emailSubject(facts, flight, locale);
     return {
         notify: true,
+        locale,
         severity,
         category: preferenceCategoryFor(facts),
         facts,
@@ -221,13 +225,13 @@ export function decideNotification(event: PolicyEvent, compensation?: Compensati
         subject,
         headline: described.headline,
         whatChanged: described.whatChanged,
-        before: facts.kind === 'CANCELLATION' && facts.scheduled ? `Scheduled to depart ${facts.scheduled}` : described.before,
-        now: facts.kind === 'CANCELLATION' ? described.now ?? 'Cancelled' : described.now,
+        before: facts.kind === 'CANCELLATION' && facts.scheduled ? c.scheduledToDepart(facts.scheduled) : described.before,
+        now: facts.kind === 'CANCELLATION' ? described.now ?? c.cancelled : described.now,
         delta: described.delta,
         original: described.original ?? null,
         actionRequired: guidance.required,
         steps: guidance.steps,
-        compensation: compensationNote(facts, compensation),
+        compensation: compensationNote(facts, compensation, locale),
         smsText: `${subject}. ${guidance.steps[0] ?? ''}`.trim(),
         pushText: `${subject}. ${guidance.steps[0] ?? ''}`.trim(),
     };
@@ -240,21 +244,24 @@ export const escapeHtml = (value: string): string =>
 
 type Notify = Extract<NotificationDecision, { notify: true }>;
 
-const footer = (decision: Notify) => decision.facts.kind === 'CANCELLATION'
-    ? 'We have stopped checking this cancelled flight. Flight data comes from data providers and can differ from the airline\'s own announcements.'
-    : 'FlightAgent checks this flight at set points before departure and after arrival. Flight data comes from data providers and can differ from the airline\'s own announcements.';
+const footer = (decision: Notify) => {
+    const t = alertCopy(decision.locale).email;
+    return decision.facts.kind === 'CANCELLATION' ? t.footerCancelled : t.footer;
+};
 
 export function renderEmailText(decision: Notify, tripUrl: string): string {
     const route = routeLabel(decision.flight);
-    const lines: string[] = [[flightLabel(decision.flight), route].filter(Boolean).join(' · '), '', decision.headline, ''];
-    if (decision.original) lines.push(`Original: ${decision.original}`);
-    if (decision.before) lines.push(`Before: ${decision.before}`);
-    if (decision.now) lines.push(`Now: ${decision.now}`);
-    if (decision.delta) lines.push(`Change: ${decision.delta}`);
-    lines.push('', 'What changed', decision.whatChanged, '', 'What to do');
+    const t = alertCopy(decision.locale).email;
+    const name = decision.flight.flightNumber || alertCopy(decision.locale).yourFlight;
+    const lines: string[] = [[name, route].filter(Boolean).join(' · '), '', decision.headline, ''];
+    if (decision.original) lines.push(`${t.original}: ${decision.original}`);
+    if (decision.before) lines.push(`${t.before}: ${decision.before}`);
+    if (decision.now) lines.push(`${t.now}: ${decision.now}`);
+    if (decision.delta) lines.push(`${t.change}: ${decision.delta}`);
+    lines.push('', t.whatChanged, decision.whatChanged, '', t.whatToDo);
     for (const step of decision.steps) lines.push(`- ${step}`);
-    if (decision.compensation) lines.push('', 'Possible compensation', decision.compensation);
-    lines.push('', `View trip details: ${tripUrl}`);
+    if (decision.compensation) lines.push('', t.compensation, decision.compensation);
+    lines.push('', `${t.viewTrip}: ${tripUrl}`);
     if (decision.airline.link) lines.push(`${decision.airline.link.label}: ${decision.airline.link.url}`);
     lines.push('', footer(decision));
     return lines.join('\n');
@@ -263,6 +270,8 @@ export function renderEmailText(decision: Notify, tripUrl: string): string {
 export function renderEmailHtml(decision: Notify, tripUrl: string): string {
     const e = escapeHtml;
     const route = routeLabel(decision.flight);
+    const t = alertCopy(decision.locale).email;
+    const name = decision.flight.flightNumber || alertCopy(decision.locale).yourFlight;
     const row = (label: string, value: string | null) => value
         ? `<tr><td style="padding:2px 16px 2px 0;color:#64748b;">${e(label)}</td><td style="padding:2px 0;font-weight:bold;color:#0f172a;">${e(value)}</td></tr>` : '';
     const accent = decision.severity === 'CRITICAL' ? '#b91c1c' : '#b45309';
@@ -270,14 +279,14 @@ export function renderEmailHtml(decision: Notify, tripUrl: string): string {
     const airlineLink = decision.airline.link
         ? `<a href="${e(decision.airline.link.url)}" style="display:inline-block;margin-left:8px;color:#0f172a;border:1px solid #cbd5e1;padding:10px 18px;border-radius:4px;text-decoration:none;">${e(decision.airline.link.label)}</a>` : '';
     return `<div style="font-family:Arial,sans-serif;max-width:560px;padding:20px;border:1px solid #e2e8f0;border-radius:8px;color:#334155;">
-<p style="margin:0;font-size:14px;color:#64748b;">${e([flightLabel(decision.flight), route].filter(Boolean).join(' · '))}</p>
+<p style="margin:0;font-size:14px;color:#64748b;">${e([name, route].filter(Boolean).join(' · '))}</p>
 <h2 style="margin:8px 0 12px;color:${accent};">${e(decision.headline)}</h2>
-<table style="font-size:15px;border-collapse:collapse;margin-bottom:12px;">${row('Original', decision.original)}${row('Before', decision.before)}${row('Now', decision.now)}${row('Change', decision.delta)}</table>
+<table style="font-size:15px;border-collapse:collapse;margin-bottom:12px;">${row(t.original, decision.original)}${row(t.before, decision.before)}${row(t.now, decision.now)}${row(t.change, decision.delta)}</table>
 <p style="font-size:15px;margin:0 0 12px;">${e(decision.whatChanged)}</p>
-<h3 style="margin:16px 0 4px;font-size:15px;color:#0f172a;">What to do</h3>
+<h3 style="margin:16px 0 4px;font-size:15px;color:#0f172a;">${e(t.whatToDo)}</h3>
 <ul style="margin:0 0 12px;padding-left:20px;font-size:15px;">${steps}</ul>
-${decision.compensation ? `<h3 style="margin:16px 0 4px;font-size:15px;color:#0f172a;">Possible compensation</h3><p style="font-size:14px;margin:0 0 12px;">${e(decision.compensation)}</p>` : ''}
-<p style="margin:16px 0;"><a href="${e(tripUrl)}" style="display:inline-block;background:#0f172a;color:#fff;padding:10px 18px;border-radius:4px;text-decoration:none;">View trip details</a>${airlineLink}</p>
+${decision.compensation ? `<h3 style="margin:16px 0 4px;font-size:15px;color:#0f172a;">${e(t.compensation)}</h3><p style="font-size:14px;margin:0 0 12px;">${e(decision.compensation)}</p>` : ''}
+<p style="margin:16px 0;"><a href="${e(tripUrl)}" style="display:inline-block;background:#0f172a;color:#fff;padding:10px 18px;border-radius:4px;text-decoration:none;">${e(t.viewTrip)}</a>${airlineLink}</p>
 <p style="font-size:12px;color:#94a3b8;margin:0;">${e(footer(decision))}</p>
 </div>`;
 }

@@ -19,8 +19,8 @@
   "Navbar": {
     "connections": "Aktarma",
     "rescue": "Kriz Yardımı",
-    "seats": "Koltuklar",
-    "transfers": "Transferciler İçin",
+    "seats": "Koltuk planları",
+    "transfers": "Transfer firmaları",
     "menu": "Menü",
     "home": "Ana Sayfa",
     "search": "Bir Uçuşu Skorla",
@@ -34,7 +34,10 @@
     "dashboard": "Panel",
     "getStarted": "Bir Uçuşu Skorla",
     "scoreItinerary": "Bir Uçuşu Skorla",
-    "intelligenceMode": "SEYAHAT ZEKASI"
+    "intelligenceMode": "SEYAHAT ZEKASI",
+    "compensation": "Tazminat",
+    "myTrips": "Seyahatlerim",
+    "track": "Uçuş takip et"
   },
   "MagicLogin": {
     "title": "Şifresiz giriş yap",
@@ -527,7 +530,8 @@
             "confirmFlight": "Lütfen bunun senin uçuşun olduğunu onayla.",
             "staleSegment": "Bu seçim artık geçerli değil. Uçuşunu yeniden ara."
           }
-        }
+        },
+        "addMoreLater": "Tek uçuşla başlayın. Aktarma veya dönüş uçuşlarını seyahat sayfanızdan ekleyebilirsiniz."
       }
     }
   },
@@ -680,6 +684,11 @@
         "LIKELY_ELIGIBLE": "Hak olabilir",
         "NOT_ELIGIBLE": "Uygun değil",
         "NEEDS_INFO": "Daha fazla bilgi gerekli"
+      },
+      "quality": {
+        "HIGH": "Yüksek",
+        "LOW": "Düşük",
+        "UNKNOWN": "Bilinmiyor"
       }
     },
     "claim": {
@@ -708,7 +717,7 @@
       "lastRun": "Son izleme çalışması:",
       "checked": "Neler kontrol edildi:",
       "noChecks": "Aktif kontrol yapılandırılmadı",
-      "eventsDetected": "{count} izleme olayı tespit edildi ({unread} eski okunmamış).",
+      "eventsDetected": "{count} izleme olayı kaydedildi.",
       "noEvents": "Henüz izleme olayı tespit edilmedi."
     },
     "notifications": {
@@ -722,7 +731,17 @@
       "type": "Tür:",
       "summary": "Özet:",
       "lifecycle": "Yaşam döngüsü:",
-      "noSummary": "Son bildirim için henüz uyarı özeti yok."
+      "noSummary": "Son bildirim için henüz uyarı özeti yok.",
+      "status": {
+        "SENT": "Gönderildi",
+        "DELIVERED": "Teslim edildi",
+        "FAILED": "Başarısız",
+        "SKIPPED": "Gönderilmedi",
+        "SUPPRESSED": "Gönderilmedi",
+        "QUEUED": "Sırada",
+        "PROCESSING": "Gönderiliyor",
+        "RETRYING": "Yeniden deneniyor"
+      }
     },
     "nextStep": {
       "title": "Şimdi ne olacak",
@@ -796,7 +815,14 @@
     "eligible": "Hak kazanmış olabilirsiniz",
     "view": "Görüntüle",
     "disruptionTimeline": "Aksaklık Zaman Çizelgesi",
-    "noAlertEvents": "Henüz uyarı olayı kaydedilmedi."
+    "noAlertEvents": "Henüz uyarı olayı kaydedilmedi.",
+    "minutes": "{value} dk",
+    "status": {
+      "ON_TIME": "Zamanında",
+      "DELAYED": "Gecikmeli",
+      "CANCELLED": "İptal edildi",
+      "UNKNOWN": "Bilinmiyor"
+    }
   },
   "GuardianDashboard": {
     "loadError": "İzlenen uçuşlar yüklenemedi",
@@ -1304,7 +1330,8 @@
         "DELAYED": "Kalkış şu anda {minutes} dakika gecikmeli.",
         "CANCELLED": "Havayolu bu uçuşu şu anda iptal edilmiş olarak bildiriyor.",
         "NOT_VERIFIED": "İzleme planlandı. FlightAgent bu uçuşu henüz kontrol etmedi.",
-        "UNABLE_TO_VERIFY": "Uçuş verisi sağlayıcısı kullanılabilir bir sonuç döndürmedi. FlightAgent tekrar kontrol edecek."
+        "UNABLE_TO_VERIFY": "Uçuş verisi sağlayıcısı kullanılabilir bir sonuç döndürmedi. FlightAgent tekrar kontrol edecek.",
+        "ENDED_NOT_VERIFIED": "Doğrulanmış bir uçuş durumu kaydedilmedi."
       }
     },
     "guardianStatus": {
@@ -1334,10 +1361,11 @@
     "check": {
       "next": "Sonraki Guardian kontrolü",
       "first": "İlk Guardian kontrolü",
-      "last": "Son kontrol",
+      "last": "Son başarılı kontrol",
       "notScheduled": "Henüz planlanmadı",
       "notChecked": "Henüz kontrol edilmedi",
-      "attempted": "Kontrol denendi: {time}. Uçuş henüz doğrulanmadı."
+      "attempted": "Kontrol denendi: {time}. Uçuş henüz doğrulanmadı.",
+      "none": "Henüz yok"
     },
     "checkKind": {
       "dep24": "Kalkıştan 24 saat önce",
@@ -1357,7 +1385,8 @@
     },
     "action": {
       "none": "İşlem gerekmiyor",
-      "needed": "İşlem gerekli"
+      "needed": "İşlem gerekli",
+      "ended": "Bu uçuşun izlenmesi sona erdi. Başka kontrol yapılmayacak."
     },
     "kpi": {
       "activeTrips": "Aktif seyahatler",
@@ -1392,7 +1421,8 @@
       "FLIGHT_CHANGE": "Uçuş değişikliği",
       "SYSTEM": "Sistem izleme",
       "NOTIFICATION": "Bildirim",
-      "EMAIL_SENT": "E-posta gönderildi"
+      "EMAIL_SENT": "E-posta gönderildi",
+      "link": "Bildirim geçmişi"
     },
     "settingsNotifications": {
       "disruption": {
@@ -1416,7 +1446,8 @@
       "critical": {
         "title": "Kritik iptal uyarıları",
         "desc": "Aksaklık uyarıları kapalıyken bile uçuş iptallerini e-postayla bildir."
-      }
+      },
+      "link": "Bildirim tercihleri"
     },
     "whatChanged": {
       "title": "Ne değişti?",
@@ -1443,6 +1474,20 @@
       "arrGate": "Varış kapısı",
       "arrTerminal": "Varış terminali",
       "na": "Henüz mevcut değil"
+    },
+    "monitoring": {
+      "SCHEDULED": "Planlandı",
+      "ACTIVE": "Aktif izleniyor",
+      "PAUSED": "Duraklatıldı",
+      "COMPLETED": "Tamamlandı",
+      "UNAVAILABLE": "Kullanılamıyor",
+      "desc": {
+        "SCHEDULED": "Kontroller planlandı. Henüz sonuç dönen yok.",
+        "ACTIVE": "Kontroller çalışıyor ve son sonuç doğrulandı.",
+        "PAUSED": "Onayınız veya uçuşun doğrulanması bekleniyor.",
+        "COMPLETED": "İzleme sona erdi. Başka kontrol yapılmayacak.",
+        "UNAVAILABLE": "Bu uçuş için planlı kontrol yok. Durumunu havayolundan doğrulayın."
+      }
     }
   },
   "TripLegs": {
@@ -1459,5 +1504,156 @@
     "notChecked": "Henüz kontrol edilmedi",
     "notFound": "Uçuş bulunamadı. Numarayı ve tarihi kontrol edin.",
     "failed": "Bir sorun oluştu. Tekrar deneyin."
+  },
+  "Portal": {
+    "account": "Hesap",
+    "logout": "Çıkış yap",
+    "deleteTrip": "Bu seyahati izlemeyi bırak",
+    "deleteTripConfirm": "Bu seyahatin izlenmesi durdurulsun mu? Tüm bildirim geçmişi silinecek.",
+    "emailLanguage": "E-posta dili",
+    "emailLanguageDesc": "Uçuş bildirim e-postalarınızın dili.",
+    "plan": {
+      "Free": "Ücretsiz",
+      "Basic": "Basic",
+      "Pro": "Pro"
+    },
+    "subscriptionStatus": {
+      "Active": "Etkin",
+      "Cancelled": "İptal edildi",
+      "Trial": "Deneme",
+      "TrialEnded": "Deneme sona erdi",
+      "Unknown": "Yok"
+    },
+    "nav": {
+      "label": "Hesap",
+      "title": "Uçuşlarınız",
+      "overview": "Genel bakış",
+      "myTrips": "Seyahatlerim",
+      "history": "Bildirim geçmişi",
+      "settings": "Bildirimler ve ayarlar",
+      "connections": "Aktarmalar",
+      "rescue": "Kurtarma",
+      "seats": "Koltuk planları",
+      "home": "Ana sayfa"
+    },
+    "skip": "İçeriğe geç",
+    "loading": "Yükleniyor…",
+    "error": {
+      "title": "Bir sorun oluştu",
+      "text": "Sayfanın bu bölümü yüklenemedi. Verileriniz etkilenmedi.",
+      "retry": "Yeniden dene"
+    },
+    "related": {
+      "title": "İlgili araçlar",
+      "connections": "Aktarma kontrol et",
+      "rescue": "Gecikme veya iptal mi? Yardım al",
+      "seats": "Koltuk planları",
+      "track": "Uçuşunuzu takip edin"
+    }
+  },
+  "AddTripDialog": {
+    "title": "Rezerve seyahat ekle",
+    "close": "Kapat",
+    "connectingHint": "İlk uçuşu buraya ekleyin. Aktarma veya dönüş uçuşlarını seyahat sayfasından ekleyebilirsiniz.",
+    "flightNumber": "Uçuş numarası",
+    "flightDate": "Uçuş tarihi",
+    "pnr": "Rezervasyon kodu (isteğe bağlı)",
+    "flightExample": "örn. QF549",
+    "pnrPlaceholder": "Rezervasyon kodu",
+    "pnrHint": "Bu kaydı rezervasyonunuzla eşleştirmenize yardımcı olur.",
+    "finding": "Uçuş aranıyor…",
+    "find": "Uçuşu bul",
+    "isThisYours": "Uçuşunuz bu mu?",
+    "availableFlights": "Bulunan uçuşlar",
+    "to": "-",
+    "departs": "Kalkış",
+    "arrives": "Varış",
+    "timeUnknown": "Saat henüz yayımlanmadı",
+    "starting": "İzleme başlatılıyor…",
+    "confirm": "Evet, bu seyahati izle",
+    "edit": "Hayır, bilgileri düzelt",
+    "flight": "Uçuş",
+    "route": "Güzergâh",
+    "date": "Tarih"
+  },
+  "Home": {
+    "metaTitle": "FlightAgent — kişisel uçuş asistanınız",
+    "metaDescription": "Uçmadan önce aktarma ve koltukları kontrol edin, uçuşunuzu e-posta bildirimleriyle takip edin, aksaklıklarda yardım alın ve EU261/UK261 tazminatını öğrenin.",
+    "eyebrow": "Kişisel uçuş asistanınız",
+    "title": "Uçuşunuz için destek:",
+    "titleHighlight": "öncesinde, sırasında ve sonrasında",
+    "subtitle": "Aktarmanızı ve koltuğunuzu planlayın, uçuşunuzu takip edin, plan değişince ne yapacağınızı bilin ve tazminat hakkınız olup olmadığına bakın.",
+    "searchHint": "Uçuşunuzu bularak başlayın. E-postanıza onay bağlantısı göndeririz; şifre gerekmez.",
+    "toolsLabel": "Uçuş araçları",
+    "tools": {
+      "connections": {
+        "title": "Aktarmalar",
+        "desc": "Aktarma süreniz yeterli mi?"
+      },
+      "rescue": {
+        "title": "Kurtarma",
+        "desc": "Gecikme veya iptalde ne yapmalı."
+      },
+      "seats": {
+        "title": "Koltuk planları",
+        "desc": "Seçili uçak tiplerinin yerleşimi."
+      },
+      "compensation": {
+        "title": "Tazminat",
+        "desc": "EU261 ve UK261 açıklaması."
+      }
+    },
+    "monitoring": {
+      "title": "Uçuş takibi",
+      "desc": "E-postanızı onayladıktan sonra FlightAgent uçuşunuzu kalkış ve varış çevresinde belirli anlarda kontrol eder.",
+      "schedule": "Durumu, son başarılı kontrolü ve sıradaki planlı kontrolü görürsünüz.",
+      "email": "Kontrol bir gecikme, iptal veya önemli saat değişikliği bulursa e-posta alırsınız.",
+      "limits": "Kontroller anlık değil, periyodiktir. Havayolu ve havalimanı ekranlarını da takip edin."
+    },
+    "demo": {
+      "label": "Gösterim · örnek veri, gerçek uçuş değil",
+      "flight": "Örnek uçuş XY 123 · A Şehri → B Şehri",
+      "status": "45 dk gecikmeli",
+      "last": "Bugün 08:10",
+      "next": "Bugün 11:00",
+      "emailSubject": "Örnek bildirim: XY 123 45 dakika gecikmeli",
+      "emailBody": "Ne değişti, ne yapabilirsiniz ve seyahatinizin bağlantısı."
+    },
+    "journey": {
+      "title": "Tüm yolculuk için tek asistan",
+      "before": {
+        "title": "Uçmadan önce",
+        "desc": "Aktarmanın gerçekçi olup olmadığını kontrol edin, koltuk seçmeden kabine bakın."
+      },
+      "during": {
+        "title": "Yolculuk sırasında",
+        "desc": "Uçuşunuzu izleyin; gecikme veya iptalde net adımlar alın."
+      },
+      "after": {
+        "title": "İndikten sonra",
+        "desc": "Gecikme veya iptalin tazminata uygun olup olmadığına bakın, bildirim geçmişinizi saklayın."
+      },
+      "links": {
+        "connections": "Aktarma kontrol et",
+        "seats": "Koltuk planları",
+        "track": "Uçuş takip et",
+        "rescue": "Kurtarma aracı",
+        "compensation": "Tazminat kuralları",
+        "trips": "Seyahatlerim"
+      }
+    },
+    "compensation": {
+      "title": "Uçuş tazminatı (EU261 ve UK261)",
+      "scope": "Bu kurallar AB veya Birleşik Krallık’tan kalkan uçuşları ve AB ya da İngiliz havayollarıyla oraya gelen bazı uçuşları kapsar. Uzun varış gecikmesi, kısa süre önce bildirilen iptal ve uçağa alınmama durumlarında uygulanabilir.",
+      "amounts": "Mesafeye göre tutarlar EU261’de 250, 400 veya 600 €; UK261’de 220, 350 veya 520 £.",
+      "how": "İzlenen bir seyahat için FlightAgent uygun olabileceğinizi gösterir ve havayoluna kendiniz göndereceğiniz bir talep mektubu hazırlar.",
+      "caveat": "Ağır hava koşulları gibi olağanüstü durumlarda havayolları ödeme yapmaz. Uygunluk sonucu yol göstericidir; hukuki tavsiye veya ödeme garantisi değildir.",
+      "cta": "İzlenen seyahatlerinize bakın"
+    },
+    "operators": {
+      "title": "Havalimanı transferi mi yapıyorsunuz?",
+      "desc": "Transfer firmaları, şoförler ve ev sahipleri için ayrı bir araç: varış panosu ve şoförünüz için salt okunur bağlantı.",
+      "cta": "Transfer firmaları için"
+    }
   }
 }

@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle, Loader2, Plane, Search, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { Link } from '@/i18n/routing';
@@ -10,13 +10,13 @@ import { validateFlightDate } from '@/lib/flights/flightDateRule';
 import { airlineDisplayName, formatLocalDateTime } from '@/lib/flights/legFormat';
 import type { FlightLegOption } from '@/lib/flightData/legs';
 import {
-    ADD_TRIP_ERRORS,
-    ADD_TRIP_SUCCESS,
-    FREE_PLAN_LIMIT_NOTE,
+    addTripCopy,
     classifyLookupResponse,
     classifySaveResponse,
     type AddTripErrorCode,
 } from '@/lib/guardian/addTripErrors';
+import { useLocale, useTranslations } from 'next-intl';
+import { intlLocaleFor } from '@/lib/i18n/appLocale';
 
 type AddTripUser = {
     id?: string;
@@ -39,6 +39,14 @@ const airportLine = (airport: FlightLegOption['origin']) =>
 
 export function AddTripModal({ onClose, onSuccess }: AddTripModalProps) {
     const router = useRouter();
+    const t = useTranslations('AddTripDialog');
+    const locale = useLocale();
+    const copy = addTripCopy(locale);
+    useEffect(() => {
+        const close = (event: KeyboardEvent) => { if (event.key === 'Escape') onClose(); };
+        window.addEventListener('keydown', close);
+        return () => window.removeEventListener('keydown', close);
+    }, [onClose]);
     const [step, setStep] = useState<'form' | 'confirm' | 'done'>('form');
     const [searching, setSearching] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -151,7 +159,7 @@ export function AddTripModal({ onClose, onSuccess }: AddTripModalProps) {
         setStep('form');
     };
 
-    const errorCopy = errorCode ? ADD_TRIP_ERRORS[errorCode] : null;
+    const errorCopy = errorCode ? copy.errors[errorCode] : null;
     const multiple = options.length > 1;
     const inputClass = 'w-full p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none';
 
@@ -166,8 +174,8 @@ export function AddTripModal({ onClose, onSuccess }: AddTripModalProps) {
                 />
             )}
 
-            <div role="dialog" aria-modal="true" aria-label="Add booked trip" className="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 relative max-h-[90vh] overflow-y-auto">
-                <button onClick={handleClose} aria-label="Close" className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 z-10">
+            <div role="dialog" aria-modal="true" aria-label={t('title')} className="bg-white w-full max-w-md rounded-2xl shadow-2xl p-6 relative max-h-[90vh] overflow-y-auto">
+                <button onClick={handleClose} aria-label={t('close')} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 z-10">
                     <X className="w-5 h-5" />
                 </button>
 
@@ -184,7 +192,7 @@ export function AddTripModal({ onClose, onSuccess }: AddTripModalProps) {
 
                 {limitNote && (
                     <div role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-medium text-amber-900">
-                        {FREE_PLAN_LIMIT_NOTE}
+                        {copy.limitNote}
                     </div>
                 )}
 
@@ -195,24 +203,24 @@ export function AddTripModal({ onClose, onSuccess }: AddTripModalProps) {
                         onSubmit={(e) => { e.preventDefault(); void handleFindFlight(); }}
                         noValidate
                     >
-                        <h3 className="text-xl font-bold text-slate-900">Add Booked Trip</h3>
-                        <p className="text-xs text-slate-500">For connecting journeys we currently monitor only the first flight of a booking.</p>
+                        <h3 className="text-xl font-bold text-slate-900">{t('title')}</h3>
+                        <p className="text-xs text-slate-500">{t('connectingHint')}</p>
 
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label htmlFor="add-trip-flight" className="text-xs font-bold text-slate-500 uppercase">Flight Number</label>
+                                <label htmlFor="add-trip-flight" className="text-xs font-bold text-slate-500 uppercase">{t('flightNumber')}</label>
                                 <input
                                     id="add-trip-flight"
                                     value={flightNo}
                                     onChange={(e) => { setFlightNo(e.target.value.toUpperCase()); setErrorCode(null); }}
-                                    placeholder="e.g. QF549"
+                                    placeholder={t('flightExample')}
                                     autoComplete="off"
                                     aria-invalid={errorCode === 'INVALID_FLIGHT_FORMAT' || undefined}
                                     className={`${inputClass} font-bold`}
                                 />
                             </div>
                             <div>
-                                <label htmlFor="add-trip-date" className="text-xs font-bold text-slate-500 uppercase">Flight Date</label>
+                                <label htmlFor="add-trip-date" className="text-xs font-bold text-slate-500 uppercase">{t('flightDate')}</label>
                                 <input
                                     id="add-trip-date"
                                     type="date"
@@ -225,19 +233,19 @@ export function AddTripModal({ onClose, onSuccess }: AddTripModalProps) {
                         </div>
 
                         <div>
-                            <label htmlFor="add-trip-pnr" className="text-xs font-bold text-slate-500 uppercase">PNR (Optional)</label>
+                            <label htmlFor="add-trip-pnr" className="text-xs font-bold text-slate-500 uppercase">{t('pnr')}</label>
                             <input
                                 id="add-trip-pnr"
                                 value={pnr}
                                 onChange={(e) => { setPnr(e.target.value.toUpperCase()); setErrorCode(null); }}
-                                placeholder="Booking reference"
+                                placeholder={t('pnrPlaceholder')}
                                 maxLength={8}
                                 autoComplete="off"
                                 aria-invalid={errorCode === 'INVALID_PNR' || undefined}
                                 className={inputClass}
                             />
                             <p className="text-[10px] text-slate-400 mt-1">
-                                PNR helps connect monitoring records to your booking when available.
+                                {t('pnrHint')}
                             </p>
                         </div>
 
@@ -247,7 +255,7 @@ export function AddTripModal({ onClose, onSuccess }: AddTripModalProps) {
                             className="w-full bg-slate-900 text-white py-3 rounded-xl font-bold flex justify-center gap-2 items-center hover:bg-slate-800 disabled:opacity-50"
                         >
                             {searching ? <Loader2 className="animate-spin w-4 h-4" aria-hidden="true" /> : <Search className="w-4 h-4" aria-hidden="true" />}
-                            {searching ? 'Finding flight…' : 'Find Flight'}
+                            {searching ? t('finding') : t('find')}
                         </button>
                     </form>
                 )}
@@ -255,12 +263,12 @@ export function AddTripModal({ onClose, onSuccess }: AddTripModalProps) {
                 {/* STEP 2: CONFIRM THE FLIGHT */}
                 {step === 'confirm' && (
                     <div>
-                        <h3 className="text-lg font-bold mb-2">{multiple ? ADD_TRIP_ERRORS.MULTIPLE_LEGS.title : 'Is this your flight?'}</h3>
+                        <h3 className="text-lg font-bold mb-2">{multiple ? copy.errors.MULTIPLE_LEGS.title : t('isThisYours')}</h3>
                         {multiple && (
-                            <p role="status" className="mb-3 text-sm text-slate-600">{ADD_TRIP_ERRORS.MULTIPLE_LEGS.message}</p>
+                            <p role="status" className="mb-3 text-sm text-slate-600">{copy.errors.MULTIPLE_LEGS.message}</p>
                         )}
 
-                        <div className="space-y-3 mb-4" role={multiple ? 'radiogroup' : undefined} aria-label={multiple ? 'Available flights' : undefined}>
+                        <div className="space-y-3 mb-4" role={multiple ? 'radiogroup' : undefined} aria-label={multiple ? t('availableFlights') : undefined}>
                             {options.map((leg) => {
                                 const airline = airlineDisplayName(leg.airlineCode, leg.airlineName) ?? '';
                                 const selected = selectedKey === leg.key;
@@ -273,16 +281,16 @@ export function AddTripModal({ onClose, onSuccess }: AddTripModalProps) {
                                             <Plane className="w-5 h-5 text-slate-400 rotate-90" aria-hidden="true" />
                                         </div>
                                         <p className="text-sm font-semibold text-slate-800">
-                                            {airportLine(leg.origin)} <span aria-hidden="true">→</span><span className="sr-only">to</span> {airportLine(leg.destination)}
+                                            {airportLine(leg.origin)} <span aria-hidden="true">→</span><span className="sr-only">{t('to')}</span> {airportLine(leg.destination)}
                                         </p>
                                         <dl className="mt-2 grid grid-cols-2 gap-3 text-sm">
                                             <div>
-                                                <dt className="text-xs font-bold uppercase text-slate-500">Departs</dt>
-                                                <dd className="text-slate-800">{formatLocalDateTime(leg.departureLocal) ?? 'Time not yet published'}</dd>
+                                                <dt className="text-xs font-bold uppercase text-slate-500">{t('departs')}</dt>
+                                                <dd className="text-slate-800">{formatLocalDateTime(leg.departureLocal, locale) ?? t('timeUnknown')}</dd>
                                             </div>
                                             <div>
-                                                <dt className="text-xs font-bold uppercase text-slate-500">Arrives</dt>
-                                                <dd className="text-slate-800">{formatLocalDateTime(leg.arrivalLocal) ?? 'Time not yet published'}</dd>
+                                                <dt className="text-xs font-bold uppercase text-slate-500">{t('arrives')}</dt>
+                                                <dd className="text-slate-800">{formatLocalDateTime(leg.arrivalLocal, locale) ?? t('timeUnknown')}</dd>
                                             </div>
                                         </dl>
                                     </>
@@ -310,10 +318,10 @@ export function AddTripModal({ onClose, onSuccess }: AddTripModalProps) {
                             className="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold mb-2 hover:bg-emerald-700 disabled:opacity-50 flex justify-center gap-2 items-center"
                         >
                             {saving && <Loader2 className="animate-spin w-4 h-4" aria-hidden="true" />}
-                            {saving ? 'Starting monitoring…' : 'Yes, monitor this trip'}
+                            {saving ? t('starting') : t('confirm')}
                         </button>
                         <button onClick={editDetails} disabled={saving} className="w-full text-slate-500 py-2 font-bold hover:text-slate-800">
-                            No, edit details
+                            {t('edit')}
                         </button>
                     </div>
                 )}
@@ -324,23 +332,23 @@ export function AddTripModal({ onClose, onSuccess }: AddTripModalProps) {
                         <div className="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-4">
                             <CheckCircle className="w-8 h-8" aria-hidden="true" />
                         </div>
-                        <h3 className="text-xl font-bold text-slate-900">{ADD_TRIP_SUCCESS.title}</h3>
-                        <p className="text-slate-500 mt-2 text-sm">{ADD_TRIP_SUCCESS.message}</p>
+                        <h3 className="text-xl font-bold text-slate-900">{copy.success.title}</h3>
+                        <p className="text-slate-500 mt-2 text-sm">{copy.success.message}</p>
                         <dl className="mt-4 grid grid-cols-3 gap-2 text-sm">
-                            <div><dt className="text-xs font-bold uppercase text-slate-500">Flight</dt><dd className="font-bold text-slate-900">{saved.flight.flightNumber}</dd></div>
-                            <div><dt className="text-xs font-bold uppercase text-slate-500">Route</dt><dd className="font-bold text-slate-900">{saved.flight.origin} → {saved.flight.destination}</dd></div>
-                            <div><dt className="text-xs font-bold uppercase text-slate-500">Date</dt><dd className="font-bold text-slate-900">{formatLocalDateTime(`${saved.flight.date}T00:00`)?.split(',')[0] ?? saved.flight.date}</dd></div>
+                            <div><dt className="text-xs font-bold uppercase text-slate-500">{t('flight')}</dt><dd className="font-bold text-slate-900">{saved.flight.flightNumber}</dd></div>
+                            <div><dt className="text-xs font-bold uppercase text-slate-500">{t('route')}</dt><dd className="font-bold text-slate-900">{saved.flight.origin} → {saved.flight.destination}</dd></div>
+                            <div><dt className="text-xs font-bold uppercase text-slate-500">{t('date')}</dt><dd className="font-bold text-slate-900">{new Date(`${saved.flight.date}T00:00:00Z`).toLocaleDateString(intlLocaleFor(locale), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })}</dd></div>
                         </dl>
                         {saved.tripId && (
                             <Link
                                 href={`/dashboard/guardian/${saved.tripId}`}
                                 className="mt-6 block w-full rounded-xl bg-emerald-600 py-3 font-bold text-white hover:bg-emerald-700"
                             >
-                                {ADD_TRIP_SUCCESS.primary}
+                                {copy.success.primary}
                             </Link>
                         )}
                         <button onClick={handleClose} className="mt-3 text-slate-900 font-bold underline">
-                            {ADD_TRIP_SUCCESS.secondary}
+                            {copy.success.secondary}
                         </button>
                     </div>
                 )}

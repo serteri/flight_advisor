@@ -1,8 +1,8 @@
-﻿"use client";
+"use client";
 
 import { useTranslations } from 'next-intl';
 import { useSession, signOut } from "next-auth/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, usePathname } from "@/i18n/routing";
 import { Menu, X, Plane, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,16 +15,28 @@ export default function Navbar() {
     const tNav = useTranslations('Navbar');
     const { data: session } = useSession();
 
+    useEffect(() => {
+        if (!mobileOpen) return;
+        const close = (event: KeyboardEvent) => { if (event.key === 'Escape') setMobileOpen(false); };
+        window.addEventListener('keydown', close);
+        return () => window.removeEventListener('keydown', close);
+    }, [mobileOpen]);
+
+    // One entry per destination. The logo is the way home on wide screens.
     const navLinks = [
-        { name: tNav('home'), href: "/" },
+        { name: tNav('home'), href: "/", menuOnly: true },
         { name: tNav('connections'), href: "/connections" },
         { name: tNav('rescue'), href: "/rescue" },
         { name: tNav('seats'), href: "/seats" },
+        { name: tNav('compensation'), href: "/#compensation" },
+        ...(session ? [{ name: tNav('myTrips'), href: "/dashboard/guardian" }] : []),
         { name: tNav('transfers'), href: "/transfers" },
-        { name: "Guardian", href: "/dashboard/guardian" },
         { name: tNav('pricing'), href: "/pricing" },
         { name: tNav('blog'), href: "/blog" },
     ];
+    const isCurrent = (href: string) => href === "/"
+        ? pathname === "/"
+        : pathname === href || pathname.startsWith(`${href}/`);
 
     return (
         <div className="fixed top-0 left-0 right-0 z-[120] px-3 sm:px-6 pt-3">
@@ -42,15 +54,14 @@ export default function Navbar() {
                     </div>
 
                     <div className="hidden xl:flex flex-1 justify-center items-center gap-5 px-6">
-                        {navLinks.map((link) => {
-                            const isActive = link.href === "/"
-                                ? pathname === "/"
-                                : pathname === link.href || pathname.startsWith(`${link.href}/`);
+                        {navLinks.filter((link) => !link.menuOnly).map((link) => {
+                            const isActive = isCurrent(link.href);
 
                             return (
                                 <Link
                                     key={link.href}
                                     href={link.href}
+                                    aria-current={isActive ? "page" : undefined}
                                     className={cn(
                                         "text-sm font-medium whitespace-nowrap transition-colors duration-200",
                                         isActive
@@ -89,9 +100,9 @@ export default function Navbar() {
                             </button>
                         )}
 
-                        <Link href="/dashboard">
+                        <Link href={session ? "/dashboard" : "/#track"}>
                             <Button className="h-10 rounded-xl bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-semibold px-4 py-2 shadow-sm shadow-blue-500/30">
-                                {tNav('dashboard')}
+                                {session ? tNav('dashboard') : tNav('track')}
                             </Button>
                         </Link>
                     </div>
@@ -119,7 +130,7 @@ export default function Navbar() {
                                 href={link.href}
                                 className={cn(
                                     "text-sm font-medium py-2.5 px-3 rounded-lg transition-colors",
-                                    (link.href === "/" ? pathname === "/" : pathname === link.href || pathname.startsWith(`${link.href}/`))
+                                    isCurrent(link.href)
                                         ? "bg-sky-50 text-sky-600"
                                         : "text-slate-600 hover:bg-slate-50 hover:text-sky-600"
                                 )}
@@ -167,9 +178,9 @@ export default function Navbar() {
                                         {tNav('login')}
                                     </Button>
                                 </Link>
-                                <Link href="/dashboard" onClick={() => setMobileOpen(false)}>
+                                <Link href="/#track" onClick={() => setMobileOpen(false)}>
                                     <Button className="w-full rounded-xl mt-1 bg-gradient-to-r from-sky-600 to-blue-700 text-white text-sm font-semibold px-4 py-2">
-                                        {tNav('dashboard')}
+                                        {tNav('track')}
                                     </Button>
                                 </Link>
                             </>

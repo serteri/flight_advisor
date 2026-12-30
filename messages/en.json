@@ -19,8 +19,8 @@
   "Navbar": {
     "connections": "Connections",
     "rescue": "Rescue",
-    "seats": "Seats",
-    "transfers": "For Transfers",
+    "seats": "Seat maps",
+    "transfers": "For operators",
     "menu": "Menu",
     "home": "Home",
     "search": "Score Itinerary",
@@ -34,7 +34,10 @@
     "dashboard": "Dashboard",
     "getStarted": "Score Itinerary",
     "scoreItinerary": "Score Itinerary",
-    "intelligenceMode": "ITINERARY INTELLIGENCE"
+    "intelligenceMode": "ITINERARY INTELLIGENCE",
+    "compensation": "Compensation",
+    "myTrips": "My trips",
+    "track": "Track a flight"
   },
   "MagicLogin": {
     "title": "Log in without a password",
@@ -478,7 +481,8 @@
             "confirmFlight": "Please confirm this is your flight.",
             "staleSegment": "That choice is no longer valid. Look up your flight again."
           }
-        }
+        },
+        "addMoreLater": "Start with one flight. You can add connecting or return flights from your trip page."
       }
     }
   },
@@ -680,6 +684,11 @@
         "LIKELY_ELIGIBLE": "May be eligible",
         "NOT_ELIGIBLE": "Not eligible",
         "NEEDS_INFO": "Needs more information"
+      },
+      "quality": {
+        "HIGH": "High",
+        "LOW": "Low",
+        "UNKNOWN": "Unknown"
       }
     },
     "claim": {
@@ -708,7 +717,7 @@
       "lastRun": "Last monitoring run:",
       "checked": "What was checked:",
       "noChecks": "No active checks configured",
-      "eventsDetected": "{count} monitoring events detected ({unread} legacy unread).",
+      "eventsDetected": "{count} monitoring events recorded.",
       "noEvents": "No monitoring events detected yet."
     },
     "notifications": {
@@ -722,7 +731,17 @@
       "type": "Type:",
       "summary": "Summary:",
       "lifecycle": "Lifecycle:",
-      "noSummary": "No alert summary is available yet for the latest notification."
+      "noSummary": "No alert summary is available yet for the latest notification.",
+      "status": {
+        "SENT": "Sent",
+        "DELIVERED": "Delivered",
+        "FAILED": "Failed",
+        "SKIPPED": "Not sent",
+        "SUPPRESSED": "Not sent",
+        "QUEUED": "Queued",
+        "PROCESSING": "Sending",
+        "RETRYING": "Retrying"
+      }
     },
     "nextStep": {
       "title": "What happens next",
@@ -796,7 +815,14 @@
     "eligible": "May be eligible",
     "view": "View",
     "disruptionTimeline": "Disruption Timeline",
-    "noAlertEvents": "No alert events have been recorded yet."
+    "noAlertEvents": "No alert events have been recorded yet.",
+    "minutes": "{value} min",
+    "status": {
+      "ON_TIME": "On time",
+      "DELAYED": "Delayed",
+      "CANCELLED": "Cancelled",
+      "UNKNOWN": "Unknown"
+    }
   },
   "GuardianDashboard": {
     "loadError": "Unable to load monitored trips",
@@ -1304,7 +1330,8 @@
         "DELAYED": "Departure is currently delayed by {minutes} minutes.",
         "CANCELLED": "The airline currently reports this flight as cancelled.",
         "NOT_VERIFIED": "Monitoring is scheduled. FlightAgent has not checked this flight yet.",
-        "UNABLE_TO_VERIFY": "The flight-data provider did not return a usable result. FlightAgent will check again."
+        "UNABLE_TO_VERIFY": "The flight-data provider did not return a usable result. FlightAgent will check again.",
+        "ENDED_NOT_VERIFIED": "No verified flight status was recorded."
       }
     },
     "guardianStatus": {
@@ -1334,10 +1361,11 @@
     "check": {
       "next": "Next Guardian check",
       "first": "First Guardian check",
-      "last": "Last checked",
+      "last": "Last successful check",
       "notScheduled": "Not scheduled yet",
       "notChecked": "Not checked yet",
-      "attempted": "Check attempted {time}. Flight not verified yet."
+      "attempted": "Check attempted {time}. Flight not verified yet.",
+      "none": "None yet"
     },
     "checkKind": {
       "dep24": "24 hours before departure",
@@ -1357,7 +1385,8 @@
     },
     "action": {
       "none": "No action needed",
-      "needed": "Action needed"
+      "needed": "Action needed",
+      "ended": "Monitoring has ended for this flight. No further checks will run."
     },
     "kpi": {
       "activeTrips": "Active trips",
@@ -1392,7 +1421,8 @@
       "FLIGHT_CHANGE": "Flight change",
       "SYSTEM": "System monitoring",
       "NOTIFICATION": "Notification",
-      "EMAIL_SENT": "Email sent"
+      "EMAIL_SENT": "Email sent",
+      "link": "Alert history"
     },
     "settingsNotifications": {
       "disruption": {
@@ -1416,7 +1446,8 @@
       "critical": {
         "title": "Critical cancellation alerts",
         "desc": "Email me about cancellations even when disruption alerts are off."
-      }
+      },
+      "link": "Alert preferences"
     },
     "whatChanged": {
       "title": "What changed",
@@ -1443,6 +1474,20 @@
       "arrGate": "Arrival gate",
       "arrTerminal": "Arrival terminal",
       "na": "Not available yet"
+    },
+    "monitoring": {
+      "SCHEDULED": "Scheduled",
+      "ACTIVE": "Actively monitored",
+      "PAUSED": "Paused",
+      "COMPLETED": "Completed",
+      "UNAVAILABLE": "Unavailable",
+      "desc": {
+        "SCHEDULED": "Checks are planned. None has returned a result yet.",
+        "ACTIVE": "Checks are running and the last result was verified.",
+        "PAUSED": "Waiting for a confirmation or for the flight to be verified.",
+        "COMPLETED": "Monitoring has ended. No more checks will run.",
+        "UNAVAILABLE": "No check is planned for this flight. Confirm its status with the airline."
+      }
     }
   },
   "TripLegs": {
@@ -1459,5 +1504,156 @@
     "notChecked": "Not checked yet",
     "notFound": "Flight not found. Check the number and date.",
     "failed": "Something went wrong. Try again."
+  },
+  "Portal": {
+    "account": "Account",
+    "logout": "Log out",
+    "deleteTrip": "Stop monitoring this trip",
+    "deleteTripConfirm": "Stop monitoring this trip? All alert history will be deleted.",
+    "emailLanguage": "Email language",
+    "emailLanguageDesc": "The language of your flight alert emails.",
+    "plan": {
+      "Free": "Free",
+      "Basic": "Basic",
+      "Pro": "Pro"
+    },
+    "subscriptionStatus": {
+      "Active": "Active",
+      "Cancelled": "Cancelled",
+      "Trial": "Trial",
+      "TrialEnded": "Trial ended",
+      "Unknown": "None"
+    },
+    "nav": {
+      "label": "Account",
+      "title": "Your flights",
+      "overview": "Overview",
+      "myTrips": "My trips",
+      "history": "Alert history",
+      "settings": "Alerts & settings",
+      "connections": "Connections",
+      "rescue": "Rescue",
+      "seats": "Seat maps",
+      "home": "Homepage"
+    },
+    "skip": "Skip to content",
+    "loading": "Loading…",
+    "error": {
+      "title": "Something went wrong",
+      "text": "We could not load this part of the page. Your data is not affected.",
+      "retry": "Try again"
+    },
+    "related": {
+      "title": "Related tools",
+      "connections": "Check a connection",
+      "rescue": "Delayed or cancelled? Get help",
+      "seats": "Seat maps",
+      "track": "Track your flight"
+    }
+  },
+  "AddTripDialog": {
+    "title": "Add booked trip",
+    "close": "Close",
+    "connectingHint": "Add the first flight here. You can add connecting or return flights from the trip page.",
+    "flightNumber": "Flight number",
+    "flightDate": "Flight date",
+    "pnr": "Booking reference (optional)",
+    "flightExample": "e.g. QF549",
+    "pnrPlaceholder": "Booking reference",
+    "pnrHint": "Helps you match this record to your booking.",
+    "finding": "Finding flight…",
+    "find": "Find flight",
+    "isThisYours": "Is this your flight?",
+    "availableFlights": "Available flights",
+    "to": "to",
+    "departs": "Departs",
+    "arrives": "Arrives",
+    "timeUnknown": "Time not yet published",
+    "starting": "Starting monitoring…",
+    "confirm": "Yes, monitor this trip",
+    "edit": "No, edit details",
+    "flight": "Flight",
+    "route": "Route",
+    "date": "Date"
+  },
+  "Home": {
+    "metaTitle": "FlightAgent — your personal flight assistant",
+    "metaDescription": "Check connections and seats before you fly, track your flight with email alerts, get help with disruptions and check EU261 and UK261 compensation.",
+    "eyebrow": "Your personal flight assistant",
+    "title": "Help with your flight,",
+    "titleHighlight": "before, during and after",
+    "subtitle": "Plan your connection and seat, track your booked flight, know what to do when plans change and check whether compensation may be due.",
+    "searchHint": "Start by finding your flight. We email a confirmation link, and no password is needed.",
+    "toolsLabel": "Flight tools",
+    "tools": {
+      "connections": {
+        "title": "Connections",
+        "desc": "Is your layover long enough?"
+      },
+      "rescue": {
+        "title": "Rescue",
+        "desc": "What to do after a delay or cancellation."
+      },
+      "seats": {
+        "title": "Seat maps",
+        "desc": "Layouts for selected aircraft."
+      },
+      "compensation": {
+        "title": "Compensation",
+        "desc": "EU261 and UK261 explained."
+      }
+    },
+    "monitoring": {
+      "title": "Flight monitoring",
+      "desc": "After you confirm your email, FlightAgent checks your flight at set points around departure and arrival.",
+      "schedule": "You see the status, the last successful check and the next planned check.",
+      "email": "An email when a check finds a delay, cancellation or important schedule change.",
+      "limits": "Checks are periodic, not instant. Always follow the airline and airport boards."
+    },
+    "demo": {
+      "label": "Demonstration · example data, not a real flight",
+      "flight": "Example flight XY 123 · City A → City B",
+      "status": "Delayed 45 min",
+      "last": "Today 08:10",
+      "next": "Today 11:00",
+      "emailSubject": "Example alert: XY 123 delayed by 45 minutes",
+      "emailBody": "What changed, what you can do and a link to your trip."
+    },
+    "journey": {
+      "title": "One assistant for the whole journey",
+      "before": {
+        "title": "Before you fly",
+        "desc": "Check whether a connection is realistic and look at the cabin before you pick a seat."
+      },
+      "during": {
+        "title": "While you travel",
+        "desc": "Follow your flight and get clear next steps if it is delayed or cancelled."
+      },
+      "after": {
+        "title": "After you land",
+        "desc": "See whether a delay or cancellation may qualify for compensation and keep your alert history."
+      },
+      "links": {
+        "connections": "Check a connection",
+        "seats": "Browse seat maps",
+        "track": "Track a flight",
+        "rescue": "Open Rescue",
+        "compensation": "Compensation rules",
+        "trips": "My trips"
+      }
+    },
+    "compensation": {
+      "title": "Flight compensation (EU261 and UK261)",
+      "scope": "These rules cover flights leaving the EU or UK, and some flights arriving there on EU or UK airlines. They can apply to long arrival delays, late-notice cancellations and denied boarding.",
+      "amounts": "Depending on distance, the amounts are €250, €400 or €600 under EU261 and £220, £350 or £520 under UK261.",
+      "how": "For a monitored trip, FlightAgent shows whether you may be eligible and prepares a claim letter that you send to the airline yourself.",
+      "caveat": "Airlines do not pay for extraordinary circumstances such as severe weather. An eligibility result is guidance, not legal advice or a promise of payment.",
+      "cta": "Check your monitored trips"
+    },
+    "operators": {
+      "title": "Running airport transfers?",
+      "desc": "A separate tool for transfer companies, chauffeurs and hosts: an arrivals board and a read-only link for your driver.",
+      "cta": "For transfer operators"
+    }
   }
 }

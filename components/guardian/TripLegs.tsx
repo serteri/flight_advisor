@@ -5,10 +5,13 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MAX_SEGMENTS_PER_TRIP } from '@/lib/guardian/segments';
+import { formatCheckTime } from '@/lib/guardian/checkTimeFormat';
+import { legView, type LegCheckLike, type MonitoringState, type TripStateLike } from '@/lib/guardian/tripPresentation';
+import { intlLocaleFor } from '@/lib/i18n/appLocale';
 
 export type TripLeg = {
     id: string;
@@ -18,13 +21,27 @@ export type TripLeg = {
     destination: string;
     departureDate: Date | string;
     monitorState?: unknown;
+    scheduledArrivalUtc?: Date | string | null;
+    scheduledDepartureUtc?: Date | string | null;
+    scheduledDepartureLocal?: string | null;
 };
 
 type LegOption = { key: string; origin: { iata: string | null }; destination: { iata: string | null }; departureLocal?: string | null };
-type FirstState = { status?: string | null; delayMinutes?: number | null } | null;
 
-export function TripLegs({ tripId, legs, firstState, canEdit }: { tripId: string; legs: TripLeg[]; firstState: FirstState; canEdit: boolean }) {
+export const MONITORING_STYLE: Record<MonitoringState, string> = {
+    SCHEDULED: 'border-sky-200 bg-sky-50 text-sky-800',
+    ACTIVE: 'border-emerald-200 bg-emerald-50 text-emerald-800',
+    PAUSED: 'border-amber-200 bg-amber-50 text-amber-900',
+    COMPLETED: 'border-slate-200 bg-slate-100 text-slate-700',
+    UNAVAILABLE: 'border-red-200 bg-red-50 text-red-800',
+};
+
+export function TripLegs({ tripId, legs, trip, checks, canEdit }: { tripId: string; legs: TripLeg[]; trip: TripStateLike; checks: LegCheckLike[]; canEdit: boolean }) {
     const t = useTranslations('TripLegs');
+    const tv = useTranslations('GuardianV2');
+    const locale = useLocale();
+    const day = (value: Date | string) => new Intl.DateTimeFormat(intlLocaleFor(locale), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(value));
+    const checkTime = (value: Date) => formatCheckTime(value, intlLocaleFor(locale), legs[0]); // same clock as the rest of the page
     const router = useRouter();
     const [flightNumber, setFlightNumber] = useState('');
     const [date, setDate] = useState('');
@@ -32,22 +49,14 @@ export function TripLegs({ tripId, legs, firstState, canEdit }: { tripId: string
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const statusOf = (leg: TripLeg, index: number) => {
-        const state = (index === 0 ? firstState : leg.monitorState) as FirstState;
-        const status = (state?.status ?? '').toUpperCase();
-        if (status === 'CANCELLED') return t('cancelled');
-        if (status === 'DELAYED') return t('delayed', { minutes: state?.delayMinutes ?? 0 });
-        if (status === 'ON_TIME') return t('onTime');
-        return t('notChecked');
-    };
-
     async function call(url: string, init: RequestInit) {
         setBusy(true);
         setError(null);
         try {
             const response = await fetch(url, init);
             const data = await response.json().catch(() => ({}));
-            if (!response.ok) throw new Error(data.error || t('failed'));
+            // Server messages are English; other languages get the translated one.
+            if (!response.ok) throw new Error((locale === 'en' && data.error) || t('failed'));
             return data;
         } catch (e) {
             setError(e instanceof Error ? e.message : t('failed'));
@@ -82,21 +91,42 @@ export function TripLegs({ tripId, legs, firstState, canEdit }: { tripId: string
     return (
         <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
             <h3 className="font-semibold text-slate-900">{t('title')}</h3>
-            <ul className="divide-y divide-slate-100">
-                {legs.map((leg, index) => (
-                    <li key={leg.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                        <span className="text-slate-800">
-                            <strong>{leg.airlineCode}{leg.flightNumber}</strong> {leg.origin} → {leg.destination} · {new Date(leg.departureDate).toISOString().slice(0, 10)}
-                        </span>
-                        <span className="flex items-center gap-3">
-                            <span className="text-slate-500">{statusOf(leg, index)}</span>
+            <ol className="space-y-3">
+                {legs.map((leg, index) => {
+                    const view = legView(trip, leg, index, checks);
+                    return (
+                        <li key={leg.id} className="rounded-xl border border-slate-200 p-3 text-sm">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-slate-800">
+                                    <strong>{leg.airlineCode}{leg.flightNumber}</strong> {leg.origin} → {leg.destination} · {day(leg.departureDate)}
+                                </span>
+                                <span className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${MONITORING_STYLE[view.monitoring]}`}>
+                                    {tv(`monitoring.${view.monitoring}`)}
+                                </span>
+                            </div>
+                            <dl className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
+                                <div>
+                                    <dt className="text-xs text-slate-500">{tv('flightStatus.title')}</dt>
+                                    <dd className="font-semibold text-slate-900">
+                                        {view.flight === 'DELAYED' ? t('delayed', { minutes: view.delayMinutes }) : tv(`flightStatus.${view.flight}`)}
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt className="text-xs text-slate-500">{tv('check.last')}</dt>
+                                    <dd className="text-slate-900">{view.lastSuccessful ? checkTime(view.lastSuccessful) : tv('check.none')}</dd>
+                                </div>
+                                <div>
+                                    <dt className="text-xs text-slate-500">{tv('check.next')}</dt>
+                                    <dd className="text-slate-900">{view.next ? checkTime(view.next.runAt) : tv('check.notScheduled')}</dd>
+                                </div>
+                            </dl>
                             {canEdit && index > 0 && (
-                                <button type="button" disabled={busy} onClick={() => remove(leg.id)} className="text-red-700 underline disabled:opacity-50">{t('remove')}</button>
+                                <button type="button" disabled={busy} onClick={() => remove(leg.id)} className="mt-2 text-red-700 underline disabled:opacity-50">{t('remove')}</button>
                             )}
-                        </span>
-                    </li>
-                ))}
-            </ul>
+                        </li>
+                    );
+                })}
+            </ol>
             {canEdit && legs.length < MAX_SEGMENTS_PER_TRIP && (
                 <div className="space-y-2">
                     <p className="text-sm text-slate-600">{t('addHint')}</p>

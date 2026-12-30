@@ -26,7 +26,7 @@ export default async function GuardianDashboard({ params }: { params: Promise<{ 
     const userId = session!.user!.id;
     const subscriptionPlan = session!.user!.subscriptionPlan || 'FREE';
 
-    type GuardianTrip = Prisma.MonitoredTripGetPayload<{ include: { alerts: true; segments: true; snapshot: true; alertEvents: true; scheduledChecks: { select: { kind: true; runAt: true; status: true } } } }>;
+    type GuardianTrip = Prisma.MonitoredTripGetPayload<{ include: { alerts: true; segments: true; snapshot: true; alertEvents: true; scheduledChecks: { select: { kind: true; runAt: true; status: true; segmentId: true } } } }>;
     let trips: GuardianTrip[] = [];
     try {
         // Fetch only current user's Monitored Trips
@@ -40,7 +40,7 @@ export default async function GuardianDashboard({ params }: { params: Promise<{ 
                 alertEvents: true,
                 scheduledChecks: {
                     where: { status: 'SCHEDULED' },
-                    select: { kind: true, runAt: true, status: true },
+                    select: { kind: true, runAt: true, status: true, segmentId: true },
                     orderBy: { runAt: 'asc' },
                 },
             }
@@ -73,7 +73,7 @@ export default async function GuardianDashboard({ params }: { params: Promise<{ 
     return (
         <div className="p-8 max-w-6xl mx-auto space-y-8">
             {/* HEADER */}
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
                     <h1 className="text-3xl font-bold text-slate-800 flex items-center gap-3">
                         <ShieldCheck className="w-8 h-8 text-emerald-600" />
@@ -81,7 +81,7 @@ export default async function GuardianDashboard({ params }: { params: Promise<{ 
                     </h1>
                     <p className="text-slate-500 mt-1">{t('subtitle')}</p>
                 </div>
-                <div className="flex gap-4">
+                <div className="flex flex-wrap gap-3">
                     <Link
                         href="/dashboard/guardian/history"
                         className="inline-flex items-center rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"

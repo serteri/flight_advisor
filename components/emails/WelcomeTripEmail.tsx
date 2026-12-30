@@ -10,41 +10,43 @@ import {
     Section,
     Text,
 } from '@react-email/components';
+import { emailCopy } from '@/lib/email/emailCopy';
+import type { AppLocale } from '@/lib/i18n/appLocale';
 
 interface WelcomeTripEmailProps {
     flightNumber: string;
     magicLink: string;
+    locale?: AppLocale;
 }
 
-export function WelcomeTripEmail({ flightNumber, magicLink }: WelcomeTripEmailProps) {
+export function WelcomeTripEmail({ flightNumber, magicLink, locale = 'en' }: WelcomeTripEmailProps) {
+    const c = emailCopy(locale).welcome;
     return (
-        <Html>
+        <Html lang={locale}>
             <Head />
-            <Preview>Your flight {flightNumber} is now protected by FlightAgent Guardian.</Preview>
+            <Preview>{c.preview(flightNumber)}</Preview>
             <Body style={main}>
                 <Container style={container}>
                     <Section style={badge}>
                         <Text style={badgeText}>FlightAgent Guardian</Text>
                     </Section>
 
-                    <Heading style={heading}>Confirm your flight alerts</Heading>
+                    <Heading style={heading}>{c.heading}</Heading>
 
                     <Text style={paragraph}>
-                        Someone (hopefully you) asked us to monitor flight <strong>{flightNumber}</strong> and
-                        email this address about delays and cancellations. Monitoring starts only after you
-                        confirm. If this wasn&apos;t you, ignore this email and nothing more will be sent.
+                        {c.before} <strong>{flightNumber}</strong> {c.after}
                     </Text>
 
                     <Section style={ctaSection}>
                         <Button style={button} href={magicLink}>
-                            Confirm and start monitoring
+                            {c.cta}
                         </Button>
                     </Section>
 
                     <Hr style={hr} />
 
                     <Text style={footer}>
-                        If the button doesn't work, copy and paste this link into your browser:
+                        {c.fallback}
                         <br />
                         <a href={magicLink} style={footerLink}>{magicLink}</a>
                     </Text>

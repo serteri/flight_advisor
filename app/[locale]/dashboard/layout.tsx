@@ -1,32 +1,37 @@
 import { Link } from "@/i18n/routing";
 import { useTranslations } from "next-intl";
+import { DashboardNav } from "@/components/dashboard/DashboardNav";
 import { DashboardUserMenu } from "@/components/dashboard/DashboardUserMenu";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 export default function DashboardLayout({
     children,
 }: {
     children: React.ReactNode
 }) {
-    const t = useTranslations('Dashboard');
+    const t = useTranslations('Portal.nav');
+    const tp = useTranslations('Portal');
     return (
         <div className="min-h-screen bg-slate-50 flex">
-            {/* Sidebar Placeholder */}
-            <aside className="w-64 bg-white border-r hidden md:block p-6">
-                <div className="font-bold text-xl mb-8">FlightAgent</div>
-                <nav className="space-y-2">
-                    <Link href="/dashboard" className="block px-4 py-2 bg-blue-50 text-blue-700 rounded-lg font-medium">Dashboard</Link>
-                    <Link href="/dashboard/guardian" className="block px-4 py-2 text-slate-600 hover:bg-slate-50 rounded-lg">Guardian</Link>
-                    <Link href="/dashboard/settings" className="block px-4 py-2 text-slate-600 hover:bg-slate-50 rounded-lg">{t('settings')}</Link>
-                    <Link href="/" className="block px-4 py-2 text-slate-600 hover:bg-slate-50 rounded-lg mt-4 border-t pt-4">{t('home')}</Link>
-                </nav>
+            <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[200] focus:rounded-lg focus:bg-slate-900 focus:px-4 focus:py-2 focus:text-white">{tp('skip')}</a>
+            <aside className="w-64 shrink-0 bg-white border-r hidden md:block p-6">
+                <Link href="/" className="mb-8 block text-xl font-bold text-slate-900">Flight<span className="text-sky-600">Agent</span></Link>
+                <DashboardNav variant="sidebar" />
             </aside>
 
-            <div className="flex-1 flex flex-col">
-                <header className="h-16 bg-white border-b flex items-center px-6 justify-between">
-                    <h1 className="font-semibold text-lg">Guardian Dashboard</h1>
-                    <DashboardUserMenu />
+            <div className="flex min-w-0 flex-1 flex-col">
+                <header className="flex min-h-16 flex-wrap items-center justify-between gap-2 border-b bg-white px-4 py-2 md:px-6">
+                    <p className="text-lg font-semibold">
+                        <Link href="/" className="md:hidden">Flight<span className="text-sky-600">Agent</span></Link>
+                        <span className="hidden md:inline">{t('title')}</span>
+                    </p>
+                    <div className="flex items-center gap-2">
+                        <LanguageSwitcher />
+                        <DashboardUserMenu />
+                    </div>
                 </header>
-                <main className="flex-1 p-6">
+                <DashboardNav variant="bar" />
+                <main id="content" className="min-w-0 flex-1 p-4 md:p-6">
                     {children}
                 </main>
             </div>

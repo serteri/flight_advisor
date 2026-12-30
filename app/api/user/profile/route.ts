@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { effectivePlan } from '@/lib/billing/effectivePlan';
 
 const resolveSessionUserId = async () => {
   const session = await auth();
@@ -32,6 +33,7 @@ export async function GET() {
         subscriptionPlan: true,
         subscriptionStatus: true,
         stripeCurrentPeriodEnd: true,
+        trialEndsAt: true,
       },
     });
 
@@ -39,12 +41,14 @@ export async function GET() {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
 
+    const current = effectivePlan(user);
+
     return NextResponse.json(
       {
         name: user.name,
         email: user.email,
-        subscriptionPlan: user.subscriptionPlan,
-        subscriptionStatus: user.subscriptionStatus,
+        subscriptionPlan: current.subscriptionPlan,
+        subscriptionStatus: current.subscriptionStatus,
         nextBillingDate: user.stripeCurrentPeriodEnd ? user.stripeCurrentPeriodEnd.toISOString() : null,
       },
       { status: 200 }

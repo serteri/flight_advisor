@@ -1,3 +1,4 @@
+import { RelatedTools } from '@/components/RelatedTools';
 import { setRequestLocale } from 'next-intl/server';
 import { SeatDirectory } from '@/components/seats/SeatDirectory';
 import { SEAT_MAP_NOTE } from '@/lib/seats/labels';
@@ -21,6 +22,7 @@ export default async function SeatsPage({ params }: { params: Promise<{ locale: 
             </header>
             <SeatDirectory />
             <p className="text-xs text-slate-500">{SEAT_MAP_NOTE}</p>
+            <div className="mx-auto mt-8 max-w-5xl px-4"><RelatedTools tools={['track', 'connections', 'rescue']} /></div>
         </div>
     );
 }

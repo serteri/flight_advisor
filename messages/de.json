@@ -19,8 +19,8 @@
   "Navbar": {
     "connections": "Anschlüsse",
     "rescue": "Soforthilfe",
-    "seats": "Sitzplätze",
-    "transfers": "Für Transfers",
+    "seats": "Sitzpläne",
+    "transfers": "Für Transferdienste",
     "menu": "Menü",
     "home": "Startseite",
     "search": "Flug Bewerten",
@@ -34,7 +34,10 @@
     "dashboard": "Übersicht",
     "getStarted": "Flug Bewerten",
     "scoreItinerary": "Flug Bewerten",
-    "intelligenceMode": "REISEINTELLIGENZ"
+    "intelligenceMode": "REISEINTELLIGENZ",
+    "compensation": "Entschädigung",
+    "myTrips": "Meine Reisen",
+    "track": "Flug verfolgen"
   },
   "MagicLogin": {
     "title": "Ohne Passwort anmelden",
@@ -527,7 +530,8 @@
             "confirmFlight": "Bitte bestätige, dass dies dein Flug ist.",
             "staleSegment": "Diese Auswahl ist nicht mehr gültig. Suche deinen Flug erneut."
           }
-        }
+        },
+        "addMoreLater": "Beginnen Sie mit einem Flug. Anschluss- oder Rückflüge ergänzen Sie auf der Reiseseite."
       }
     }
   },
@@ -1009,6 +1013,11 @@
         "LIKELY_ELIGIBLE": "Möglicher Anspruch",
         "NOT_ELIGIBLE": "Kein Anspruch",
         "NEEDS_INFO": "Weitere Informationen nötig"
+      },
+      "quality": {
+        "HIGH": "Hoch",
+        "LOW": "Niedrig",
+        "UNKNOWN": "Unbekannt"
       }
     },
     "claim": {
@@ -1037,7 +1046,7 @@
       "lastRun": "Letzter Überwachungslauf:",
       "checked": "Was geprüft wurde:",
       "noChecks": "Keine aktiven Prüfungen konfiguriert",
-      "eventsDetected": "{count} Überwachungsereignisse erkannt ({unread} ungelesene Alt-Einträge).",
+      "eventsDetected": "{count} Überwachungsereignisse erfasst.",
       "noEvents": "Noch keine Überwachungsereignisse erkannt."
     },
     "notifications": {
@@ -1051,7 +1060,17 @@
       "type": "Typ:",
       "summary": "Zusammenfassung:",
       "lifecycle": "Lebenszyklus:",
-      "noSummary": "Für die letzte Benachrichtigung liegt noch keine Warnzusammenfassung vor."
+      "noSummary": "Für die letzte Benachrichtigung liegt noch keine Warnzusammenfassung vor.",
+      "status": {
+        "SENT": "Gesendet",
+        "DELIVERED": "Zugestellt",
+        "FAILED": "Fehlgeschlagen",
+        "SKIPPED": "Nicht gesendet",
+        "SUPPRESSED": "Nicht gesendet",
+        "QUEUED": "In der Warteschlange",
+        "PROCESSING": "Wird gesendet",
+        "RETRYING": "Neuer Versuch"
+      }
     },
     "nextStep": {
       "title": "Was als Nächstes passiert",
@@ -1125,7 +1144,14 @@
     "eligible": "Möglicherweise berechtigt",
     "view": "Ansehen",
     "disruptionTimeline": "Störungs-Zeitleiste",
-    "noAlertEvents": "Noch keine Warnereignisse aufgezeichnet."
+    "noAlertEvents": "Noch keine Warnereignisse aufgezeichnet.",
+    "minutes": "{value} Min.",
+    "status": {
+      "ON_TIME": "Pünktlich",
+      "DELAYED": "Verspätet",
+      "CANCELLED": "Annulliert",
+      "UNKNOWN": "Unbekannt"
+    }
   },
   "GuardianDashboard": {
     "loadError": "Überwachte Reisen konnten nicht geladen werden",
@@ -1304,7 +1330,8 @@
         "DELAYED": "Der Abflug ist derzeit um {minutes} Minuten verspätet.",
         "CANCELLED": "Die Airline meldet diesen Flug derzeit als annulliert.",
         "NOT_VERIFIED": "Die Überwachung ist geplant. FlightAgent hat diesen Flug noch nicht geprüft.",
-        "UNABLE_TO_VERIFY": "Der Flugdatenanbieter hat kein verwertbares Ergebnis geliefert. FlightAgent prüft erneut."
+        "UNABLE_TO_VERIFY": "Der Flugdatenanbieter hat kein verwertbares Ergebnis geliefert. FlightAgent prüft erneut.",
+        "ENDED_NOT_VERIFIED": "Es wurde kein bestätigter Flugstatus erfasst."
       }
     },
     "guardianStatus": {
@@ -1334,10 +1361,11 @@
     "check": {
       "next": "Nächste Guardian-Prüfung",
       "first": "Erste Guardian-Prüfung",
-      "last": "Zuletzt geprüft",
+      "last": "Letzte erfolgreiche Prüfung",
       "notScheduled": "Noch nicht geplant",
       "notChecked": "Noch nicht geprüft",
-      "attempted": "Prüfung versucht: {time}. Flug noch nicht verifiziert."
+      "attempted": "Prüfung versucht: {time}. Flug noch nicht verifiziert.",
+      "none": "Noch keine"
     },
     "checkKind": {
       "dep24": "24 Stunden vor Abflug",
@@ -1357,7 +1385,8 @@
     },
     "action": {
       "none": "Keine Aktion nötig",
-      "needed": "Aktion nötig"
+      "needed": "Aktion nötig",
+      "ended": "Die Überwachung dieses Flugs ist beendet. Es folgen keine Prüfungen."
     },
     "kpi": {
       "activeTrips": "Aktive Reisen",
@@ -1392,7 +1421,8 @@
       "FLIGHT_CHANGE": "Flugänderung",
       "SYSTEM": "Systemüberwachung",
       "NOTIFICATION": "Benachrichtigung",
-      "EMAIL_SENT": "E-Mail gesendet"
+      "EMAIL_SENT": "E-Mail gesendet",
+      "link": "Meldungsverlauf"
     },
     "settingsNotifications": {
       "disruption": {
@@ -1416,7 +1446,8 @@
       "critical": {
         "title": "Kritische Annullierungsmeldungen",
         "desc": "Auch bei deaktivierten Störungsmeldungen per E-Mail über Annullierungen informieren."
-      }
+      },
+      "link": "Benachrichtigungen"
     },
     "whatChanged": {
       "title": "Was hat sich geändert?",
@@ -1443,6 +1474,20 @@
       "arrGate": "Ankunftsgate",
       "arrTerminal": "Ankunftsterminal",
       "na": "Noch nicht verfügbar"
+    },
+    "monitoring": {
+      "SCHEDULED": "Geplant",
+      "ACTIVE": "Wird überwacht",
+      "PAUSED": "Pausiert",
+      "COMPLETED": "Abgeschlossen",
+      "UNAVAILABLE": "Nicht verfügbar",
+      "desc": {
+        "SCHEDULED": "Prüfungen sind geplant. Noch liegt kein Ergebnis vor.",
+        "ACTIVE": "Prüfungen laufen und das letzte Ergebnis wurde bestätigt.",
+        "PAUSED": "Wartet auf eine Bestätigung oder die Verifizierung des Flugs.",
+        "COMPLETED": "Die Überwachung ist beendet. Es folgen keine Prüfungen.",
+        "UNAVAILABLE": "Für diesen Flug ist keine Prüfung geplant. Bitte klären Sie den Status mit der Fluggesellschaft."
+      }
     }
   },
   "TripLegs": {
@@ -1459,5 +1504,156 @@
     "notChecked": "Noch nicht geprüft",
     "notFound": "Flug nicht gefunden. Bitte Nummer und Datum prüfen.",
     "failed": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
+  },
+  "Portal": {
+    "account": "Konto",
+    "logout": "Abmelden",
+    "deleteTrip": "Überwachung dieser Reise beenden",
+    "deleteTripConfirm": "Überwachung dieser Reise beenden? Der gesamte Meldungsverlauf wird gelöscht.",
+    "emailLanguage": "E-Mail-Sprache",
+    "emailLanguageDesc": "Die Sprache Ihrer Flugbenachrichtigungen.",
+    "plan": {
+      "Free": "Kostenlos",
+      "Basic": "Basic",
+      "Pro": "Pro"
+    },
+    "subscriptionStatus": {
+      "Active": "Aktiv",
+      "Cancelled": "Gekündigt",
+      "Trial": "Testphase",
+      "TrialEnded": "Testphase beendet",
+      "Unknown": "Keiner"
+    },
+    "nav": {
+      "label": "Konto",
+      "title": "Ihre Flüge",
+      "overview": "Übersicht",
+      "myTrips": "Meine Reisen",
+      "history": "Meldungsverlauf",
+      "settings": "Meldungen & Einstellungen",
+      "connections": "Anschlüsse",
+      "rescue": "Hilfe bei Störungen",
+      "seats": "Sitzpläne",
+      "home": "Startseite"
+    },
+    "skip": "Zum Inhalt springen",
+    "loading": "Wird geladen…",
+    "error": {
+      "title": "Etwas ist schiefgelaufen",
+      "text": "Dieser Teil der Seite konnte nicht geladen werden. Ihre Daten sind nicht betroffen.",
+      "retry": "Erneut versuchen"
+    },
+    "related": {
+      "title": "Passende Werkzeuge",
+      "connections": "Anschluss prüfen",
+      "rescue": "Verspätet oder annulliert? Hilfe",
+      "seats": "Sitzpläne",
+      "track": "Flug verfolgen"
+    }
+  },
+  "AddTripDialog": {
+    "title": "Gebuchte Reise hinzufügen",
+    "close": "Schließen",
+    "connectingHint": "Fügen Sie hier den ersten Flug hinzu. Anschluss- oder Rückflüge ergänzen Sie auf der Reiseseite.",
+    "flightNumber": "Flugnummer",
+    "flightDate": "Flugdatum",
+    "pnr": "Buchungscode (optional)",
+    "flightExample": "z. B. QF549",
+    "pnrPlaceholder": "Buchungscode",
+    "pnrHint": "Hilft, diesen Eintrag Ihrer Buchung zuzuordnen.",
+    "finding": "Flug wird gesucht…",
+    "find": "Flug suchen",
+    "isThisYours": "Ist das Ihr Flug?",
+    "availableFlights": "Gefundene Flüge",
+    "to": "nach",
+    "departs": "Abflug",
+    "arrives": "Ankunft",
+    "timeUnknown": "Zeit noch nicht veröffentlicht",
+    "starting": "Überwachung startet…",
+    "confirm": "Ja, diese Reise überwachen",
+    "edit": "Nein, Angaben ändern",
+    "flight": "Flug",
+    "route": "Strecke",
+    "date": "Datum"
+  },
+  "Home": {
+    "metaTitle": "FlightAgent — Ihr persönlicher Flugassistent",
+    "metaDescription": "Anschlüsse und Sitze vor dem Flug prüfen, den Flug mit E-Mail-Meldungen verfolgen, Hilfe bei Störungen erhalten und EU261/UK261-Entschädigung prüfen.",
+    "eyebrow": "Ihr persönlicher Flugassistent",
+    "title": "Unterstützung für Ihren Flug –",
+    "titleHighlight": "vorher, unterwegs und danach",
+    "subtitle": "Planen Sie Anschluss und Sitzplatz, verfolgen Sie Ihren gebuchten Flug, wissen Sie, was bei Änderungen zu tun ist, und prüfen Sie einen möglichen Entschädigungsanspruch.",
+    "searchHint": "Suchen Sie zuerst Ihren Flug. Wir senden einen Bestätigungslink, ein Passwort ist nicht nötig.",
+    "toolsLabel": "Flugwerkzeuge",
+    "tools": {
+      "connections": {
+        "title": "Anschlüsse",
+        "desc": "Reicht Ihre Umsteigezeit?"
+      },
+      "rescue": {
+        "title": "Hilfe bei Störungen",
+        "desc": "Was bei Verspätung oder Ausfall zu tun ist."
+      },
+      "seats": {
+        "title": "Sitzpläne",
+        "desc": "Kabinen ausgewählter Flugzeugtypen."
+      },
+      "compensation": {
+        "title": "Entschädigung",
+        "desc": "EU261 und UK261 erklärt."
+      }
+    },
+    "monitoring": {
+      "title": "Flugüberwachung",
+      "desc": "Nach der Bestätigung Ihrer E-Mail prüft FlightAgent Ihren Flug zu festen Zeitpunkten rund um Abflug und Ankunft.",
+      "schedule": "Sie sehen den Status, die letzte erfolgreiche und die nächste geplante Prüfung.",
+      "email": "Eine E-Mail, wenn eine Prüfung Verspätung, Ausfall oder eine wichtige Zeitänderung findet.",
+      "limits": "Die Prüfungen erfolgen in Abständen, nicht in Echtzeit. Beachten Sie auch Airline und Anzeigetafeln."
+    },
+    "demo": {
+      "label": "Demonstration · Beispieldaten, kein echter Flug",
+      "flight": "Beispielflug XY 123 · Stadt A → Stadt B",
+      "status": "45 Min. verspätet",
+      "last": "Heute 08:10",
+      "next": "Heute 11:00",
+      "emailSubject": "Beispielmeldung: XY 123 hat 45 Minuten Verspätung",
+      "emailBody": "Was sich geändert hat, was Sie tun können und ein Link zur Reise."
+    },
+    "journey": {
+      "title": "Ein Assistent für die ganze Reise",
+      "before": {
+        "title": "Vor dem Flug",
+        "desc": "Prüfen Sie, ob der Anschluss realistisch ist, und sehen Sie sich die Kabine vor der Sitzwahl an."
+      },
+      "during": {
+        "title": "Unterwegs",
+        "desc": "Verfolgen Sie Ihren Flug und erhalten Sie bei Verspätung oder Ausfall klare nächste Schritte."
+      },
+      "after": {
+        "title": "Nach der Landung",
+        "desc": "Prüfen Sie einen möglichen Entschädigungsanspruch und behalten Sie den Meldungsverlauf."
+      },
+      "links": {
+        "connections": "Anschluss prüfen",
+        "seats": "Sitzpläne ansehen",
+        "track": "Flug verfolgen",
+        "rescue": "Störungshilfe öffnen",
+        "compensation": "Entschädigungsregeln",
+        "trips": "Meine Reisen"
+      }
+    },
+    "compensation": {
+      "title": "Flugentschädigung (EU261 und UK261)",
+      "scope": "Die Regeln gelten für Abflüge aus der EU oder Großbritannien und für manche Ankünfte dort mit EU- oder britischen Airlines. Sie können bei langer Ankunftsverspätung, kurzfristiger Annullierung und Nichtbeförderung greifen.",
+      "amounts": "Je nach Entfernung sind es 250, 400 oder 600 € nach EU261 und 220, 350 oder 520 £ nach UK261.",
+      "how": "Bei einer überwachten Reise zeigt FlightAgent einen möglichen Anspruch und erstellt ein Schreiben, das Sie selbst an die Airline senden.",
+      "caveat": "Bei außergewöhnlichen Umständen wie Unwetter zahlen Airlines nicht. Das Ergebnis ist eine Orientierung, keine Rechtsberatung und keine Zahlungszusage.",
+      "cta": "Überwachte Reisen prüfen"
+    },
+    "operators": {
+      "title": "Flughafentransfers?",
+      "desc": "Ein eigenes Werkzeug für Transferunternehmen, Chauffeure und Gastgeber: Ankunftstafel und ein Nur-Lese-Link für den Fahrer.",
+      "cta": "Für Transferdienste"
+    }
   }
 }

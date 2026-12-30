@@ -26,6 +26,7 @@ import {
     renderEmailText,
 } from "@/lib/guardian/notificationPolicy";
 import { loadGuardianPreferences } from "@/services/notifications/guardianPreferences";
+import { loadUserLanguage } from "@/lib/i18n/userLanguage";
 
 // Helper sleep mapping
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -406,7 +407,7 @@ export async function notifyGuardianEvent(event: GuardianEvent, user: User | nul
 
     const eventId = event.eventId || `${event.tripId}:${event.type}`;
     const eu261Assessment = getEu261Assessment(event);
-    const decision = decideNotification(event, eu261Assessment);
+    const decision = decideNotification(event, eu261Assessment, await loadUserLanguage(user.id));
 
     if (!decision.notify) {
         console.log(`[NOTIFIER] No user notification for ${event.type} (trip ${event.tripId}): ${decision.reason}`);
@@ -429,7 +430,8 @@ export async function notifyGuardianEvent(event: GuardianEvent, user: User | nul
     }
 
     const notifications: Promise<void>[] = [];
-    const tripUrl = appUrl(`/dashboard/guardian/${event.tripId}`);
+    const prefix = decision.locale === 'en' ? '' : `/${decision.locale}`;
+    const tripUrl = appUrl(`${prefix}/dashboard/guardian/${event.tripId}`);
 
     // 1. Email (IMPORTANT and CRITICAL) via the dedup envelope
     if (user.email) {

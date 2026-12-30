@@ -3,6 +3,7 @@
 import { Trash2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useTranslations } from 'next-intl';
 
 type DeleteTripButtonProps = {
     tripId: string;
@@ -10,6 +11,7 @@ type DeleteTripButtonProps = {
 
 export function DeleteTripButton({ tripId }: DeleteTripButtonProps) {
     const router = useRouter();
+    const t = useTranslations('Portal');
     const [isDeleting, setIsDeleting] = useState(false);
 
     const handleDelete = async (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -18,7 +20,7 @@ export function DeleteTripButton({ tripId }: DeleteTripButtonProps) {
 
         if (isDeleting) return;
 
-        const confirmed = window.confirm('Stop monitoring this trip?\nAll alert history will be deleted.');
+        const confirmed = window.confirm(t('deleteTripConfirm'));
         if (!confirmed) return;
 
         setIsDeleting(true);
@@ -45,8 +47,8 @@ export function DeleteTripButton({ tripId }: DeleteTripButtonProps) {
             onClick={handleDelete}
             disabled={isDeleting}
             className="absolute right-3 top-3 z-20 inline-flex h-8 w-8 items-center justify-center rounded-full border border-red-300 bg-white text-red-600 shadow-sm hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
-            title="Stop monitoring this trip"
-            aria-label="Stop monitoring this trip"
+            title={t('deleteTrip')}
+            aria-label={t('deleteTrip')}
         >
             <Trash2 className="h-4 w-4" />
         </button>
