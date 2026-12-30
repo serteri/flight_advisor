@@ -789,6 +789,7 @@ enum MonitoringEventType {
   CHECK_DELAYED
   MONITORING_RECOVERED
   EQUIPMENT_CHANGE
+  SCHEDULE_CHANGE // read-only here: lets this build be a rollback target
 }
 
 enum AlertSourceType {
