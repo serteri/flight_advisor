@@ -1,4 +1,3 @@
-import { headers } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
 import { prisma } from '@/lib/prisma';
@@ -70,10 +69,10 @@ const syncSubscriptionToUser = async (
     // customer.subscription.deleted.
     if (!isEntitlingStatus(subscription.status)) {
         console.warn('[SYNC] Subscription not entitling, nothing granted:', subscription.id, subscription.status);
-        // A trial that ended without payment must not stay stored as a running
-        // trial. Only that case is touched, and access can only be removed.
+        // Whoever holds this subscription loses the access it gave: unpaid,
+        // paused, cancelled or a trial that never converted.
         await prisma.user.updateMany({
-            where: { stripeSubscriptionId: subscription.id, subscriptionStatus: 'trialing' },
+            where: { stripeSubscriptionId: subscription.id },
             data: { subscriptionStatus: subscription.status, subscriptionPlan: 'FREE', plan: 'FREE', isPremium: false },
         });
         return;
@@ -246,8 +245,7 @@ export async function POST(req: Request) {
             return new NextResponse('Failed to parse request body', { status: 400 });
         }
 
-        const headersList = await headers();
-        const signature = headersList.get('Stripe-Signature') as string;
+        const signature = req.headers.get('Stripe-Signature');
 
         if (!signature) {
             console.error('[STRIPE_WEBHOOK] ❌ Missing Stripe-Signature header');
@@ -337,7 +335,10 @@ export async function POST(req: Request) {
         });
 
         try {
-            await syncSubscriptionToUser(subscription, subscription.metadata?.userId || null);
+            // Events can arrive late or twice, so act on the subscription as it
+            // is now, not as it was when the event was written.
+            const current = await stripe.subscriptions.retrieve(subscription.id);
+            await syncSubscriptionToUser(current, current.metadata?.userId || null);
             console.log('[STRIPE_WEBHOOK] ✅ customer.subscription.created sync SUCCESS');
         } catch (error: any) {
             console.error('[STRIPE_WEBHOOK] ❌ customer.subscription.created update failed:', {
@@ -348,17 +349,22 @@ export async function POST(req: Request) {
         }
     }
 
-    // Trial endings that do not convert (paused, unpaid, incomplete_expired)
-    // only show up as updates. Entitling states are granted by the events above.
+    // Payment failures, pauses, recoveries and trial endings arrive as updates.
     if (event.type === 'customer.subscription.updated') {
         const subscription = event.data.object as Stripe.Subscription;
-        if (!isEntitlingStatus(subscription.status)) {
-            try {
-                await syncSubscriptionToUser(subscription, subscription.metadata?.userId || null);
-            } catch (error) {
-                console.error('[STRIPE_WEBHOOK] customer.subscription.updated failed:', error);
-                return new NextResponse('Webhook update failed', { status: 500 });
+        try {
+            const current = await stripe.subscriptions.retrieve(subscription.id);
+            // An update may restore or change access only for the account that
+            // already holds this subscription; new ones come from "created".
+            if (
+                !isEntitlingStatus(current.status) ||
+                (await prisma.user.count({ where: { stripeSubscriptionId: current.id } })) > 0
+            ) {
+                await syncSubscriptionToUser(current, current.metadata?.userId || null);
             }
+        } catch (error) {
+            console.error('[STRIPE_WEBHOOK] customer.subscription.updated failed:', error);
+            return new NextResponse('Webhook update failed', { status: 500 });
         }
     }
 
