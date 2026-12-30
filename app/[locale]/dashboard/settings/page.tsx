@@ -7,6 +7,7 @@ import { Link } from '@/i18n/routing';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import {
     Card,
     CardContent,
@@ -37,6 +38,12 @@ type ProfileResponse = {
     nextBillingDate: string | null;
 };
 
+type GuardianPreferences = {
+    disruptionAlerts: boolean;
+    scheduleChangeAlerts: boolean;
+    gateAlerts: boolean;
+};
+
 const toPlanLabel = (plan?: string): 'Free' | 'Basic' | 'Pro' => {
     const normalized = (plan || '').toUpperCase();
     if (normalized === 'BASIC') return 'Basic';
@@ -64,6 +71,12 @@ export default function SettingsPage() {
     const [subscriptionStatus, setSubscriptionStatus] = useState<string | null>(null);
     const [nextBillingDate, setNextBillingDate] = useState<string | null>(null);
 
+    const [disruptionAlerts, setDisruptionAlerts] = useState(true);
+    const [scheduleChangeAlerts, setScheduleChangeAlerts] = useState(true);
+    const [gateAlerts, setGateAlerts] = useState(true);
+    const [preferencesLoaded, setPreferencesLoaded] = useState(false);
+    const [savingPreferences, setSavingPreferences] = useState(false);
+
     const [loadingPage, setLoadingPage] = useState(true);
     const [savingProfile, setSavingProfile] = useState(false);
     const [managingBilling, setManagingBilling] = useState(false);
@@ -84,7 +97,10 @@ export default function SettingsPage() {
         let mounted = true;
         const loadSettings = async () => {
             try {
-                const profileRes = await fetch('/api/user/profile', { method: 'GET' });
+                const [profileRes, prefRes] = await Promise.all([
+                    fetch('/api/user/profile', { method: 'GET' }),
+                    fetch('/api/user/preferences', { method: 'GET' }),
+                ]);
 
                 if (profileRes.ok) {
                     const profileData = (await profileRes.json()) as ProfileResponse;
@@ -94,6 +110,15 @@ export default function SettingsPage() {
                         setSubscriptionPlan(profileData.subscriptionPlan || session.user.subscriptionPlan || 'FREE');
                         setSubscriptionStatus(profileData.subscriptionStatus || null);
                         setNextBillingDate(profileData.nextBillingDate || null);
+                    }
+                }
+                if (prefRes.ok) {
+                    const prefData = (await prefRes.json()) as GuardianPreferences;
+                    if (mounted) {
+                        setDisruptionAlerts(prefData.disruptionAlerts !== false);
+                        setScheduleChangeAlerts(prefData.scheduleChangeAlerts !== false);
+                        setGateAlerts(prefData.gateAlerts !== false);
+                        setPreferencesLoaded(true);
                     }
                 }
             } catch (error) {
@@ -139,6 +164,24 @@ export default function SettingsPage() {
             toast.error(message);
         } finally {
             setSavingProfile(false);
+        }
+    };
+
+    const onSavePreferences = async () => {
+        setSavingPreferences(true);
+        try {
+            const res = await fetch('/api/user/preferences', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ disruptionAlerts, scheduleChangeAlerts, gateAlerts }),
+            });
+            if (!res.ok) throw new Error('save failed');
+            toast.success(tv('settingsNotifications.saved'));
+        } catch (error) {
+            console.error('[SETTINGS] Failed to save preferences:', error);
+            toast.error(tv('settingsNotifications.saveFailed'));
+        } finally {
+            setSavingPreferences(false);
         }
     };
 
@@ -279,15 +322,33 @@ export default function SettingsPage() {
                                 <CardTitle>{ts('notifications.title')}</CardTitle>
                                 <CardDescription>{ts('notifications.desc')}</CardDescription>
                             </CardHeader>
-                            <CardContent className="space-y-3">
-                                <p className="text-sm text-slate-700">{tv('settingsNotifications.intro')}</p>
-                                <ul className="list-disc space-y-1 pl-5 text-sm text-slate-800">
-                                    <li>{tv('settingsNotifications.disruption')}</li>
-                                    <li>{tv('settingsNotifications.schedule')}</li>
-                                    <li>{tv('settingsNotifications.gate')}</li>
-                                    <li>{tv('settingsNotifications.compensation')}</li>
-                                </ul>
+                            <CardContent className="space-y-5">
+                                {!preferencesLoaded && (
+                                    <p role="alert" className="text-sm text-red-700">{tv('settingsNotifications.loadFailed')}</p>
+                                )}
+                                {([
+                                    ['disruption', disruptionAlerts, setDisruptionAlerts],
+                                    ['schedule', scheduleChangeAlerts, setScheduleChangeAlerts],
+                                    ['gate', gateAlerts, setGateAlerts],
+                                ] as const).map(([key, checked, setChecked]) => (
+                                    <div key={key} className="flex items-center justify-between gap-4">
+                                        <div>
+                                            <Label htmlFor={`pref-${key}`} className="font-medium text-slate-900">{tv(`settingsNotifications.${key}.title`)}</Label>
+                                            <p className="text-sm text-slate-500">{tv(`settingsNotifications.${key}.desc`)}</p>
+                                        </div>
+                                        <Switch id={`pref-${key}`} checked={checked} disabled={!preferencesLoaded} onChange={(e) => setChecked(e.target.checked)} />
+                                    </div>
+                                ))}
+                                {!disruptionAlerts && (
+                                    <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                                        {tv('settingsNotifications.disruptionOffWarning')}
+                                    </p>
+                                )}
                                 <p className="text-xs text-slate-500">{tv('settingsNotifications.note')}</p>
+                                <Button onClick={onSavePreferences} disabled={savingPreferences || !preferencesLoaded}>
+                                    {savingPreferences && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                    {tv('settingsNotifications.save')}
+                                </Button>
                             </CardContent>
                         </Card>
 

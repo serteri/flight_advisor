@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { LegalDisclaimer } from '@/components/legal/LegalDisclaimer';
 import { routeText } from '@/lib/guardian/tripDisplay';
+import { scheduleHistoryFromEvents } from '@/lib/guardian/scheduleHistory';
 import { actionGuidance, describeChange } from '@/lib/guardian/disruptionContent';
 import { airlineActions } from '@/lib/guardian/airlineActions';
 import { dayFirstLocale, formatCheckTime } from '@/lib/guardian/checkTimeFormat';
@@ -122,6 +123,8 @@ type TripDetailsClientProps = {
             dataQuality: string;
             departureGate: string | null;
             arrivalGate: string | null;
+            departureTerminal: string | null;
+            arrivalTerminal: string | null;
             statusDetail: string | null;
             gateDetail: string | null;
             eu261Eligible: boolean;
@@ -230,6 +233,7 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
     };
     const changeView = change ? describeChange(change.facts, flightIdentity) : null;
     const guidance = actionGuidance(change?.facts ?? null, airlineLinks.airlineName);
+    const scheduleHistory = scheduleHistoryFromEvents(trip.alertEvents);
     const scheduleChangeSeen = scheduleFlag || trip.alertEvents.some((event) => isScheduleChangeEventType(event.eventType));
     const scheduleSt = scheduleState(trip, scheduleChangeSeen);
     const delayStateNow = monitoringDelayState(trip.alertEvents);
@@ -268,11 +272,6 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
 
 
 
-    const firstDepartureMs = firstSegment ? new Date(firstSegment.departureDate).getTime() : NaN;
-    const hoursUntilDeparture = Number.isNaN(firstDepartureMs)
-        ? null
-        : (firstDepartureMs - Date.now()) / (1000 * 60 * 60);
-    const canShowGateNumbers = hoursUntilDeparture === null || hoursUntilDeparture <= 24;
 
     const recentChanges = [
         ...trip.alertEvents.filter((alert) => !isSystemEventType(alert.eventType)).slice(0, 5).map((alert) => ({
@@ -513,16 +512,6 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                                 <div className="text-sm text-slate-800">{nextCheck ? checkTime(nextCheck.runAt) : tv('check.notScheduled')}</div>
                                 {nextCheck?.labelKey && <div className="text-xs text-slate-500">{tv(`checkKind.${nextCheck.labelKey}`)}</div>}
                             </div>
-                            {snapshot && canShowGateNumbers && (snapshot.departureGate || snapshot.arrivalGate) && (
-                                <div className="flex flex-wrap gap-3">
-                                    {snapshot.departureGate && (
-                                        <span className="text-sm text-slate-700">{t('departureCard.depGate')} <span className="font-bold">{snapshot.departureGate}</span></span>
-                                    )}
-                                    {snapshot.arrivalGate && (
-                                        <span className="text-sm text-slate-700">{t('departureCard.arrGate')} <span className="font-bold">{snapshot.arrivalGate}</span></span>
-                                    )}
-                                </div>
-                            )}
                             {snapshot?.statusDetail && hasVerifiedStatus && (
                                 <div className="text-sm text-slate-600 italic">{snapshot.statusDetail}</div>
                             )}
@@ -555,14 +544,51 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                             <ul className="mt-1 space-y-1 text-sm text-slate-700 list-disc pl-5">
                                 {guidance.steps.map((step) => <li key={step}>{step}</li>)}
                             </ul>
-                            {guidance.required && airlineLinks.supportUrl && airlineLinks.supportLabel && (
-                                <a href={airlineLinks.supportUrl} target="_blank" rel="noopener noreferrer"
+                            {guidance.required && airlineLinks.link && (
+                                <a href={airlineLinks.link.url} target="_blank" rel="noopener noreferrer"
                                     className="mt-3 inline-flex rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-800 hover:bg-slate-50">
-                                    {airlineLinks.supportLabel}
+                                    {airlineLinks.link.label}
                                 </a>
                             )}
                         </section>
                     </div>
+
+                    {scheduleHistory.length > 0 && (
+                        <section aria-labelledby="schedule-history" className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+                            <h2 id="schedule-history" className="text-sm font-bold text-slate-900">{tv('scheduleHistory.title')}</h2>
+                            <div className="mt-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {scheduleHistory.map((entry) => (
+                                    <dl key={entry.part} className="text-sm text-slate-800">
+                                        <dt className="text-xs uppercase tracking-wider font-bold text-slate-500">{tv(`scheduleHistory.${entry.part}`)}</dt>
+                                        {entry.original && <dd>{tv('scheduleHistory.original')}: {entry.original}</dd>}
+                                        {entry.previous && <dd>{tv('scheduleHistory.previous')}: {entry.previous}</dd>}
+                                        <dd className="font-bold">{tv('scheduleHistory.current')}: {entry.current}</dd>
+                                        {entry.totalShiftMinutes !== null && (
+                                            <dd>{tv('scheduleHistory.total')}: {tv('scheduleHistory.minutes', { value: `${entry.totalShiftMinutes > 0 ? '+' : ''}${entry.totalShiftMinutes}` })}</dd>
+                                        )}
+                                        <dd className="text-xs text-slate-500">{tv('scheduleHistory.detected')}: {checkTime(entry.detectedAt)}</dd>
+                                    </dl>
+                                ))}
+                            </div>
+                        </section>
+                    )}
+
+                    <section aria-labelledby="airport-info" className="rounded-2xl border border-slate-200 bg-white p-4">
+                        <h2 id="airport-info" className="text-xs uppercase tracking-wider font-bold text-slate-500">{tv('airportInfo.title')}</h2>
+                        <dl className="mt-2 grid grid-cols-2 md:grid-cols-4 gap-3">
+                            {([
+                                ['depGate', snapshot?.departureGate],
+                                ['depTerminal', snapshot?.departureTerminal],
+                                ['arrGate', snapshot?.arrivalGate],
+                                ['arrTerminal', snapshot?.arrivalTerminal],
+                            ] as const).map(([key, value]) => (
+                                <div key={key}>
+                                    <dt className="text-xs text-slate-500">{tv(`airportInfo.${key}`)}</dt>
+                                    <dd className="text-sm font-bold text-slate-900">{value || tv('airportInfo.na')}</dd>
+                                </div>
+                            ))}
+                        </dl>
+                    </section>
 
                     {delayStateNow === 'DELAYED' && (
                         <div role="status" className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">

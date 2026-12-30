@@ -150,13 +150,17 @@ test('airline actions use only verified URLs from the existing map', () => {
     for (const code of ['QF', 'VA', 'JQ', 'SQ', 'EK', 'TK']) {
         const a = airlineActions(code);
         assert.ok(a.airlineName);
-        assert.match(a.supportUrl ?? '', /^https:\/\//);
+        assert.match(a.link?.url ?? '', /^https:\/\//);
     }
     assert.equal(airlineActions('QF').airlineName, 'Qantas');
     assert.equal(airlineActions('BA').manageBookingUrl?.includes('managebooking'), true);
     assert.equal(airlineActions('QF').manageBookingUrl, null); // no verified manage-booking URL: none invented
     const unknown = airlineActions('ZZ', 'Zed Air');
-    assert.equal(unknown.supportUrl, null);
+    assert.equal(unknown.link, null);
+    assert.equal(airlineActions('QF').supportUrl, null); // a complaint page is not labelled as support
+    assert.match(airlineActions('QF').link?.label ?? '', /feedback and claims/);
+    assert.ok(airlineActions('VA').supportUrl);
+    assert.equal(airlineActions('VA').flightStatusUrl, null);
     assert.equal(unknown.airlineName, 'Zed Air');
 });
 
@@ -168,7 +172,7 @@ test('email HTML escapes dynamic values', () => {
 
 test('notifier: skipped-with-reason, delivery idempotency and stale protection intact, severity-gated channels', () => {
     assert.match(notifier, /recordSkippedDelivery\(event\.alertEventId, 'EMAIL', decision\.reason\)/);
-    assert.match(notifier, /persistSkippedDelivery\(eventId, event\.tripId, 'EMAIL'\)/);
+    assert.match(notifier, /persistSkippedDelivery\(eventId, event\.tripId, 'EMAIL', decision\.reason\)/);
     assert.match(notifier, /claimNotificationDelivery/);
     assert.match(notifier, /reclaimStaleProcessingDelivery/);
     assert.match(notifier, /MAX_STALE_RECLAIM_ATTEMPTS/);
