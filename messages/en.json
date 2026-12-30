@@ -1407,8 +1407,8 @@
         "title": "Gate and terminal alerts",
         "desc": "Important airport location changes close to departure."
       },
-      "note": "These settings control Guardian change alerts. Possible-compensation details are included in disruption emails when they apply; the separate compensation rights email is not affected. Changes stay visible in your trip history.",
-      "disruptionOffWarning": "With flight disruption alerts off, you will not receive delay or cancellation emails. Check your flight with the airline directly.",
+      "note": "These settings control Guardian flight alert emails. Changes stay visible in your trip history.",
+      "disruptionOffWarning": "With flight disruption alerts off, you will not receive delay or cancellation emails, including compensation-rights emails. Check your flight with the airline directly.",
       "save": "Save preferences",
       "saved": "Preferences saved",
       "saveFailed": "Could not save preferences. Please try again.",

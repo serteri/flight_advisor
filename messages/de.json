@@ -1407,8 +1407,8 @@
         "title": "Gate- und Terminal-Benachrichtigungen",
         "desc": "Wichtige Änderungen des Flughafenorts kurz vor Abflug."
       },
-      "note": "Diese Einstellungen steuern die Guardian-Änderungsbenachrichtigungen. Hinweise zu möglichen Entschädigungen stehen in Störungs-E-Mails, wenn sie zutreffen; die separate E-Mail zu Entschädigungsrechten ist davon nicht betroffen. Änderungen bleiben im Reiseverlauf sichtbar.",
-      "disruptionOffWarning": "Wenn Benachrichtigungen bei Flugstörungen aus sind, erhalten Sie keine E-Mails zu Verspätungen oder Annullierungen. Prüfen Sie Ihren Flug direkt bei der Airline.",
+      "note": "Diese Einstellungen steuern die E-Mail-Benachrichtigungen von Guardian zu Ihrem Flug. Änderungen bleiben im Reiseverlauf sichtbar.",
+      "disruptionOffWarning": "Wenn Benachrichtigungen bei Flugstörungen aus sind, erhalten Sie keine E-Mails zu Verspätungen oder Annullierungen, auch keine E-Mails zu Entschädigungsrechten. Prüfen Sie Ihren Flug direkt bei der Airline.",
       "save": "Einstellungen speichern",
       "saved": "Einstellungen gespeichert",
       "saveFailed": "Einstellungen konnten nicht gespeichert werden. Bitte erneut versuchen.",

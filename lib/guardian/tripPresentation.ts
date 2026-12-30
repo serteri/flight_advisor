@@ -92,6 +92,7 @@ export function monitoringPlanKeys(checks: readonly Pick<ScheduledCheckLike, 'ki
 // ── Flight status vs Guardian status ────────────────────────────────────────
 
 export interface SnapshotLike {
+    statusDetail?: string | null;
     status?: string | null;
     delayMinutes?: number | null;
     dataQuality?: string | null;
@@ -297,6 +298,8 @@ export function latestMeaningfulChange(trip: ChangeTripLike, now: Date = new Dat
         if (facts.kind === 'DELAY') {
             if (state !== 'DELAYED') continue;
             facts = { ...facts, minutes: Math.max(trip.snapshot?.delayMinutes ?? 0, 0) || facts.minutes };
+            // After landing the delay is final, whatever the stored event estimated.
+            if (/(^|\|)final=true(\||$)/.test(trip.snapshot?.statusDetail ?? '')) facts = { ...facts, final: true };
         } else if (facts.kind === 'CANCELLATION') {
             if (state === 'ON_TIME' || state === 'DELAYED') continue;
         } else if (facts.kind !== 'SCHEDULE_CHANGE' && now.getTime() - detectedAt.getTime() > GATE_CHANGE_RELEVANT_MS) {

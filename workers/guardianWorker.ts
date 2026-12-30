@@ -10,11 +10,11 @@ import { createHash, randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { evaluateCompensation, type CompensationResult } from "@/lib/compensation/engine";
 import { compensationInputFromFlight } from "@/lib/compensation/fromFlight";
-import { notifyGuardianEvent } from "@/services/notifications/guardianNotifier";
+import { notifyGuardianEvent, suppressClaimEmail } from "@/services/notifications/guardianNotifier";
 import { sendDisruptionAlert } from "@/lib/email/sender";
 import { recordGuardianMetric } from "@/services/healthMetrics";
 import { MonitoringEventType, recordMonitoringEvent } from "@/lib/alertLifecycle";
-import { arrivalDelayMinutes, bestArrivalEstimateUtc, type NormalizedFlight } from "@/lib/flightData/aerodatabox";
+import { actualArrivalUtc, actualDepartureUtc, arrivalDelayMinutes, bestArrivalEstimateUtc, type NormalizedFlight } from "@/lib/flightData/aerodatabox";
 import type { CheckKind } from "@/lib/flightData/quotaPolicy";
 import { planExtraCheck, resolveTripSchedule } from "@/lib/guardian/checkpoints";
 import { cancelPendingChecks, scheduleTripChecks } from "@/lib/guardian/scheduler";
@@ -30,6 +30,7 @@ import {
 import { isFlightNotFound } from "@/lib/guardian/flightNotFound";
 import { DELAY_BUCKETS, classifyChange, getDelayBucket } from "@/lib/guardian/disruptionContent";
 import { detectScheduleChange, scheduleEventPayload, type ScheduleChangeResult } from "@/lib/guardian/scheduleChange";
+import { lastToldShifts } from "@/lib/guardian/scheduleHistory";
 import { factsFromEvent } from "@/lib/guardian/notificationPolicy";
 import { compareAirportField } from "@/lib/guardian/airportFields";
 import { verifyCheckOutcome } from "@/lib/guardian/flightVerification";
@@ -328,6 +329,12 @@ async function runLeasedCheck(ctx: {
     }
 
     // Schedule change: previous VERIFIED schedule vs the provider's current one (original kept for totals).
+    const scheduleEvents = await prisma.alertEvent.findMany({
+        where: { tripId: trip.id, eventType: 'SCHEDULE_CHANGE', suppressedById: null },
+        orderBy: { detectedAt: 'desc' },
+        take: 20,
+        select: { detectedAt: true, payload: true },
+    });
     const scheduleChange = detectScheduleChange({
         previous: { departureUtc: applied.previous.departureUtc, arrivalUtc: applied.previous.arrivalUtc, origin: applied.previous.origin, destination: applied.previous.destination },
         current: {
@@ -335,6 +342,7 @@ async function runLeasedCheck(ctx: {
             origin: flight.origin.iata, destination: flight.destination.iata,
         },
         original: { departureUtc: applied.previous.originalDepartureUtc, arrivalUtc: applied.previous.originalArrivalUtc },
+        told: lastToldShifts(scheduleEvents),
         originTimeZone: flight.origin.timeZone,
         destinationTimeZone: flight.destination.timeZone,
     });
@@ -505,7 +513,18 @@ async function deriveAndDispatchEvents(ctx: {
             title,
             message,
             fingerprintParts: [trip.id, lifecycleEventType, event.subType || 'general', details],
-            payload: { eventId: key, previous: event.previous, current: event.current, details: jsonDetails },
+            // `observation` is the evidence behind the event, for a later timeline / report.
+            payload: {
+                eventId: key, previous: event.previous, current: event.current, details: jsonDetails,
+                observation: {
+                    source: flight.source,
+                    dataQuality: currentDataQuality,
+                    scheduledDepartureUtc: flight.scheduledDepartureUtc,
+                    scheduledArrivalUtc: flight.scheduledArrivalUtc,
+                    actualDepartureUtc: actualDepartureUtc(flight),
+                    actualArrivalUtc: actualArrivalUtc(flight),
+                },
+            },
         });
 
         if (lifecycleAlert.suppressed) {
@@ -614,7 +633,9 @@ async function deriveAndDispatchEvents(ctx: {
                 console.error(`[GUARDIAN] Failed to upsert ClaimRequest for trip ${trip.id}:`, claimErr);
             }
 
-            if (!recipientEmail) {
+            if (await suppressClaimEmail(trip.id, trip.userId, ruleType)) {
+                console.log(`[GUARDIAN] Claim alert for trip ${trip.id} not sent: disruption alerts are off`);
+            } else if (!recipientEmail) {
                 console.warn(`[GUARDIAN] Missing recipient email for proactive claim alert on trip ${trip.id}`);
             } else {
                 const disruptionEmailResult = await sendDisruptionAlert(recipientEmail, trip.id, fullFlightNumber, ruleType);
@@ -776,27 +797,32 @@ async function deriveAndDispatchEvents(ctx: {
                 currentArrivalGate: newArrGate,
             });
         }
-        // Departure terminal: persisted and compared like the gate (provider data, nullable).
+        // Terminals: persisted and compared like the gates (provider data, nullable).
         const newDepTerminal = flight.departureTerminal ?? previousState.departureTerminal ?? null;
         const newArrTerminal = flight.arrivalTerminal ?? previousState.arrivalTerminal ?? null;
-        if (compareAirportField(previousState.departureTerminal, newDepTerminal) === 'CHANGED') {
-            const termDepartureIso = flight.scheduledDepartureUtc ?? segment.scheduledDepartureUtc?.toISOString() ?? null;
-            const termDepartureMs = termDepartureIso ? Date.parse(termDepartureIso) : NaN;
+        const terminalDepartureIso = flight.scheduledDepartureUtc ?? segment.scheduledDepartureUtc?.toISOString() ?? null;
+        const terminalDepartureMs = terminalDepartureIso ? Date.parse(terminalDepartureIso) : NaN;
+        for (const [side, before, after] of [
+            ['departure', previousState.departureTerminal, newDepTerminal],
+            ['arrival', previousState.arrivalTerminal, newArrTerminal],
+        ] as const) {
+            if (compareAirportField(before, after) !== 'CHANGED') continue;
             await queueDispatch({
                 type: 'GATE_CHANGE',
                 lifecycleEventType: 'TERMINAL_CHANGE',
-                subType: 'terminal_change_departure',
+                subType: `terminal_change_${side}`,
                 severity: 'high',
-                previous: { terminal: previousState.departureTerminal },
+                previous: { terminal: before },
                 current: {
-                    terminal: newDepTerminal,
-                    hoursToDeparture: Number.isNaN(termDepartureMs) ? null : Math.round(((termDepartureMs - ctx.now.getTime()) / 3_600_000) * 10) / 10,
+                    terminal: after,
+                    hoursToDeparture: Number.isNaN(terminalDepartureMs) ? null : Math.round(((terminalDepartureMs - ctx.now.getTime()) / 3_600_000) * 10) / 10,
                     ...flightContext,
                 },
             }, {
                 transition: transitionMarker,
-                previousDepartureTerminal: previousState.departureTerminal,
-                currentDepartureTerminal: newDepTerminal,
+                side,
+                previousTerminal: before,
+                currentTerminal: after,
             });
         }
         newSnapshot.departureTerminal = newDepTerminal;

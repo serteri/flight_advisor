@@ -4,7 +4,8 @@
 // evidence stored on SCHEDULE_CHANGE events. The latest event per leg wins.
 // Pure; events without evidence are ignored (nothing is reconstructed or guessed).
 
-import type { StoredAlertEvent } from '@/lib/guardian/notificationPolicy';
+import { factsFromEvent, type StoredAlertEvent } from '@/lib/guardian/notificationPolicy';
+import { isNotifiable } from '@/lib/guardian/disruptionContent';
 
 export interface ScheduleHistoryEntry {
     part: 'departure' | 'arrival';
@@ -45,4 +46,21 @@ export function scheduleHistoryFromEvents(events: readonly StoredAlertEvent[] | 
         }
     }
     return (['departure', 'arrival'] as const).flatMap((part) => latest.get(part) ?? []);
+}
+
+/**
+ * Shift from the original schedule that the user was last told about, per leg, from stored
+ * SCHEDULE_CHANGE events. History-only events (not notifiable) do not count as "told".
+ */
+export function lastToldShifts(events: readonly { detectedAt: Date | string; payload?: unknown }[]): { departure?: number; arrival?: number } {
+    const told: { departure?: number; arrival?: number } = {};
+    const ordered = [...events].sort((a, b) => new Date(b.detectedAt).getTime() - new Date(a.detectedAt).getTime());
+    for (const event of ordered) {
+        const current = rec(rec(event.payload).current);
+        const facts = factsFromEvent({ type: 'SCHEDULE_CHANGE', current });
+        if (!facts || !isNotifiable(facts)) continue;
+        const part = current.part === 'arrival' ? 'arrival' : 'departure';
+        if (told[part] === undefined && typeof current.originalShiftMinutes === 'number') told[part] = current.originalShiftMinutes;
+    }
+    return told;
 }

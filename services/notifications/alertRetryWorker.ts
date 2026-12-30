@@ -9,6 +9,8 @@ import { SmsChannel } from '@/services/notifications/channels/sms';
 import { NotificationProviderManager } from '@/services/notifications/providers';
 import { recordGuardianMetric } from '@/services/healthMetrics';
 import type { NotificationPayload } from '@/services/notifications/types';
+import { PREFERENCE_SUPPRESSED_REASON, isCategoryEnabled, preferenceCategoryForAlertType } from '@/lib/guardian/notificationPolicy';
+import { loadGuardianPreferences } from '@/services/notifications/guardianPreferences';
 
 const emailChannel = EmailChannel.getInstance();
 const smsChannel = SmsChannel.getInstance();
@@ -44,6 +46,18 @@ export async function processPendingAlertRetries(now = new Date(), take = 25) {
 
   for (const delivery of retryable.filter((item) => item.attempt < item.maxAttempts)) {
     const user = delivery.alertEvent.user;
+
+    // A preference switched off after the first attempt also stops the retries.
+    const category = delivery.alertEvent.sourceType === 'MONITORED_TRIP'
+      ? preferenceCategoryForAlertType(delivery.alertEvent.eventType)
+      : null;
+    if (category && user && !isCategoryEnabled(category, await loadGuardianPreferences(user.id))) {
+      await prisma.alertNotificationDelivery.update({
+        where: { id: delivery.id },
+        data: { status: 'SUPPRESSED', lastError: PREFERENCE_SUPPRESSED_REASON, nextRetryAt: null },
+      });
+      continue;
+    }
     attempted += 1;
 
     try {

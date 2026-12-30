@@ -1407,8 +1407,8 @@
         "title": "Kapı ve terminal uyarıları",
         "desc": "Kalkışa yakın önemli havalimanı konumu değişiklikleri."
       },
-      "note": "Bu ayarlar Guardian değişiklik uyarılarını yönetir. Olası tazminat bilgisi, geçerli olduğunda aksama e-postalarına dahildir; ayrı gönderilen tazminat hakkı e-postası bundan etkilenmez. Değişiklikler seyahat geçmişinizde görünmeye devam eder.",
-      "disruptionOffWarning": "Uçuş aksaması uyarıları kapalıyken gecikme veya iptal e-postası almazsınız. Uçuşunuzu doğrudan havayolundan kontrol edin.",
+      "note": "Bu ayarlar Guardian uçuş uyarısı e-postalarını yönetir. Değişiklikler seyahat geçmişinizde görünmeye devam eder.",
+      "disruptionOffWarning": "Uçuş aksaması uyarıları kapalıyken, tazminat hakkı e-postaları dahil, gecikme veya iptal e-postası almazsınız. Uçuşunuzu doğrudan havayolundan kontrol edin.",
       "save": "Tercihleri kaydet",
       "saved": "Tercihler kaydedildi",
       "saveFailed": "Tercihler kaydedilemedi. Lütfen tekrar deneyin.",

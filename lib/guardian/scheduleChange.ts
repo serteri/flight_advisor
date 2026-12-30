@@ -11,7 +11,7 @@
 // labels), never only prose, so a later evidence report can use it as is.
 
 import { localWallClock } from '@/lib/flightData/legs';
-import { scheduleTier } from '@/lib/guardian/disruptionContent';
+import { isScheduleNews, scheduleTier } from '@/lib/guardian/disruptionContent';
 
 export const SCHEDULE_RECORD_MIN = 15;      // smaller moves are noise unless they cross a tier
 export const DATE_CHANGE_MIN = 12 * 60;     // a move this large is a different day / different flight
@@ -25,6 +25,8 @@ export interface ScheduleChangeInput {
     previous: ScheduleSide & { origin: string | null; destination: string | null };
     current: ScheduleSide & { origin: string | null; destination: string | null };
     original?: ScheduleSide | null;
+    /** Shift from original the user was last told about, per leg. Absent = never told. */
+    told?: { departure?: number | null; arrival?: number | null } | null;
     originTimeZone?: string | null;
     destinationTimeZone?: string | null;
 }
@@ -40,6 +42,7 @@ export interface LegChange {
     shiftMinutes: number;                  // previous -> current
     originalShiftMinutes: number | null;   // original -> current
     previousShiftMinutes: number | null;   // original -> previous
+    toldShiftMinutes: number;              // original -> last told (0 = never told)
 }
 
 export interface ScheduleChangeResult {
@@ -79,6 +82,7 @@ function legChange(
     current: Date | string | null,
     original: Date | string | null | undefined,
     timeZone: string | null | undefined,
+    told: number,
 ): LegChange | null {
     const p = ms(previous);
     const c = ms(current);
@@ -88,7 +92,9 @@ function legChange(
     const originalShift = minutes(o, c);
     const previousShift = minutes(o, p);
     const tierChanged = scheduleTier(originalShift) !== scheduleTier(previousShift);
-    if (Math.abs(shift) < SCHEDULE_RECORD_MIN && !tierChanged) return null;
+    // Small steps still count when they add up to something the user has not been told.
+    const news = shift !== 0 && isScheduleNews(originalShift, told);
+    if (Math.abs(shift) < SCHEDULE_RECORD_MIN && !tierChanged && !news) return null;
     return {
         part,
         originalUtc: iso(o),
@@ -100,14 +106,15 @@ function legChange(
         shiftMinutes: shift,
         originalShiftMinutes: originalShift,
         previousShiftMinutes: previousShift,
+        toldShiftMinutes: told,
     };
 }
 
 const known = (code: string | null | undefined) => Boolean(code && code.trim() && code.trim().toUpperCase() !== 'UNK');
 
 export function detectScheduleChange(input: ScheduleChangeInput): ScheduleChangeResult | null {
-    const departure = legChange('departure', input.previous.departureUtc, input.current.departureUtc, input.original?.departureUtc, input.originTimeZone);
-    const arrival = legChange('arrival', input.previous.arrivalUtc, input.current.arrivalUtc, input.original?.arrivalUtc, input.destinationTimeZone);
+    const departure = legChange('departure', input.previous.departureUtc, input.current.departureUtc, input.original?.departureUtc, input.originTimeZone, input.told?.departure ?? 0);
+    const arrival = legChange('arrival', input.previous.arrivalUtc, input.current.arrivalUtc, input.original?.arrivalUtc, input.destinationTimeZone, input.told?.arrival ?? 0);
 
     let airportChange: ScheduleChangeResult['airportChange'] = null;
     if (known(input.previous.origin) && known(input.current.origin) && input.previous.origin!.toUpperCase() !== input.current.origin!.toUpperCase()) {
@@ -119,7 +126,10 @@ export function detectScheduleChange(input: ScheduleChangeInput): ScheduleChange
     if (!departure && !arrival && !airportChange) return null;
 
     const size = (leg: LegChange | null) => (leg ? Math.abs(leg.originalShiftMinutes ?? leg.shiftMinutes) : -1);
-    const primary = size(departure) >= size(arrival) ? departure : arrival;
+    // The leg that is news to the user leads; between equals, the larger total shift.
+    const news = (leg: LegChange | null) => Boolean(leg && isScheduleNews(leg.originalShiftMinutes ?? leg.shiftMinutes, leg.toldShiftMinutes));
+    const departureLeads = news(departure) === news(arrival) ? size(departure) >= size(arrival) : news(departure);
+    const primary = departureLeads ? departure : arrival;
     const dateChanged = [departure, arrival].some((leg) => leg && Math.abs(leg.shiftMinutes) >= DATE_CHANGE_MIN);
     return { primary, departure, arrival, airportChange, dateChanged };
 }
@@ -132,6 +142,7 @@ export function scheduleEventPayload(result: ScheduleChangeResult): Record<strin
         shiftMinutes: leg?.shiftMinutes ?? 0,
         originalShiftMinutes: leg?.originalShiftMinutes ?? null,
         previousShiftMinutes: leg?.previousShiftMinutes ?? null,
+        toldShiftMinutes: leg?.toldShiftMinutes ?? 0,
         original: leg?.originalLocal ?? null,
         from: leg?.previousLocal ?? null,
         to: leg?.currentLocal ?? null,

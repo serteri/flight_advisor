@@ -38,17 +38,32 @@ export const scheduleTier = (minutes: number): number => {
     return tier;
 };
 
+export const SCHEDULE_STEP_MIN = 15;
+
+/**
+ * Is this schedule worth a new message? Both values are signed shifts from the ORIGINAL schedule.
+ * Yes when it is 30+ minutes away from what the user was last told (including a move back),
+ * when an already material change moved another 15+, or when it newly reaches 3 hours.
+ */
+export function isScheduleNews(totalShift: number, toldShift: number): boolean {
+    const since = Math.abs(totalShift - toldShift);
+    if (since >= SCHEDULE_NOTIFY_MIN) return true;
+    if (Math.abs(totalShift) >= SCHEDULE_CRITICAL_MIN && Math.abs(toldShift) < SCHEDULE_CRITICAL_MIN) return true;
+    return Math.abs(totalShift) >= SCHEDULE_NOTIFY_MIN && since >= SCHEDULE_STEP_MIN;
+}
+
 export type ChangeFacts =
     | { kind: 'DELAY'; minutes: number; previousMinutes: number; final?: boolean }
     | { kind: 'CANCELLATION' }
     | { kind: 'GATE_CHANGE'; from: string | null; to: string | null; which: 'departure' | 'arrival'; hoursToDeparture: number | null }
-    | { kind: 'TERMINAL_CHANGE'; from: string | null; to: string | null; hoursToDeparture: number | null }
+    | { kind: 'TERMINAL_CHANGE'; from: string | null; to: string | null; which?: 'departure' | 'arrival'; hoursToDeparture: number | null }
     | {
         kind: 'SCHEDULE_CHANGE';
         part?: 'departure' | 'arrival';
         shiftMinutes: number;                 // previous verified -> current verified (signed)
         originalShiftMinutes?: number | null; // original -> current (signed); the total the user cares about
-        previousShiftMinutes?: number | null; // original -> previous (signed): what was already reported
+        previousShiftMinutes?: number | null; // original -> previous (signed)
+        toldShiftMinutes?: number | null;     // original -> what the user was last told (signed; 0 = never told)
         original?: string | null;             // local wall-clock labels
         from?: string | null;                 // previous
         to?: string | null;                   // current
@@ -83,8 +98,11 @@ export function classifyChange(facts: ChangeFacts): ChangeSeverity {
             return facts.hoursToDeparture !== null && facts.hoursToDeparture >= 0 && facts.hoursToDeparture <= GATE_NOTIFY_WITHIN_HOURS
                 ? 'IMPORTANT' : 'INFO';
         case 'SCHEDULE_CHANGE': {
-            // Judged by the total shift from the ORIGINAL schedule when known.
-            const shift = Math.abs(facts.originalShiftMinutes ?? facts.shiftMinutes);
+            // Judged by the total shift from the ORIGINAL schedule, or by the distance from
+            // what the user was last told when that is larger (a flight moving back earlier).
+            const total = facts.originalShiftMinutes ?? facts.shiftMinutes;
+            const sinceTold = facts.toldShiftMinutes == null ? 0 : total - facts.toldShiftMinutes;
+            const shift = Math.max(Math.abs(total), Math.abs(sinceTold));
             if (facts.airportOrDateChanged || shift >= SCHEDULE_CRITICAL_MIN) return 'CRITICAL';
             return shift >= SCHEDULE_NOTIFY_MIN ? 'IMPORTANT' : 'INFO';
         }
@@ -100,8 +118,8 @@ export function isNotifiable(facts: ChangeFacts): boolean {
     if (classifyChange(facts) === 'INFO') return false;
     if (facts.kind === 'DELAY') return getDelayBucket(facts.minutes) > getDelayBucket(facts.previousMinutes);
     if (facts.kind === 'SCHEDULE_CHANGE' && !facts.airportOrDateChanged) {
-        // Only a step into a higher tier of total shift is news; 18:50 -> 18:52 is not.
-        return scheduleTier(facts.originalShiftMinutes ?? facts.shiftMinutes) > scheduleTier(facts.previousShiftMinutes ?? 0);
+        // 18:50 -> 18:52 is not news; 18:45 -> 19:10 is.
+        return isScheduleNews(facts.originalShiftMinutes ?? facts.shiftMinutes, facts.toldShiftMinutes ?? 0);
     }
     return true;
 }
@@ -155,9 +173,10 @@ export function describeChange(facts: ChangeFacts, flight: FlightIdentity): Chan
         }
         case 'TERMINAL_CHANGE': {
             const known = facts.from && facts.to;
+            const side = facts.which === 'arrival' ? 'Arrival' : 'Departure';
             return {
                 headline: 'Terminal changed',
-                whatChanged: known ? `Departure terminal changed from ${facts.from} to ${facts.to}.` : facts.to ? `Departure terminal is now ${facts.to}.` : 'Departure terminal information changed.',
+                whatChanged: known ? `${side} terminal changed from ${facts.from} to ${facts.to}.` : facts.to ? `${side} terminal is now ${facts.to}.` : `${side} terminal information changed.`,
                 before: facts.from,
                 now: facts.to,
                 delta: null,

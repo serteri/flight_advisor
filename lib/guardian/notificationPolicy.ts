@@ -51,6 +51,18 @@ export const preferenceCategoryFor = (facts: ChangeFacts): PreferenceCategory =>
     }
 };
 
+/** Stored AlertEvent type -> governing preference, or null for events no preference covers. */
+export function preferenceCategoryForAlertType(eventType: string): PreferenceCategory | null {
+    switch (eventType) {
+        case 'DELAY_DETECTED':
+        case 'CANCELLATION_DETECTED': return 'DISRUPTION';
+        case 'SCHEDULE_CHANGE': return 'SCHEDULE';
+        case 'GATE_CHANGE':
+        case 'TERMINAL_CHANGE': return 'GATE';
+        default: return null;
+    }
+}
+
 export interface GuardianPreferences {
     disruptionAlerts: boolean;
     scheduleChangeAlerts: boolean;
@@ -141,7 +153,7 @@ export function factsFromEvent(event: PolicyEvent): ChangeFacts | null {
             const sub = (event.subType ?? '').toLowerCase();
             const hours = num(current.hoursToDeparture);
             if (sub.includes('terminal')) {
-                return { kind: 'TERMINAL_CHANGE', from: str(previous.terminal), to: str(current.terminal), hoursToDeparture: hours };
+                return { kind: 'TERMINAL_CHANGE', from: str(previous.terminal), to: str(current.terminal), which: sub.includes('arrival') ? 'arrival' : 'departure', hoursToDeparture: hours };
             }
             const arrivalOnly = sub.includes('arrival') && !sub.includes('both');
             return arrivalOnly
@@ -159,6 +171,7 @@ export function factsFromEvent(event: PolicyEvent): ChangeFacts | null {
                 shiftMinutes: shift ?? 0,
                 originalShiftMinutes: num(current.originalShiftMinutes),
                 previousShiftMinutes: num(current.previousShiftMinutes),
+                toldShiftMinutes: num(current.toldShiftMinutes),
                 original: str(current.original),
                 from: str(current.from),
                 to: str(current.to),
@@ -272,7 +285,7 @@ export function factsFromAlertEvent(event: StoredAlertEvent): ChangeFacts | null
         case 'CANCELLATION_DETECTED': return factsFromEvent({ type: 'CANCELLED', ...base });
         case 'GATE_CHANGE': return factsFromEvent({ type: 'GATE_CHANGE', ...base });
         case 'SCHEDULE_CHANGE': return factsFromEvent({ type: 'SCHEDULE_CHANGE', ...base });
-        case 'TERMINAL_CHANGE': return factsFromEvent({ type: 'GATE_CHANGE', ...base, subType: 'terminal' });
+        case 'TERMINAL_CHANGE': return factsFromEvent({ type: 'GATE_CHANGE', ...base, subType: subType.includes('terminal') ? subType : 'terminal' });
         default: return null;
     }
 }
