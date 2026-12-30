@@ -667,6 +667,8 @@ async function deriveAndDispatchEvents(ctx: {
     const sendProactiveClaimAlertIfDue = async () => {
         const ruleType = proactiveClaimRuleType(computedStatus, compensation);
         if (!ruleType || trip.lastAlertSentAt) return;
+        // The claim pages assess the trip's first flight only; do not send people there for a later one.
+        if (segmentIndex > 0) return;
         // A delay counts at the final destination: an earlier leg of a connection says nothing about it.
         if (ruleType === 'COMPENSATION_DELAYED' && nextLeg) return;
 
