@@ -13,20 +13,22 @@ import { airlineActions } from '@/lib/guardian/airlineActions';
 import { dayFirstLocale, formatCheckTime } from '@/lib/guardian/checkTimeFormat';
 import {
     flightState,
-    guardianStatus,
     historyGroup,
     isScheduleChangeEventType,
     latestMeaningfulChange,
     isSystemEventType,
     lastCheckSummary,
     monitoringDelayState,
+    monitoringEnded,
+    monitoringState,
+    hasVerifiedObservation,
     monitoringPlanKeys,
     nextScheduledCheck,
     scheduleState,
     usesNeutralRightsCopy,
     type FlightState,
 } from '@/lib/guardian/tripPresentation';
-import { useRouter } from '@/i18n/routing';
+import { Link, useRouter } from '@/i18n/routing';
 import {
     AlertTriangle,
     ArrowLeft,
@@ -40,7 +42,10 @@ import {
 } from 'lucide-react';
 import { AIRLINE_CLAIM_PORTALS, getAirlineClaimUrl } from '@/lib/airlineClaimPortals';
 import { TripAuditLog } from '@/components/guardian/TripAuditLog';
-import { TripLegs } from '@/components/guardian/TripLegs';
+import { RelatedTools } from '@/components/RelatedTools';
+import { MONITORING_STYLE, TripLegs } from '@/components/guardian/TripLegs';
+import { eventText, eventTypeName } from '@/lib/guardian/eventText';
+import { intlLocaleFor, toAppLocale } from '@/lib/i18n/appLocale';
 import { CompensationCard } from '@/components/guardian/CompensationCard';
 
 // Compensation engine result, computed on the server (same as the claim letter).
@@ -61,7 +66,7 @@ type TripDetailsClientProps = {
         status: string;
         lastCheckedAt: Date | string | null;
         nextCheckAt: Date | string;
-        scheduledChecks: Array<{ kind: string; runAt: Date | string; status: string }>;
+        scheduledChecks: Array<{ kind: string; runAt: Date | string; status: string; segmentId?: string | null }>;
         checkFrequency: number;
         watchDelay: boolean;
         watchSchedule: boolean;
@@ -143,12 +148,6 @@ type TripDetailsClientProps = {
     };
 };
 
-const LOCALE_MAP: Record<string, string> = {
-    en: 'en-US',
-    tr: 'tr-TR',
-    de: 'de-DE',
-};
-
 const formatDateTime = (value: Date | string | null | undefined, intlLocale: string, unknownLabel: string) => {
     if (!value) return unknownLabel;
     const parsed = new Date(value);
@@ -182,7 +181,8 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
     const [claimCopyState, setClaimCopyState] = useState<'idle' | 'copying' | 'copied' | 'failed'>('idle');
     const localeParam = Array.isArray(params?.locale) ? params.locale[0] : params?.locale;
     const safeLocale = (localeParam || locale || 'en').replace(/^\/+/, '');
-    const intlLocale = LOCALE_MAP[safeLocale] || 'en-US';
+    const lang = toAppLocale(safeLocale);
+    const intlLocale = intlLocaleFor(safeLocale);
     const backLinkHref = '/dashboard/guardian';
 
     const unknownLabel = t('unknown');
@@ -194,8 +194,11 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
     const snapshot = trip.snapshot;
     const delayMinutes = snapshot?.delayMinutes ?? 0;
     const state = flightState(trip);
-    const guardian = guardianStatus(trip);
-    const nextCheck = nextScheduledCheck(trip.scheduledChecks);
+    const scheduled = nextScheduledCheck(trip.scheduledChecks);
+    const monitoring = monitoringState(trip.status, hasVerifiedObservation(trip), Boolean(scheduled));
+    const ended = monitoringEnded(monitoring);
+    // A finished trip has no next check, whatever rows are left behind.
+    const nextCheck = ended ? null : scheduled;
     const lastCheck = lastCheckSummary(trip);
     const lastSegment = trip.segments[trip.segments.length - 1] || null;
     const checkTime = (value: Date | string) => formatCheckTime(value, intlLocale, firstSegment);
@@ -233,18 +236,19 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
         flightNumber: firstSegment ? `${firstSegment.airlineCode}${firstSegment.flightNumber}` : null,
         airlineCode: firstSegment?.airlineCode ?? null, origin: firstSegment?.origin ?? null, destination: lastSegment?.destination ?? null,
     };
-    const changeView = change ? describeChange(change.facts, flightIdentity) : null;
-    const guidance = actionGuidance(change?.facts ?? null, airlineLinks.airlineName);
+    const changeView = change ? describeChange(change.facts, flightIdentity, lang) : null;
+    const guidance = change || !ended
+        ? actionGuidance(change?.facts ?? null, airlineLinks.airlineName, lang)
+        : { required: false, summary: tv('action.none'), steps: [tv('action.ended')] };
+    const airlineLink = airlineActions(firstSegment?.airlineCode, null, lang).link;
     const scheduleHistory = scheduleHistoryFromEvents(trip.alertEvents);
     const scheduleChangeSeen = scheduleFlag || trip.alertEvents.some((event) => isScheduleChangeEventType(event.eventType));
     const scheduleSt = scheduleState(trip, scheduleChangeSeen);
     const delayStateNow = monitoringDelayState(trip.alertEvents);
     const hasDisruptionDetected = state === 'CANCELLED' || state === 'DELAYED' || cancellationFlag || delayFlag || scheduleFlag;
-    const shouldShowClaimSection =
-        isLikelyEligible ||
-        hasDisruptionDetected ||
-        (trip.lastCheckedAt !== null &&
-            trip.lastCheckedAt !== undefined);
+    // No claim panel where the page says no fixed compensation applies, or nothing happened.
+    const shouldShowClaimSection = !usesNeutralRightsCopy(compensation.regime) &&
+        (isLikelyEligible || hasDisruptionDetected);
     const airlineCodeForClaim = (firstSegment?.airlineCode || '').trim().toUpperCase();
     const airlineNameForClaim =
         AIRLINE_CLAIM_PORTALS[airlineCodeForClaim]?.name ||
@@ -262,9 +266,10 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
         NOT_VERIFIED: 'bg-slate-100 text-slate-700 border-slate-200',
         UNABLE_TO_VERIFY: 'bg-slate-100 text-slate-700 border-slate-200',
     };
-    const hasVerifiedStatus = state !== 'NOT_VERIFIED';
     const flightStateLabel = tv(`flightStatus.${state}`);
-    const flightStateDesc = tv(`flightStatus.desc.${state}`, { minutes: delayMinutes });
+    const flightStateDesc = state === 'NOT_VERIFIED' && ended
+        ? tv('flightStatus.desc.ENDED_NOT_VERIFIED')
+        : tv(`flightStatus.desc.${state}`, { minutes: delayMinutes });
 
     const eu261BadgeClasses = isLikelyEligible
         ? 'bg-emerald-100 text-emerald-700 border-emerald-200'
@@ -275,39 +280,26 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
 
 
 
+    // Stored alert rows are English; other languages are rebuilt from facts.
+    const eventLine = (alert: (typeof trip.alertEvents)[number]) => {
+        const text = eventText(alert, lang, flightIdentity);
+        return text.message ? `${text.title}: ${text.message}` : text.title;
+    };
     const recentChanges = [
         ...trip.alertEvents.filter((alert) => !isSystemEventType(alert.eventType)).slice(0, 5).map((alert) => ({
             id: alert.id,
             when: dt(alert.detectedAt),
-            type: alert.eventType,
-            text: `${alert.title}: ${alert.message}`,
+            type: eventTypeName(alert.eventType, lang),
+            text: eventLine(alert),
             severity: alert.severity,
         })),
         ...trip.alerts.slice(0, 5).map((alert) => ({
             id: alert.id,
             when: dt(alert.createdAt),
-            type: alert.type,
-            text: `${alert.title}: ${alert.message}`,
+            type: eventTypeName(alert.type, lang),
+            text: lang === 'en' ? `${alert.title}: ${alert.message}` : eventTypeName(alert.type, lang),
             severity: alert.severity,
         })),
-        ...(snapshot?.gateDetail
-            ? [{
-                id: 'gate-detail',
-                when: dt(snapshot.snapshotAt),
-                type: 'GATE_UPDATE',
-                text: snapshot.gateDetail,
-                severity: 'INFO',
-            }]
-            : []),
-        ...(snapshot?.statusDetail
-            ? [{
-                id: 'status-detail',
-                when: dt(snapshot.snapshotAt),
-                type: 'STATUS_UPDATE',
-                text: snapshot.statusDetail,
-                severity: 'INFO',
-            }]
-            : []),
     ].slice(0, 6);
 
     const watching = [
@@ -345,10 +337,18 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
         .filter((item) => item.sentAt)
         .sort((a, b) => new Date(b.sentAt as Date | string).getTime() - new Date(a.sentAt as Date | string).getTime())[0] || null;
     const latestNotificationType = parseNotificationType(latestNotification?.eventId);
-    const latestAlertSummary = trip.alerts[0]
-        ? `${trip.alerts[0].title}: ${trip.alerts[0].message}`
-        : t('notifications.noSummary');
     const latestLifecycleAlert = trip.alertEvents[0] || null;
+    const latestAlertSummary = latestLifecycleAlert
+        ? eventLine(latestLifecycleAlert)
+        : trip.alerts[0]
+            ? (lang === 'en' ? `${trip.alerts[0].title}: ${trip.alerts[0].message}` : eventTypeName(trip.alerts[0].type, lang))
+            : t('notifications.noSummary');
+    const channelLabel = (status: string | null | undefined) => {
+        const key = (status || '').toUpperCase();
+        return ['SENT', 'DELIVERED', 'FAILED', 'SKIPPED', 'SUPPRESSED', 'QUEUED', 'PROCESSING', 'RETRYING'].includes(key)
+            ? t(`notifications.status.${key}`)
+            : t('unknown');
+    };
 
     const clearStaleAlerts = async () => {
         if (isClearingStale) return;
@@ -497,14 +497,15 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                         <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 min-w-full lg:min-w-[320px] shadow-sm space-y-3">
                             <div>
                                 <div className="text-xs uppercase tracking-wider font-bold text-slate-500">{tv('guardianStatus.title')}</div>
-                                <div className="text-base font-bold text-slate-900">{tv(`guardianStatus.${guardian}`)}</div>
+                                <span className={`mt-1 inline-flex rounded-full border px-3 py-1 text-sm font-bold ${MONITORING_STYLE[monitoring]}`}>{tv(`monitoring.${monitoring}`)}</span>
+                                <p className="mt-1 text-xs text-slate-600">{tv(`monitoring.desc.${monitoring}`)}</p>
                             </div>
                             <div>
                                 <div className="text-xs uppercase tracking-wider font-bold text-slate-500">{tv('check.last')}</div>
                                 <div className="text-sm text-slate-800">
                                     {lastCheck.kind === 'VERIFIED' && checkTime(lastCheck.at)}
                                     {lastCheck.kind === 'ATTEMPTED' && tv('check.attempted', { time: checkTime(lastCheck.at) })}
-                                    {lastCheck.kind === 'NEVER' && tv('check.notChecked')}
+                                    {lastCheck.kind === 'NEVER' && tv('check.none')}
                                 </div>
                             </div>
                             <div>
@@ -514,10 +515,7 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                                 <div className="text-sm text-slate-800">{nextCheck ? checkTime(nextCheck.runAt) : tv('check.notScheduled')}</div>
                                 {nextCheck?.labelKey && <div className="text-xs text-slate-500">{tv(`checkKind.${nextCheck.labelKey}`)}</div>}
                             </div>
-                            {snapshot?.statusDetail && hasVerifiedStatus && (
-                                <div className="text-sm text-slate-600 italic">{snapshot.statusDetail}</div>
-                            )}
-                        </div>
+                                                    </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -546,10 +544,10 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                             <ul className="mt-1 space-y-1 text-sm text-slate-700 list-disc pl-5">
                                 {guidance.steps.map((step) => <li key={step}>{step}</li>)}
                             </ul>
-                            {guidance.required && airlineLinks.link && (
-                                <a href={airlineLinks.link.url} target="_blank" rel="noopener noreferrer"
+                            {guidance.required && airlineLink && (
+                                <a href={airlineLink.url} target="_blank" rel="noopener noreferrer"
                                     className="mt-3 inline-flex rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-semibold text-slate-800 hover:bg-slate-50">
-                                    {airlineLinks.link.label}
+                                    {airlineLink.label}
                                 </a>
                             )}
                         </section>
@@ -628,8 +626,9 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <div className="lg:col-span-2 space-y-6">
                         {trip.segments.length > 0 && (
-                            <TripLegs tripId={trip.id} legs={trip.segments} firstState={trip.snapshot} canEdit={trip.status === 'ACTIVE'} />
+                            <TripLegs tripId={trip.id} legs={trip.segments} trip={trip} checks={trip.scheduledChecks} canEdit={trip.status === 'ACTIVE'} />
                         )}
+                        <RelatedTools tools={['connections', 'rescue', 'seats']} />
                         <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
                             <div className="flex items-center gap-2">
                                 <Plane className="w-5 h-5 text-sky-600" />
@@ -707,7 +706,7 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                                     <span className={`inline-flex items-center rounded-full border px-3 py-1 text-sm font-bold ${eu261BadgeClasses}`}>
                                         {t(`eu261.status.${eu261State}`)}
                                     </span>
-                                    <div className="text-xs text-slate-500 mt-2">{t('eu261.dataQuality')} {snapshot?.dataQuality || 'UNKNOWN'}</div>
+                                    <div className="text-xs text-slate-500 mt-2">{t('eu261.dataQuality')} {t(`eu261.quality.${['HIGH', 'LOW'].includes(snapshot?.dataQuality ?? '') ? snapshot!.dataQuality : 'UNKNOWN'}`)}</div>
                                 </div>
                             </div>
                             <p className="text-sm text-slate-700">{eu261Explanation}</p>
@@ -839,9 +838,17 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                                     <Clock className="w-4 h-4 mt-0.5 text-slate-400" />
                                     <span>{tv('check.last')}: {lastCheck.kind === 'NEVER' ? tv('check.notChecked') : checkTime(lastCheck.at)}</span>
                                 </li>
+                                {!ended && (
                                 <li className="flex items-start gap-2">
                                     <CheckCircle2 className="w-4 h-4 mt-0.5 text-slate-400" />
                                     <span>{tv('watching.title')}: {watching.join(', ')}</span>
+                                </li>
+                                )}
+                                <li>
+                                    <Link href="/dashboard/settings" className="font-semibold text-sky-700 underline">{tv('settingsNotifications.link')}</Link>
+                                </li>
+                                <li>
+                                    <Link href="/dashboard/guardian/history" className="font-semibold text-sky-700 underline">{tv('history.link')}</Link>
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <Bell className="w-4 h-4 mt-0.5 text-slate-400" />
@@ -859,7 +866,7 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                                 {channelState.length > 0 ? channelState.map((channel) => (
                                     <div key={channel.channel} className="rounded-2xl border border-slate-200 p-4 bg-slate-50">
                                         <div className="text-xs uppercase tracking-wider font-bold text-slate-500">{channel.channel}</div>
-                                        <div className="text-sm text-slate-800 mt-1">{t('notifications.state')} {channel.status || t('unknown')}</div>
+                                        <div className="text-sm text-slate-800 mt-1">{t('notifications.state')} {channelLabel(channel.status)}</div>
                                         <div className="text-xs text-slate-500 mt-1">{t('notifications.lastSent')} {dt(channel.lastSent)}</div>
                                         {channel.attempt !== undefined && channel.maxAttempts !== undefined && (
                                             <div className="text-xs text-slate-500 mt-1">{t('notifications.attempts')} {channel.attempt}/{channel.maxAttempts}</div>
@@ -879,14 +886,11 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                                     <div className="rounded-2xl border border-slate-200 p-4 bg-slate-50">
                                         <div className="text-xs uppercase tracking-wider font-bold text-slate-500">{t('notifications.detailTitle')}</div>
                                         {latestNotification && (
-                                            <div className="text-sm text-slate-800 mt-1">{t('notifications.type')} {latestNotificationType}</div>
+                                            <div className="text-sm text-slate-800 mt-1">{t('notifications.type')} {eventTypeName(latestNotificationType, lang)}</div>
                                         )}
                                         <div className="text-sm text-slate-800 mt-1">
-                                            {t('notifications.summary')} {latestLifecycleAlert ? `${latestLifecycleAlert.title}: ${latestLifecycleAlert.message}` : latestAlertSummary}
+                                            {t('notifications.summary')} {latestAlertSummary}
                                         </div>
-                                        {latestLifecycleAlert && (
-                                            <div className="text-sm text-slate-800 mt-1">{t('notifications.lifecycle')} {latestLifecycleAlert.state}</div>
-                                        )}
                                     </div>
                                 </>
                             )}
@@ -895,7 +899,7 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                         <div className="bg-slate-900 rounded-3xl p-6 text-white">
                             <div className="text-xs uppercase tracking-wider font-bold text-sky-300 mb-2">{t('nextStep.title')}</div>
                             <p className="text-sm text-slate-200 leading-relaxed">
-                                {nextCheck ? t('nextStep.text', { time: checkTime(nextCheck.runAt) }) : tv('check.notScheduled')}
+                                {nextCheck ? t('nextStep.text', { time: checkTime(nextCheck.runAt) }) : ended ? tv('action.ended') : tv('check.notScheduled')}
                             </p>
                         </div>
                     </div>
@@ -908,8 +912,8 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                         id: event.id,
                         eventType: event.eventType,
                         severity: event.severity,
-                        title: event.title,
-                        message: event.message,
+                        ...eventText(event, lang, flightIdentity),
+                        message: eventText(event, lang, flightIdentity).message || eventTypeName(event.eventType, lang),
                         when: dt(event.detectedAt),
                         group: [tv(`history.${historyGroup(event.eventType)}`), event.deliveries.some((d) => /sent|delivered/i.test(d.status)) ? tv('history.EMAIL_SENT') : null].filter(Boolean).join(' · '),
                     }))}

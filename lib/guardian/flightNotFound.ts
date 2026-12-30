@@ -109,8 +109,11 @@ export async function defaultFlightNotFoundDeps(): Promise<FlightNotFoundDeps> {
             if (!trip || !segment || !email) return null;
             return { email, flightNumber: `${segment.airlineCode}${segment.flightNumber}`, flightDate: segment.departureDate };
         },
-        sendNotFoundEmail: ({ tripId, email, flightNumber, flightDate }) =>
-            sendFlightNotFoundEmail(email, flightNumber, flightDate, tripId),
+        async sendNotFoundEmail({ tripId, email, flightNumber, flightDate }) {
+            const { loadUserLanguage } = await import('@/lib/i18n/userLanguage');
+            const trip = await prisma.monitoredTrip.findUnique({ where: { id: tripId }, select: { userId: true } });
+            return sendFlightNotFoundEmail(email, flightNumber, flightDate, tripId, trip ? await loadUserLanguage(trip.userId) : 'en');
+        },
         async recordEmailError(tripId, error) {
             await prisma.monitoredTrip.update({ where: { id: tripId }, data: { lastEmailError: error, lastEmailErrorAt: new Date() } });
         },

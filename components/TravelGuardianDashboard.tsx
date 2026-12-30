@@ -8,7 +8,9 @@ import { pnrLabel } from '@/lib/guardian/tripBuckets';
 import { scheduleDate, scheduleTime } from '@/lib/guardian/flightScheduleDisplay';
 import {
     flightState,
-    guardianStatus,
+    legView,
+    hasVerifiedObservation,
+    monitoringState,
     isScheduleChangeEventType,
     lastCheckSummary,
     legacyAlertKind,
@@ -20,6 +22,7 @@ import {
     type FlightState,
 } from '@/lib/guardian/tripPresentation';
 import { routeText } from '@/lib/guardian/tripDisplay';
+import { toAppLocale } from '@/lib/i18n/appLocale';
 import { actionGuidance, describeChange } from '@/lib/guardian/disruptionContent';
 import { airlineActions } from '@/lib/guardian/airlineActions';
 import { dayFirstLocale, formatCheckTime } from '@/lib/guardian/checkTimeFormat';
@@ -34,7 +37,7 @@ export interface GuardianCardTrip extends MonitoredTrip {
     segments: GuardianCardSegment[];
     snapshot: TripSnapshot | null;
     alertEvents: AlertEvent[];
-    scheduledChecks?: Array<{ kind: string; runAt: Date | string; status: string }>;
+    scheduledChecks?: Array<{ kind: string; runAt: Date | string; status: string; segmentId?: string | null }>;
 }
 
 interface DashboardProps {
@@ -61,8 +64,9 @@ export function TravelGuardianDashboard({ trip }: DashboardProps) {
     const delayMinutes = trip.snapshot?.delayMinutes ?? 0;
 
     const state = flightState(trip);
-    const guardian = guardianStatus(trip);
     const next = nextScheduledCheck(trip.scheduledChecks);
+    const monitoring = monitoringState(trip.status, hasVerifiedObservation(trip), Boolean(next));
+    const lang = toAppLocale(locale);
     const lastCheck = lastCheckSummary(trip);
     const hasScheduleEvent = trip.alertEvents.some((event) => isScheduleChangeEventType(event.eventType))
         || trip.alerts.some((alert) => alert.type === 'SCHEDULE_CHANGE');
@@ -73,10 +77,10 @@ export function TravelGuardianDashboard({ trip }: DashboardProps) {
     const actionAlerts = flightAlerts.filter(legacyAlertNeedsAction);
     const change = latestMeaningfulChange(trip);
     const airlineName = airlineActions(first?.airlineCode).airlineName;
-    const guidance = actionGuidance(change?.facts ?? null, airlineName);
+    const guidance = actionGuidance(change?.facts ?? null, airlineName, lang);
     const changeText = change ? describeChange(change.facts, {
         flightNumber, airlineCode: first?.airlineCode ?? null, origin: first?.origin ?? null, destination: last?.destination ?? null,
-    }).whatChanged : null;
+    }, lang).whatChanged : null;
     const needsAction = guidance.required || actionAlerts.length > 0;
     const pnr = pnrLabel(trip.pnr);
 
@@ -103,7 +107,7 @@ export function TravelGuardianDashboard({ trip }: DashboardProps) {
                         </p>
                     )}
                 </div>
-                <span className={`inline-flex w-fit items-center rounded-full border px-3 py-1 text-sm font-bold ${FLIGHT_STATE_STYLE[state]}`}>
+                <span className={`inline-flex w-fit items-center rounded-full border px-3 py-1 text-sm font-bold sm:mr-10 ${FLIGHT_STATE_STYLE[state]}`}>
                     {t(`flightStatus.${state}`)}
                 </span>
             </div>
@@ -128,12 +132,12 @@ export function TravelGuardianDashboard({ trip }: DashboardProps) {
                     <dd className="mt-1 text-sm font-semibold text-slate-900">
                         {lastCheck.kind === 'VERIFIED' && formatCheckTime(lastCheck.at, locale, first)}
                         {lastCheck.kind === 'ATTEMPTED' && t('check.attempted', { time: formatCheckTime(lastCheck.at, locale, first) })}
-                        {lastCheck.kind === 'NEVER' && t('check.notChecked')}
+                        {lastCheck.kind === 'NEVER' && t('check.none')}
                     </dd>
                 </div>
                 <div>
                     <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">{t('guardianStatus.title')}</dt>
-                    <dd className="mt-1 text-sm font-semibold text-slate-900">{t(`guardianStatus.${guardian}`)}</dd>
+                    <dd className="mt-1 text-sm font-semibold text-slate-900">{t(`monitoring.${monitoring}`)}</dd>
                 </div>
             </dl>
 
@@ -162,6 +166,20 @@ export function TravelGuardianDashboard({ trip }: DashboardProps) {
                     <p className="font-semibold">{t('monitoringDelay.title')}</p>
                     <p>{t('monitoringDelay.text')}</p>
                 </div>
+            )}
+
+            {trip.segments.length > 1 && (
+                <ul className="mt-4 space-y-1 border-t border-slate-100 pt-3 text-sm">
+                    {trip.segments.map((segment, index) => {
+                        const view = legView(trip, segment, index, trip.scheduledChecks ?? []);
+                        return (
+                            <li key={segment.id} className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-slate-800"><strong>{segment.airlineCode}{segment.flightNumber}</strong> {segment.origin} → {segment.destination}</span>
+                                <span className="text-slate-600">{t(`flightStatus.${view.flight}`)} · {t(`monitoring.${view.monitoring}`)}</span>
+                            </li>
+                        );
+                    })}
+                </ul>
             )}
 
             {actionAlerts.length > 0 && (

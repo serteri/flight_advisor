@@ -1,4 +1,6 @@
 import test from 'node:test';
+import en from '../messages/en.json';
+import { addTripCopy, FREE_PLAN_LIMIT_NOTE, ADD_TRIP_SUCCESS } from '../lib/guardian/addTripErrors';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runFormLookup, type FormLookupDeps, type LookupCacheEntry } from '../lib/flightData/formLookup';
@@ -37,8 +39,10 @@ test('AddTripModal has no native alert()', () => {
 });
 
 test('AddTripModal button states and retained input', () => {
-    assert.match(modal, /Finding flight…/);
-    assert.match(modal, /Starting monitoring…/);
+    assert.match(modal, /t\('finding'\)/);
+    assert.equal(en.AddTripDialog.finding, 'Finding flight…');
+    assert.match(modal, /t\('starting'\)/);
+    assert.equal(en.AddTripDialog.starting, 'Starting monitoring…');
     assert.match(modal, /disabled=\{saving \|\| !selectedKey\}/);
     assert.doesNotMatch(modal, /setFlightNo\(''\)|setDate\(''\)|setPnr\(''\)/);
 });
@@ -46,7 +50,8 @@ test('AddTripModal button states and retained input', () => {
 test('free limit (402) goes to UpgradePrompt with the Free-plan sentence', () => {
     assert.match(modal, /<UpgradePrompt/);
     assert.deepEqual(classifySaveResponse(402, { feature: 'monitored_trip', current: 1, limit: 1 }), { kind: 'LIMIT', feature: 'monitored_trip', current: 1, limit: 1 });
-    assert.match(modal, /FREE_PLAN_LIMIT_NOTE/);
+    assert.match(modal, /copy\.limitNote/);
+    assert.equal(addTripCopy('en').limitNote, FREE_PLAN_LIMIT_NOTE);
 });
 
 test('error copy: format, date, not found, rate limit, network, provider, save', () => {
@@ -124,7 +129,8 @@ test('save responses: success, stale selection, bad PNR, generic failure', () =>
     assert.deepEqual(classifySaveResponse(400, { code: 'INVALID_SEGMENT' }), { kind: 'ERROR', code: 'INVALID_SEGMENT' });
     assert.deepEqual(classifySaveResponse(400, { code: 'INVALID_PNR' }), { kind: 'ERROR', code: 'INVALID_PNR' });
     assert.deepEqual(classifySaveResponse(500, null), { kind: 'ERROR', code: 'SAVE_FAILED' });
-    assert.match(modal, /ADD_TRIP_SUCCESS\.title/);
+    assert.match(modal, /copy\.success\.title/);
+    assert.equal(addTripCopy('en').success, ADD_TRIP_SUCCESS);
 });
 
 test('PNR normalisation', () => {

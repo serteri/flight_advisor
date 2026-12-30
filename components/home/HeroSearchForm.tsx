@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSession } from 'next-auth/react';
 import { z } from 'zod';
 import { useTranslations } from 'next-intl';
 import { FlightLookupResult } from '@/components/home/FlightLookupResult';
@@ -26,6 +27,11 @@ export function HeroSearchForm() {
     const [date, setDate] = useState('');
     const [email, setEmail] = useState('');
     const [consent, setConsent] = useState(false);
+    const { data: session } = useSession();
+    const accountEmail = session?.user?.email;
+    useEffect(() => {
+        if (accountEmail) setEmail((current) => current || accountEmail);
+    }, [accountEmail]);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
@@ -288,7 +294,7 @@ export function HeroSearchForm() {
                 )}
             </div>
 
-            <p className="text-xs text-slate-500">{t('firstFlightOnly')}</p>
+            <p className="text-xs text-slate-500">{t('addMoreLater')}</p>
 
             {error && (
                 <p className="text-sm font-medium text-red-600">{error}</p>

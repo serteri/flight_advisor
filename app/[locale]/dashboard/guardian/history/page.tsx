@@ -4,6 +4,8 @@ import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { routeText } from '@/lib/guardian/tripDisplay';
+import { eventText, eventTypeName } from '@/lib/guardian/eventText';
+import { intlLocaleFor } from '@/lib/i18n/appLocale';
 import { ArrowLeft, Clock3, Plane, ShieldAlert } from 'lucide-react';
 
 const toStatusLabel = (status?: string | null, delayMinutes?: number) => {
@@ -21,45 +23,18 @@ const statusBadgeClass = (status: string) => {
     return 'bg-slate-100 text-slate-700 border-slate-200';
 };
 
-const normalizeAlertType = (eventType: string) => {
-    const normalized = (eventType || '').toUpperCase();
-    if (normalized.includes('DELAY')) return 'DELAY';
-    if (normalized.includes('CANCEL')) return 'CANCELLATION';
-    if (normalized.includes('GATE')) return 'GATE_CHANGE';
-    return 'STATUS_UPDATE';
-};
-
-const alertTypeBadgeClass = (alertType: string) => {
-    if (alertType === 'DELAY') return 'border-amber-200 bg-amber-100 text-amber-700';
-    if (alertType === 'CANCELLATION') return 'border-red-200 bg-red-100 text-red-700';
-    if (alertType === 'GATE_CHANGE') return 'border-sky-200 bg-sky-100 text-sky-700';
+const alertTypeBadgeClass = (eventType: string) => {
+    if (eventType === 'DELAY_DETECTED') return 'border-amber-200 bg-amber-100 text-amber-700';
+    if (eventType === 'CANCELLATION_DETECTED') return 'border-red-200 bg-red-100 text-red-700';
+    if (eventType === 'GATE_CHANGE' || eventType === 'TERMINAL_CHANGE') return 'border-sky-200 bg-sky-100 text-sky-700';
     return 'border-slate-200 bg-slate-100 text-slate-700';
 };
 
-const formatDateTime = (value?: Date | string | null) => {
-    if (!value) return 'Unknown';
-    const parsed = new Date(value);
-    if (Number.isNaN(parsed.getTime())) return 'Unknown';
-    return parsed.toLocaleString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: false,
-    });
-};
+const formatDateTime = (value: Date, locale: string) =>
+    new Intl.DateTimeFormat(intlLocaleFor(locale), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'UTC' }).format(value) + ' UTC';
 
-const formatDate = (value?: Date | string | null) => {
-    if (!value) return 'Unknown';
-    const parsed = new Date(value);
-    if (Number.isNaN(parsed.getTime())) return 'Unknown';
-    return parsed.toLocaleDateString('en-US', {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-    });
-};
+const formatDate = (value: Date | null | undefined, locale: string) =>
+    value ? new Intl.DateTimeFormat(intlLocaleFor(locale), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(value) : '-';
 
 export default async function GuardianHistoryPage({ params }: { params: Promise<{ locale: string }> }) {
     const { locale } = await params;
@@ -105,6 +80,7 @@ export default async function GuardianHistoryPage({ params }: { params: Promise<
                     severity: true,
                     title: true,
                     message: true,
+                    payload: true,
                     detectedAt: true,
                 },
             },
@@ -117,6 +93,7 @@ export default async function GuardianHistoryPage({ params }: { params: Promise<
                 ...event,
                 tripId: trip.id,
                 routeLabel: trip.routeLabel,
+                segment: trip.segments[0],
             })),
         )
         .sort((a, b) => new Date(b.detectedAt).getTime() - new Date(a.detectedAt).getTime());
@@ -203,13 +180,13 @@ export default async function GuardianHistoryPage({ params }: { params: Promise<
                                                         ? `${firstSegment.airlineCode}${firstSegment.flightNumber}`
                                                         : t('unknown')}
                                                 </td>
-                                                <td className="py-3 pr-4 text-slate-700">{formatDate(firstSegment?.departureDate)}</td>
+                                                <td className="py-3 pr-4 text-slate-700">{formatDate(firstSegment?.departureDate, locale)}</td>
                                                 <td className="py-3 pr-4">
                                                     <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-bold ${statusBadgeClass(status)}`}>
-                                                        {status}
+                                                        {t(`status.${status}`)}
                                                     </span>
                                                 </td>
-                                                <td className="py-3 pr-4 text-slate-700">{trip.snapshot?.delayMinutes ?? 0} min</td>
+                                                <td className="py-3 pr-4 text-slate-700">{t('minutes', { value: trip.snapshot?.delayMinutes ?? 0 })}</td>
                                                 <td className="py-3 pr-4">
                                                     {trip.snapshot?.eu261Eligible ? (
                                                         <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700">
@@ -248,21 +225,26 @@ export default async function GuardianHistoryPage({ params }: { params: Promise<
                     ) : (
                         <div className="space-y-3">
                             {recentEvents.map((event) => {
-                                const alertType = normalizeAlertType(event.eventType);
+                                const text = eventText(event, locale, {
+                                    flightNumber: event.segment ? `${event.segment.airlineCode}${event.segment.flightNumber}` : null,
+                                    airlineCode: event.segment?.airlineCode ?? null,
+                                    origin: event.segment?.origin ?? null,
+                                    destination: event.segment?.destination ?? null,
+                                });
                                 return (
                                 <div key={event.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                                     <div className="flex flex-wrap items-center gap-2">
                                         <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
-                                            <Clock3 className="w-3.5 h-3.5" /> {formatDateTime(event.detectedAt)}
+                                            <Clock3 className="w-3.5 h-3.5" /> {formatDateTime(event.detectedAt, locale)}
                                         </span>
                                         <span className="text-slate-300">•</span>
                                         <span className="text-sm font-semibold text-slate-900">{event.routeLabel}</span>
                                         <span className="text-slate-300">•</span>
-                                        <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-bold ${alertTypeBadgeClass(alertType)}`}>
-                                            {alertType}
+                                        <span className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-bold ${alertTypeBadgeClass(event.eventType)}`}>
+                                            {eventTypeName(event.eventType, locale)}
                                         </span>
                                     </div>
-                                    <div className="mt-2 text-sm text-slate-700">{event.title}: {event.message}</div>
+                                    <div className="mt-2 text-sm text-slate-700">{text.message ? `${text.title}: ${text.message}` : text.title}</div>
                                 </div>
                             );})}
                         </div>

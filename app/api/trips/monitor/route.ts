@@ -8,6 +8,8 @@
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { localeFromUrl } from '@/lib/i18n/appLocale';
+import { saveUserLanguage } from '@/lib/i18n/userLanguage';
 import { auth } from '@/auth';
 import { withFreemiumGate } from '@/lib/freemium/gate';
 import { initializeTripMonitoring } from '@/lib/guardian/tripLifecycle';
@@ -130,6 +132,9 @@ export async function POST(req: Request) {
                 await prisma.monitoredTrip.delete({ where: { id: trip.id } });
                 throw error;
             }
+
+            const pageLocale = localeFromUrl(req.headers.get('referer'));
+            if (pageLocale) await saveUserLanguage(userId, pageLocale, { onlyIfUnset: true });
 
             return NextResponse.json({
                 success: true,

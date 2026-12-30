@@ -1,4 +1,6 @@
 import { NextResponse } from 'next/server';
+import { localeFromUrl } from '@/lib/i18n/appLocale';
+import { saveUserLanguage } from '@/lib/i18n/userLanguage';
 import { randomBytes } from 'node:crypto';
 import { prisma } from '@/lib/prisma';
 import { sendWelcomeEmail } from '@/lib/email/sender';
@@ -171,7 +173,10 @@ export async function POST(req: Request) {
         });
 
         const tripRedirectPath = `/dashboard/guardian/${trip.id}`;
-        const emailResult = await sendWelcomeEmail(email, token, fullFlightNumber, tripRedirectPath);
+        // The form's page tells us the language; keep a choice the user already made.
+        const locale = localeFromUrl(req.headers.get('referer')) ?? 'en';
+        await saveUserLanguage(trip.userId, locale, { onlyIfUnset: true });
+        const emailResult = await sendWelcomeEmail(email, token, fullFlightNumber, tripRedirectPath, locale);
         if (!emailResult.success) {
             const emailError = emailResult.error || 'Unknown email delivery failure';
             console.error(`[POST /api/trips/track] Welcome email failed for trip ${trip.id}: ${emailError}`);

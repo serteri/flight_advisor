@@ -144,6 +144,68 @@ export function guardianStatus(trip: TripStateLike): GuardianStatus {
     }
 }
 
+/** Where our monitoring of a trip or flight stands, as the user sees it. */
+export type MonitoringState = 'SCHEDULED' | 'ACTIVE' | 'PAUSED' | 'COMPLETED' | 'UNAVAILABLE';
+
+export function monitoringState(tripStatus: string | null | undefined, observed: boolean, hasNextCheck: boolean): MonitoringState {
+    switch (tripStatus) {
+        case 'COMPLETED':
+        case 'ARCHIVED':
+        case 'CANCELLED': return 'COMPLETED';
+        case 'PENDING_CONFIRMATION':
+        case 'PENDING_VERIFICATION': return 'PAUSED';
+        case 'ACTIVE':
+            // No check left to run: saying "monitored" would be a promise nothing keeps.
+            if (!hasNextCheck) return 'UNAVAILABLE';
+            return observed ? 'ACTIVE' : 'SCHEDULED';
+        default: return 'UNAVAILABLE';
+    }
+}
+
+export const monitoringEnded = (state: MonitoringState): boolean => state === 'COMPLETED' || state === 'UNAVAILABLE';
+
+export interface LegCheckLike extends ScheduledCheckLike {
+    segmentId?: string | null;
+}
+
+export interface LegView {
+    flight: FlightState;
+    delayMinutes: number;
+    monitoring: MonitoringState;
+    lastSuccessful: Date | null;
+    next: NextCheck | null;
+}
+
+/** One flight of a trip. The first flight's state is the trip snapshot; later ones keep their own. */
+export function legView(
+    trip: TripStateLike,
+    leg: { id: string; monitorState?: unknown; scheduledArrivalUtc?: Date | string | null },
+    index: number,
+    checks: readonly LegCheckLike[],
+    now: Date = new Date(),
+): LegView {
+    const stored = (index === 0 ? trip.snapshot : leg.monitorState) as (SnapshotLike & { snapshotAt?: Date | string }) | null | undefined;
+    const own: TripStateLike = {
+        status: trip.status,
+        lastCheckedAt: index === 0 ? trip.lastCheckedAt : stored?.snapshotAt ?? null,
+        snapshot: stored ?? null,
+    };
+    const observed = hasVerifiedObservation(own);
+    const next = nextScheduledCheck(checks.filter((check) => (check.segmentId ?? null) === (index === 0 ? null : leg.id)
+        || (index === 0 && check.segmentId === leg.id)));
+    let monitoring = monitoringState(trip.status, observed, Boolean(next));
+    // A flight that has landed and has nothing left to check is finished, not broken.
+    const arrival = leg.scheduledArrivalUtc ? new Date(leg.scheduledArrivalUtc).getTime() : NaN;
+    if (monitoring === 'UNAVAILABLE' && trip.status === 'ACTIVE' && arrival < now.getTime()) monitoring = 'COMPLETED';
+    return {
+        flight: flightState(own),
+        delayMinutes: stored?.delayMinutes ?? 0,
+        monitoring,
+        lastSuccessful: observed ? new Date(own.lastCheckedAt as Date | string) : null,
+        next: monitoringEnded(monitoring) ? null : next,
+    };
+}
+
 export type ScheduleState = 'WAITING' | 'CHANGED' | 'NO_CHANGE';
 
 /** "No changes" only after at least one verified observation was compared with the baseline. */

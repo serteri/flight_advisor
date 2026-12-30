@@ -128,9 +128,13 @@ export default auth((req) => {
     // entirely (confirmed: req.nextUrl.href stays NEXTAUTH_URL's origin no
     // matter what Host is sent). A rewrite target on the wrong origin is
     // what fights with the www<->apex domain redirect and loops forever.
+    // next-intl reads the language from this header. Without it, server
+    // components that render before setRequestLocale() fall back to English.
+    const headers = new Headers(req.headers);
+    headers.set('X-NEXT-INTL-LOCALE', explicitLocale ?? 'en');
     const response = explicitLocale
-        ? NextResponse.next()
-        : NextResponse.rewrite(new URL(`/en${pathname}${req.nextUrl.search}`, origin));
+        ? NextResponse.next({ request: { headers } })
+        : NextResponse.rewrite(new URL(`/en${pathname}${req.nextUrl.search}`, origin), { request: { headers } });
 
     // @ts-ignore
     const cfCity = req.cf?.city || null;

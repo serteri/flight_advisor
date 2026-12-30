@@ -10,95 +10,39 @@ import {
     Section,
     Text,
 } from '@react-email/components';
-
-type ClaimRuleType = 'COMPENSATION_CANCELLED' | 'COMPENSATION_DELAYED' | 'REFUND_AND_EXPENSES';
+import { emailCopy, type ClaimRuleType } from '@/lib/email/emailCopy';
+import type { AppLocale } from '@/lib/i18n/appLocale';
 
 interface DisruptionAlertEmailProps {
     flightNumber: string;
     claimLink: string;
     claimRuleType?: ClaimRuleType;
-}
-
-interface ClaimTypeContent {
-    preview: string;
-    heading: string;
-    alertTitle: string;
-    alertBody: string;
-    ctaLabel: string;
-    supportText: string;
-}
-
-const CONTENT_MAP: Record<ClaimRuleType, ClaimTypeContent> = {
-    COMPENSATION_CANCELLED: {
-        preview: `Your flight FLIGHT has been cancelled — find out your rights.`,
-        heading: `Your flight FLIGHT has been cancelled`,
-        alertTitle: 'Cancellation Rights Detected',
-        alertBody:
-            'Flight FLIGHT appears to be cancelled. Depending on the airline and route, you may be entitled to a full refund or rebooking at no cost.',
-        ctaLabel: 'Check My Cancellation Rights',
-        supportText:
-            'Acting early helps preserve your documents and options. We will keep monitoring and notify you of any updates.',
-    },
-    COMPENSATION_DELAYED: {
-        preview: `Your flight FLIGHT is severely delayed — find out your options.`,
-        heading: `Your flight FLIGHT has a major delay`,
-        alertTitle: 'Significant Delay Detected (3h+)',
-        alertBody:
-            'Flight FLIGHT has been delayed by 3 hours or more at the arrival gate. You may be entitled to delay compensation under applicable regulations.',
-        ctaLabel: 'Check My Delay Rights',
-        supportText:
-            'We are continuing to monitor your flight. If the delay is confirmed, your case file will be ready to submit.',
-    },
-    REFUND_AND_EXPENSES: {
-        preview: `Your flight FLIGHT was disrupted — refund and expense options available.`,
-        heading: `Your flight FLIGHT has been disrupted`,
-        alertTitle: 'Refund & Expenses Process Available',
-        alertBody:
-            'Flight FLIGHT appears disrupted. For routes where EU261 does not apply, you may still be eligible for a ticket refund and reasonable out-of-pocket expense reimbursement.',
-        ctaLabel: 'Start My Refund Process',
-        supportText:
-            'Keep all receipts for meals, accommodation or alternative transport. These may be claimable. We will keep monitoring your flight.',
-    },
-};
-
-const DEFAULT_RULE_TYPE: ClaimRuleType = 'COMPENSATION_DELAYED';
-
-function resolveContent(flightNumber: string, ruleType?: ClaimRuleType): ClaimTypeContent {
-    const base = CONTENT_MAP[ruleType ?? DEFAULT_RULE_TYPE] ?? CONTENT_MAP[DEFAULT_RULE_TYPE];
-    const replace = (str: string) => str.replace(/FLIGHT/g, flightNumber);
-    return {
-        preview:     replace(base.preview),
-        heading:     replace(base.heading),
-        alertTitle:  base.alertTitle,
-        alertBody:   replace(base.alertBody),
-        ctaLabel:    base.ctaLabel,
-        supportText: base.supportText,
-    };
+    locale?: AppLocale;
 }
 
 export function DisruptionAlertEmail({
     flightNumber,
     claimLink,
     claimRuleType,
+    locale = 'en',
 }: DisruptionAlertEmailProps) {
-    const content = resolveContent(flightNumber, claimRuleType);
+    const c = emailCopy(locale).claim;
+    const all = c.content(flightNumber);
+    const content = all[claimRuleType ?? 'COMPENSATION_DELAYED'] ?? all.COMPENSATION_DELAYED;
 
     return (
-        <Html>
+        <Html lang={locale}>
             <Head />
             <Preview>{content.preview}</Preview>
             <Body style={main}>
                 <Container style={container}>
                     <Section style={badge}>
-                        <Text style={badgeText}>FlightAgent Alert</Text>
+                        <Text style={badgeText}>{c.badge}</Text>
                     </Section>
 
                     <Heading style={heading}>{content.heading}</Heading>
 
-                    <Text style={paragraph}>
-                        We detected a significant status change for your booking. Our system is
-                        actively monitoring your flight and will keep you updated.
-                    </Text>
+                    <Text style={paragraph}>{c.intro}</Text>
 
                     <Section style={alertBox}>
                         <Text style={alertTitle}>{content.alertTitle}</Text>
@@ -107,16 +51,16 @@ export function DisruptionAlertEmail({
 
                     <Section style={ctaSection}>
                         <Button style={button} href={claimLink}>
-                            {content.ctaLabel}
+                            {content.cta}
                         </Button>
                     </Section>
 
-                    <Text style={paragraphSecondary}>{content.supportText}</Text>
+                    <Text style={paragraphSecondary}>{content.support}</Text>
 
                     <Hr style={hr} />
 
                     <Text style={footer}>
-                        If the button does not work, copy this link into your browser:
+                        {c.fallback}
                         <br />
                         <a href={claimLink} style={footerLink}>{claimLink}</a>
                     </Text>

@@ -41,7 +41,7 @@ export default async function TripDetailsPage({ params }: { params: Promise<{ lo
             snapshot: true,
             scheduledChecks: {
                 where: { status: { not: 'CANCELLED' } },
-                select: { kind: true, runAt: true, status: true },
+                select: { kind: true, runAt: true, status: true, segmentId: true },
                 orderBy: { runAt: 'asc' },
             },
             deliveries: {

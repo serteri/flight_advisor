@@ -177,7 +177,7 @@ test('notifier: skipped-with-reason, delivery idempotency and stale protection i
     assert.match(notifier, /reclaimStaleProcessingDelivery/);
     assert.match(notifier, /MAX_STALE_RECLAIM_ATTEMPTS/);
     assert.match(notifier, /decision\.severity === 'CRITICAL'/);
-    assert.match(notifier, /appUrl\(`\/dashboard\/guardian\/\$\{event\.tripId\}`\)/);
+    assert.match(notifier, /appUrl\(`\$\{prefix\}\/dashboard\/guardian\/\$\{event\.tripId\}`\)/);
     assert.doesNotMatch(notifier, /mapEventToMessage|deriveSeverityLabel/);
 });
 

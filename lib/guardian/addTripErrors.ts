@@ -80,6 +80,52 @@ export const ADD_TRIP_SUCCESS = {
     secondary: 'Back to Booked Trips',
 } as const;
 
+// Translations of the copy above; English stays the source.
+const TRANSLATED = {
+    tr: {
+        errors: {
+            INVALID_FLIGHT_FORMAT: { title: 'Uçuş numarasını kontrol edin', message: 'Geçerli bir uçuş numarası girin, örneğin QF549.' },
+            INVALID_DATE: { title: 'Uçuş tarihini kontrol edin', message: 'Geçerli, ileri tarihli bir uçuş günü seçin.' },
+            DATE_PAST: { title: 'Bu uçuş tarihi geçmiş', message: 'Bugünü veya ileri bir tarihi seçin.' },
+            DATE_TOO_FAR: { title: 'Uçuş tarihi çok ileride', message: 'FlightAgent şu anda yalnızca desteklenen tarih aralığındaki uçuşları izleyebiliyor.', note: `Önümüzdeki ${MAX_DAYS_AHEAD} gün içinde bir tarih seçin.` },
+            FLIGHT_NOT_FOUND: { title: 'Bu uçuşu bulamadık', message: 'Seçilen tarihte bu uçuşu bulamadık. Uçuş numarasını ve tarihi kontrol edip yeniden deneyin.', note: 'Havayolu tarifeleri değişebilir veya henüz yayımlanmamış olabilir.' },
+            MULTIPLE_LEGS: { title: 'Uçuşunuzu seçin', message: 'Bu uçuş numarasının bu tarihte birden fazla güzergâhı var. Rezervasyonunuza uyan uçuşu seçin.' },
+            INVALID_SEGMENT: { title: 'Uçuş seçimi değişti', message: 'Seçilen uçuş artık listede yok. Yeniden arayıp uçuşunuzu seçin.' },
+            INVALID_PNR: { title: 'Rezervasyon kodunu kontrol edin', message: 'Rezervasyon kodu (PNR) 5-8 harf ve rakamdan oluşur. Boş da bırakabilirsiniz.' },
+            RATE_LIMITED: { title: 'Çok fazla arama', message: 'Kısa sürede birkaç uçuş araması yaptınız. Biraz bekleyip yeniden deneyin.' },
+            PROVIDER_UNAVAILABLE: { title: 'Bu uçuşu şu anda doğrulayamıyoruz', message: 'Uçuş verisi sağlayıcımız geçici olarak yanıt vermiyor. Kısa süre sonra yeniden deneyin.' },
+            NETWORK_ERROR: { title: 'Bağlantı sorunu', message: "FlightAgent'a ulaşamadık. Bağlantınızı kontrol edip yeniden deneyin." },
+            SAVE_FAILED: { title: 'Bu seyahati ekleyemedik', message: 'Uçuşunuz bulundu ancak izlemeyi başlatamadık. Lütfen yeniden deneyin.' },
+        },
+        limitNote: 'Ücretsiz plan aynı anda tek bir uçuşun izlenmesini kapsar.',
+        success: { title: 'Uçuş izleme etkin', message: 'Bu uçuşu önemli aksaklıklar için izleyecek ve anlamlı bir değişiklik olduğunda size e-posta göndereceğiz.', primary: 'İzlenen uçuşu aç', secondary: 'Rezerve seyahatlere dön' },
+    },
+    de: {
+        errors: {
+            INVALID_FLIGHT_FORMAT: { title: 'Flugnummer prüfen', message: 'Geben Sie eine gültige Flugnummer ein, zum Beispiel QF549.' },
+            INVALID_DATE: { title: 'Flugdatum prüfen', message: 'Wählen Sie ein gültiges, bevorstehendes Flugdatum.' },
+            DATE_PAST: { title: 'Dieses Flugdatum liegt in der Vergangenheit', message: 'Wählen Sie heute oder ein späteres Datum.' },
+            DATE_TOO_FAR: { title: 'Flugdatum liegt zu weit in der Zukunft', message: 'FlightAgent kann Flüge derzeit nur im unterstützten Zeitraum verfolgen.', note: `Wählen Sie ein Datum innerhalb der nächsten ${MAX_DAYS_AHEAD} Tage.` },
+            FLIGHT_NOT_FOUND: { title: 'Flug nicht gefunden', message: 'Für das gewählte Datum haben wir diesen Flug nicht gefunden. Prüfen Sie Flugnummer und Datum und versuchen Sie es erneut.', note: 'Flugpläne können sich ändern oder noch nicht veröffentlicht sein.' },
+            MULTIPLE_LEGS: { title: 'Flug auswählen', message: 'Diese Flugnummer hat an diesem Tag mehrere Strecken. Wählen Sie den Flug passend zu Ihrer Buchung.' },
+            INVALID_SEGMENT: { title: 'Flugauswahl geändert', message: 'Der gewählte Flug ist nicht mehr verfügbar. Suchen Sie erneut und wählen Sie Ihren Flug.' },
+            INVALID_PNR: { title: 'Buchungscode prüfen', message: 'Ein Buchungscode (PNR) hat 5 bis 8 Buchstaben und Ziffern. Sie können das Feld auch leer lassen.' },
+            RATE_LIMITED: { title: 'Zu viele Suchanfragen', message: 'Sie haben kurz hintereinander mehrere Flüge gesucht. Bitte warten Sie einen Moment.' },
+            PROVIDER_UNAVAILABLE: { title: 'Flug derzeit nicht prüfbar', message: 'Unser Flugdatenanbieter ist vorübergehend nicht erreichbar. Bitte versuchen Sie es gleich erneut.' },
+            NETWORK_ERROR: { title: 'Verbindungsproblem', message: 'Wir konnten FlightAgent nicht erreichen. Prüfen Sie Ihre Verbindung.' },
+            SAVE_FAILED: { title: 'Reise konnte nicht hinzugefügt werden', message: 'Ihr Flug wurde gefunden, aber die Überwachung konnte nicht gestartet werden. Bitte erneut versuchen.' },
+        },
+        limitNote: 'Ihr kostenloser Tarif umfasst jeweils einen überwachten Flug.',
+        success: { title: 'Flugüberwachung aktiv', message: 'Wir überwachen diesen Flug auf wichtige Störungen und schreiben Ihnen bei wesentlichen Änderungen.', primary: 'Überwachten Flug ansehen', secondary: 'Zurück zu den Buchungen' },
+    },
+} satisfies Record<string, { errors: Record<AddTripErrorCode, AddTripErrorCopy>; limitNote: string; success: Record<keyof typeof ADD_TRIP_SUCCESS, string> }>;
+
+export function addTripCopy(locale: string): { errors: Record<AddTripErrorCode, AddTripErrorCopy>; limitNote: string; success: Record<keyof typeof ADD_TRIP_SUCCESS, string> } {
+    return locale === 'tr' || locale === 'de'
+        ? TRANSLATED[locale]
+        : { errors: ADD_TRIP_ERRORS, limitNote: FREE_PLAN_LIMIT_NOTE, success: ADD_TRIP_SUCCESS };
+}
+
 export type LookupOutcome =
     | { kind: 'FOUND'; options: FlightLegOption[] }
     | { kind: 'ERROR'; code: AddTripErrorCode };

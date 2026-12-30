@@ -116,6 +116,8 @@ model NotificationPreference {
   gateAlerts           Boolean @default(true)
   // Cancellation emails even when disruption alerts are off. Opt-in.
   criticalAlerts       Boolean @default(false)
+  // Language of notification emails (en, tr, de). Null = not chosen yet (English).
+  language             String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

@@ -14,7 +14,8 @@ import { deliverEmail, type SendEmailResult } from '@/lib/email/deliver';
 export { deliverEmail };
 export type { SendEmailResult };
 
-type ClaimRuleType = 'COMPENSATION_CANCELLED' | 'COMPENSATION_DELAYED' | 'REFUND_AND_EXPENSES';
+import { emailCopy, type ClaimRuleType } from '@/lib/email/emailCopy';
+import { intlLocaleFor, type AppLocale } from '@/lib/i18n/appLocale';
 
 import { isRealEmailDeliveryAllowed } from '@/lib/email/deliveryPolicy';
 import { isProductionDeployment } from '@/lib/email/status';
@@ -44,6 +45,7 @@ export async function sendWelcomeEmail(
     token: string,
     flightNumber: string,
     redirectTo?: string,
+    locale: AppLocale = 'en',
 ): Promise<SendEmailResult> {
     const magicLink = buildLoginLink(token, redirectTo);
 
@@ -54,10 +56,10 @@ export async function sendWelcomeEmail(
         return { success: true, mocked: true, previewUrl: magicLink };
     }
 
-    const html = await render(WelcomeTripEmail({ flightNumber, magicLink }));
+    const html = await render(WelcomeTripEmail({ flightNumber, magicLink, locale }));
     const result = await deliverEmail('welcome', {
         to: email,
-        subject: `Confirm alerts for flight ${flightNumber}`,
+        subject: emailCopy(locale).welcome.subject(flightNumber),
         html,
     });
     return { ...result, previewUrl: magicLink };
@@ -82,22 +84,19 @@ export async function renderDisruptionAlert(
     flightNumber: string,
     claimLink: string,
     claimRuleType?: ClaimRuleType,
+    locale: AppLocale = 'en',
 ): Promise<{ subject: string; html: string }> {
-    const html = await render(DisruptionAlertEmail({ flightNumber, claimLink, claimRuleType }));
+    const html = await render(DisruptionAlertEmail({ flightNumber, claimLink, claimRuleType, locale }));
 
-    const subjectMap: Record<ClaimRuleType, string> = {
-        COMPENSATION_CANCELLED: `Your flight ${flightNumber} was cancelled — check your rights`,
-        COMPENSATION_DELAYED:   `Major delay on flight ${flightNumber} — check your rights`,
-        REFUND_AND_EXPENSES:    `Flight ${flightNumber} disrupted — refund options available`,
-    };
-    const subject = claimRuleType ? subjectMap[claimRuleType] : `Urgent: Flight ${flightNumber} disruption detected`;
+    const c = emailCopy(locale).claim;
+    const subject = claimRuleType ? c.subject[claimRuleType](flightNumber) : c.defaultSubject(flightNumber);
 
     return { subject, html };
 }
 
 // Month-name date ("7 Oct 2026"); never a numeric format (Faz 2 rule).
-const formatFlightDate = (date: Date): string =>
-    new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);
+const formatFlightDate = (date: Date, locale: AppLocale): string =>
+    new Intl.DateTimeFormat(intlLocaleFor(locale), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);
 
 const escapeHtml = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!));
 
@@ -108,28 +107,25 @@ export async function sendFlightNotFoundEmail(
     flightNumber: string,
     flightDate: Date,
     tripId: string,
+    locale: AppLocale = 'en',
 ): Promise<SendEmailResult> {
-    const dateText = formatFlightDate(flightDate);
-    const subject = `We couldn't find flight ${flightNumber} on ${dateText}`;
+    const dateText = formatFlightDate(flightDate, locale);
+    const c = emailCopy(locale).notFound;
+    const subject = c.subject(flightNumber, dateText);
 
     if (!isProduction()) {
         console.log(`[Email] DEV MODE — would send flight-not-found email to ${email} for ${flightNumber} on ${dateText} (trip ${tripId})`);
         return { success: true, mocked: true };
     }
-    const homeLink = appUrl('/');
+    const homeLink = appUrl(locale === 'en' ? '/' : `/${locale}`);
 
-    const f = escapeHtml(flightNumber);
-    const d = escapeHtml(dateText);
+    const body = c.body(flightNumber, dateText);
     const html = [
-        `<p>We couldn't find flight <strong>${f}</strong> on <strong>${d}</strong> in our flight data, so we are not monitoring it and won't send alerts for it.</p>`,
-        '<p>Please check the flight number and date on your booking confirmation. If something was mistyped, you can add the flight again:</p>',
+        `<p>${escapeHtml(body)}</p>`,
+        `<p>${escapeHtml(c.check)}</p>`,
         `<p><a href="${homeLink}">${homeLink}</a></p>`,
     ].join('');
-    const text = [
-        `We couldn't find flight ${flightNumber} on ${dateText} in our flight data, so we are not monitoring it and won't send alerts for it.`,
-        'Please check the flight number and date on your booking confirmation. If something was mistyped, you can add the flight again:',
-        homeLink,
-    ].join('\n\n');
+    const text = [body, c.check, homeLink].join('\n\n');
 
     return deliverEmail('flight-not-found', { to: email, subject, html, text });
 }
@@ -139,6 +135,7 @@ export async function sendDisruptionAlert(
     tripId: string,
     flightNumber: string,
     claimRuleType?: ClaimRuleType,
+    locale: AppLocale = 'en',
 ): Promise<SendEmailResult> {
     const claimLink = buildClaimLink(tripId);
 
@@ -149,7 +146,7 @@ export async function sendDisruptionAlert(
         return { success: true, mocked: true, previewUrl: claimLink };
     }
 
-    const { subject, html } = await renderDisruptionAlert(flightNumber, claimLink, claimRuleType);
+    const { subject, html } = await renderDisruptionAlert(flightNumber, claimLink, claimRuleType, locale);
     const result = await deliverEmail('disruption-alert', { to: email, subject, html });
     return { ...result, previewUrl: claimLink };
 }
