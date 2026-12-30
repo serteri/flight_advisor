@@ -91,6 +91,12 @@ async function maybeAlertAdmin(status: QuotaStatus): Promise<void> {
     const threshold = reachedThreshold(status.ratio);
     if (threshold === 0) return;
 
+    const before = await prisma.apiQuotaState.findUnique({
+        where: { provider_period: { provider: PROVIDER, period: status.period } },
+        select: { lastAlertThreshold: true },
+    });
+    const claimedFrom = before?.lastAlertThreshold ?? 0;
+
     const claimed = await prisma.apiQuotaState.updateMany({
         where: { provider: PROVIDER, period: status.period, lastAlertThreshold: { lt: threshold } },
         data: { lastAlertThreshold: threshold },
@@ -132,5 +138,9 @@ async function maybeAlertAdmin(status: QuotaStatus): Promise<void> {
     });
     if (!result.success) {
         console.error(`[Quota] Failed to email threshold alert: ${result.error}`);
+        await prisma.apiQuotaState.updateMany({
+            where: { provider: PROVIDER, period: status.period, lastAlertThreshold: threshold },
+            data: { lastAlertThreshold: claimedFrom },
+        });
     }
 }

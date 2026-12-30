@@ -7,7 +7,7 @@ import { DEFAULT_GUARDIAN_PREFERENCES } from '@/lib/guardian/notificationPolicy'
 // Guardian alert preferences. Every field here is read by the Guardian notifier
 // (services/notifications/guardianNotifier.ts); legacy price fields are not exposed
 // or modified by this API.
-const GUARDIAN_FIELDS = ['disruptionAlerts', 'scheduleChangeAlerts', 'gateAlerts'] as const;
+const GUARDIAN_FIELDS = ['disruptionAlerts', 'scheduleChangeAlerts', 'gateAlerts', 'criticalAlerts'] as const;
 
 const resolveSessionUserId = async () => {
   const session = await auth();
@@ -23,7 +23,7 @@ const resolveSessionUserId = async () => {
   return user?.id || null;
 };
 
-const select = { disruptionAlerts: true, scheduleChangeAlerts: true, gateAlerts: true } as const;
+const select = { disruptionAlerts: true, scheduleChangeAlerts: true, gateAlerts: true, criticalAlerts: true } as const;
 
 export async function GET() {
   try {

@@ -42,6 +42,7 @@ type GuardianPreferences = {
     disruptionAlerts: boolean;
     scheduleChangeAlerts: boolean;
     gateAlerts: boolean;
+    criticalAlerts: boolean;
 };
 
 const toPlanLabel = (plan?: string): 'Free' | 'Basic' | 'Pro' => {
@@ -74,6 +75,7 @@ export default function SettingsPage() {
     const [disruptionAlerts, setDisruptionAlerts] = useState(true);
     const [scheduleChangeAlerts, setScheduleChangeAlerts] = useState(true);
     const [gateAlerts, setGateAlerts] = useState(true);
+    const [criticalAlerts, setCriticalAlerts] = useState(false);
     const [preferencesLoaded, setPreferencesLoaded] = useState(false);
     const [savingPreferences, setSavingPreferences] = useState(false);
 
@@ -118,6 +120,7 @@ export default function SettingsPage() {
                         setDisruptionAlerts(prefData.disruptionAlerts !== false);
                         setScheduleChangeAlerts(prefData.scheduleChangeAlerts !== false);
                         setGateAlerts(prefData.gateAlerts !== false);
+                        setCriticalAlerts(prefData.criticalAlerts === true);
                         setPreferencesLoaded(true);
                     }
                 }
@@ -173,7 +176,7 @@ export default function SettingsPage() {
             const res = await fetch('/api/user/preferences', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ disruptionAlerts, scheduleChangeAlerts, gateAlerts }),
+                body: JSON.stringify({ disruptionAlerts, scheduleChangeAlerts, gateAlerts, criticalAlerts }),
             });
             if (!res.ok) throw new Error('save failed');
             toast.success(tv('settingsNotifications.saved'));
@@ -330,6 +333,7 @@ export default function SettingsPage() {
                                     ['disruption', disruptionAlerts, setDisruptionAlerts],
                                     ['schedule', scheduleChangeAlerts, setScheduleChangeAlerts],
                                     ['gate', gateAlerts, setGateAlerts],
+                                    ['critical', criticalAlerts, setCriticalAlerts],
                                 ] as const).map(([key, checked, setChecked]) => (
                                     <div key={key} className="flex items-center justify-between gap-4">
                                         <div>
@@ -339,7 +343,7 @@ export default function SettingsPage() {
                                         <Switch id={`pref-${key}`} checked={checked} disabled={!preferencesLoaded} onChange={(e) => setChecked(e.target.checked)} />
                                     </div>
                                 ))}
-                                {!disruptionAlerts && (
+                                {!disruptionAlerts && !criticalAlerts && (
                                     <p role="status" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
                                         {tv('settingsNotifications.disruptionOffWarning')}
                                     </p>

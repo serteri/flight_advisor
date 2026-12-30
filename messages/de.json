@@ -1412,7 +1412,11 @@
       "save": "Einstellungen speichern",
       "saved": "Einstellungen gespeichert",
       "saveFailed": "Einstellungen konnten nicht gespeichert werden. Bitte erneut versuchen.",
-      "loadFailed": "Ihre Benachrichtigungseinstellungen konnten nicht geladen werden. Laden Sie die Seite neu."
+      "loadFailed": "Ihre Benachrichtigungseinstellungen konnten nicht geladen werden. Laden Sie die Seite neu.",
+      "critical": {
+        "title": "Kritische Annullierungsmeldungen",
+        "desc": "Auch bei deaktivierten Störungsmeldungen per E-Mail über Annullierungen informieren."
+      }
     },
     "whatChanged": {
       "title": "Was hat sich geändert?",
@@ -1440,5 +1444,20 @@
       "arrTerminal": "Ankunftsterminal",
       "na": "Noch nicht verfügbar"
     }
+  },
+  "TripLegs": {
+    "title": "Flüge dieser Reise",
+    "addHint": "Anschluss- oder Rückflug in Reisereihenfolge hinzufügen.",
+    "flightNumber": "Flugnummer",
+    "date": "Abflugdatum",
+    "find": "Flug suchen",
+    "add": "Hinzufügen",
+    "remove": "Entfernen",
+    "onTime": "Bei letzter Prüfung pünktlich",
+    "delayed": "{minutes} Min. verspätet",
+    "cancelled": "Annulliert",
+    "notChecked": "Noch nicht geprüft",
+    "notFound": "Flug nicht gefunden. Bitte Nummer und Datum prüfen.",
+    "failed": "Etwas ist schiefgelaufen. Bitte erneut versuchen."
   }
 }

@@ -232,7 +232,7 @@ test('notifier records a preference suppression as skipped and never dispatches 
 test('settings load and save exactly the enforced preferences', () => {
     const settings = read('app/[locale]/dashboard/settings/page.tsx');
     assert.match(settings, /fetch\('\/api\/user\/preferences', \{ method: 'GET' \}\)/);
-    assert.match(settings, /JSON\.stringify\(\{ disruptionAlerts, scheduleChangeAlerts, gateAlerts \}\)/);
+    assert.match(settings, /JSON\.stringify\(\{ disruptionAlerts, scheduleChangeAlerts, gateAlerts, criticalAlerts \}\)/);
     assert.match(settings, /disruptionOffWarning/);
     assert.doesNotMatch(settings, /priceDropAlerts|weeklySummary|compensationAlerts/);
     const api = read('app/api/user/preferences/route.ts');

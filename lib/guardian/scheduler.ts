@@ -62,7 +62,7 @@ export async function scheduleTripChecks(tripId: string, checks: PlannedCheck[])
 
     for (const check of checks) {
         const row = await prisma.scheduledTripCheck.create({
-            data: { tripId, kind: check.kind, runAt: check.runAt },
+            data: { tripId, kind: check.kind, runAt: check.runAt, ...(check.segmentId ? { segmentId: check.segmentId } : {}) },
         });
 
         const decision = publishDecision({ publishAllowed: isQStashPublishAllowed(), hasToken: Boolean(client) });
@@ -102,7 +102,9 @@ export async function scheduleTripChecks(tripId: string, checks: PlannedCheck[])
 // and in the database. Returns how many rows were cancelled.
 export async function cancelPendingChecks(
     tripId: string,
-    options: { kinds?: string[]; excludeCheckId?: string } = {},
+    // `segment` limits the cancellation to one flight; rows without a segment
+    // belong to the first one.
+    options: { kinds?: string[]; excludeCheckId?: string; segment?: { id: string; isFirst: boolean } } = {},
 ): Promise<number> {
     const pending = await prisma.scheduledTripCheck.findMany({
         where: {
@@ -110,6 +112,9 @@ export async function cancelPendingChecks(
             status: 'SCHEDULED',
             ...(options.kinds ? { kind: { in: options.kinds } } : {}),
             ...(options.excludeCheckId ? { id: { not: options.excludeCheckId } } : {}),
+            ...(options.segment
+                ? { OR: [{ segmentId: options.segment.id }, ...(options.segment.isFirst ? [{ segmentId: null }] : [])] }
+                : {}),
         },
     });
 

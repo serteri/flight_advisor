@@ -1412,7 +1412,11 @@
       "save": "Save preferences",
       "saved": "Preferences saved",
       "saveFailed": "Could not save preferences. Please try again.",
-      "loadFailed": "Could not load your alert preferences. Refresh the page to try again."
+      "loadFailed": "Could not load your alert preferences. Refresh the page to try again.",
+      "critical": {
+        "title": "Critical cancellation alerts",
+        "desc": "Email me about cancellations even when disruption alerts are off."
+      }
     },
     "whatChanged": {
       "title": "What changed",
@@ -1440,5 +1444,20 @@
       "arrTerminal": "Arrival terminal",
       "na": "Not available yet"
     }
+  },
+  "TripLegs": {
+    "title": "Flights in this trip",
+    "addHint": "Add a connecting or return flight, in travel order.",
+    "flightNumber": "Flight number",
+    "date": "Departure date",
+    "find": "Find flight",
+    "add": "Add",
+    "remove": "Remove",
+    "onTime": "On time at last check",
+    "delayed": "Delayed {minutes} min",
+    "cancelled": "Cancelled",
+    "notChecked": "Not checked yet",
+    "notFound": "Flight not found. Check the number and date.",
+    "failed": "Something went wrong. Try again."
   }
 }

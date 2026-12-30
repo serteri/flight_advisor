@@ -419,7 +419,7 @@ export async function notifyGuardianEvent(event: GuardianEvent, user: User | nul
 
     // A disabled category is a deliberate user choice: record it as SKIPPED (final, never retried).
     const preferences = await loadGuardianPreferences(user.id);
-    if (!isCategoryEnabled(decision.category, preferences)) {
+    if (!isCategoryEnabled(decision.category, preferences, { cancellation: decision.facts.kind === 'CANCELLATION' })) {
         console.log(`[NOTIFIER] ${event.type} (trip ${event.tripId}) not sent: ${PREFERENCE_SUPPRESSED_REASON} (${decision.category})`);
         await persistSkippedDelivery(eventId, event.tripId, 'EMAIL', PREFERENCE_SUPPRESSED_REASON);
         if (event.alertEventId) {

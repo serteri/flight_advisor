@@ -114,6 +114,8 @@ model NotificationPreference {
   // Guardian: enforced by the notifier (delay/cancellation = disruptionAlerts).
   scheduleChangeAlerts Boolean @default(true)
   gateAlerts           Boolean @default(true)
+  // Cancellation emails even when disruption alerts are off. Opt-in.
+  criticalAlerts       Boolean @default(false)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -697,6 +699,9 @@ model FlightSegment {
   actualDepartureUtc            DateTime?
   actualArrivalUtc              DateTime?
 
+  // Monitoring state of this flight when the trip has several (the first uses TripSnapshot).
+  monitorState  Json?
+
   // Aircraft Details
   aircraftType  String?  // "77W"
 
@@ -1166,6 +1171,7 @@ model DisruptionPlaybook {
 model ScheduledTripCheck {
   id          String   @id @default(cuid())
   tripId      String
+  segmentId   String?  // flight this check is for; null = the first (or a trip-wide COMPLETE)
   kind        String   // DEP_MINUS_24H | DEP_MINUS_3H | DEP | ARR_PLUS_1H | ARR_PLUS_4H | EXTRA_ARR_PLUS_1H | COMPLETE
   runAt       DateTime
   messageId   String?  // QStash message id (null when publishing failed or in dev)

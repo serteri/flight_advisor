@@ -1412,7 +1412,11 @@
       "save": "Tercihleri kaydet",
       "saved": "Tercihler kaydedildi",
       "saveFailed": "Tercihler kaydedilemedi. Lütfen tekrar deneyin.",
-      "loadFailed": "Uyarı tercihleriniz yüklenemedi. Tekrar denemek için sayfayı yenileyin."
+      "loadFailed": "Uyarı tercihleriniz yüklenemedi. Tekrar denemek için sayfayı yenileyin.",
+      "critical": {
+        "title": "Kritik iptal uyarıları",
+        "desc": "Aksaklık uyarıları kapalıyken bile uçuş iptallerini e-postayla bildir."
+      }
     },
     "whatChanged": {
       "title": "Ne değişti?",
@@ -1440,5 +1444,20 @@
       "arrTerminal": "Varış terminali",
       "na": "Henüz mevcut değil"
     }
+  },
+  "TripLegs": {
+    "title": "Bu seyahatteki uçuşlar",
+    "addHint": "Aktarma veya dönüş uçuşunu seyahat sırasına göre ekleyin.",
+    "flightNumber": "Uçuş numarası",
+    "date": "Kalkış tarihi",
+    "find": "Uçuşu bul",
+    "add": "Ekle",
+    "remove": "Kaldır",
+    "onTime": "Son kontrolde zamanında",
+    "delayed": "{minutes} dk gecikmeli",
+    "cancelled": "İptal edildi",
+    "notChecked": "Henüz kontrol edilmedi",
+    "notFound": "Uçuş bulunamadı. Numarayı ve tarihi kontrol edin.",
+    "failed": "Bir sorun oluştu. Tekrar deneyin."
   }
 }

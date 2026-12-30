@@ -67,15 +67,22 @@ export interface GuardianPreferences {
     disruptionAlerts: boolean;
     scheduleChangeAlerts: boolean;
     gateAlerts: boolean;
+    /** Opt-in: cancellations are still sent when disruption alerts are off. */
+    criticalAlerts: boolean;
 }
 
 /** No stored row means every Guardian alert is on. */
-export const DEFAULT_GUARDIAN_PREFERENCES: GuardianPreferences = { disruptionAlerts: true, scheduleChangeAlerts: true, gateAlerts: true };
+export const DEFAULT_GUARDIAN_PREFERENCES: GuardianPreferences = { disruptionAlerts: true, scheduleChangeAlerts: true, gateAlerts: true, criticalAlerts: false };
 
 export const PREFERENCE_SUPPRESSED_REASON = 'User notification preference disabled';
 
-export function isCategoryEnabled(category: PreferenceCategory, prefs: Partial<GuardianPreferences> | null | undefined): boolean {
+export function isCategoryEnabled(
+    category: PreferenceCategory,
+    prefs: Partial<GuardianPreferences> | null | undefined,
+    options: { cancellation?: boolean } = {},
+): boolean {
     const p = { ...DEFAULT_GUARDIAN_PREFERENCES, ...(prefs ?? {}) };
+    if (options.cancellation && p.criticalAlerts === true) return true;
     switch (category) {
         case 'DISRUPTION': return p.disruptionAlerts !== false;
         case 'SCHEDULE': return p.scheduleChangeAlerts !== false;
@@ -146,8 +153,12 @@ export function factsFromEvent(event: PolicyEvent): ChangeFacts | null {
             if (minutes === null || minutes <= 0) return null;
             return { kind: 'DELAY', minutes, previousMinutes: previousMinutes(event.previous), ...(current.final === true ? { final: true } : {}) };
         }
-        case 'CANCELLED':
-            return { kind: 'CANCELLATION' };
+        case 'CANCELLED': {
+            const time = str(current.scheduledLocal);
+            const date = str(current.scheduledDate);
+            const scheduled = [date, time].filter(Boolean).join(' ');
+            return { kind: 'CANCELLATION', ...(scheduled ? { scheduled } : {}) };
+        }
         case 'GATE_CHANGE': {
             const previous = rec(event.previous);
             const sub = (event.subType ?? '').toLowerCase();
@@ -197,6 +208,8 @@ export function decideNotification(event: PolicyEvent, compensation?: Compensati
     const airline = airlineActions(flight.airlineCode);
     const described = describeChange(facts, flight);
     const guidance = actionGuidance(facts, airline.airlineName);
+    const onward = str(rec(event.current).onwardNote);
+    if (onward) { guidance.steps = [onward, ...guidance.steps]; guidance.required = true; }
     const subject = emailSubject(facts, flight);
     return {
         notify: true,
@@ -208,8 +221,8 @@ export function decideNotification(event: PolicyEvent, compensation?: Compensati
         subject,
         headline: described.headline,
         whatChanged: described.whatChanged,
-        before: described.before,
-        now: described.now,
+        before: facts.kind === 'CANCELLATION' && facts.scheduled ? `Scheduled to depart ${facts.scheduled}` : described.before,
+        now: facts.kind === 'CANCELLATION' ? described.now ?? 'Cancelled' : described.now,
         delta: described.delta,
         original: described.original ?? null,
         actionRequired: guidance.required,
@@ -227,6 +240,10 @@ export const escapeHtml = (value: string): string =>
 
 type Notify = Extract<NotificationDecision, { notify: true }>;
 
+const footer = (decision: Notify) => decision.facts.kind === 'CANCELLATION'
+    ? 'We have stopped checking this cancelled flight. Flight data comes from data providers and can differ from the airline\'s own announcements.'
+    : 'FlightAgent checks this flight at set points before departure and after arrival. Flight data comes from data providers and can differ from the airline\'s own announcements.';
+
 export function renderEmailText(decision: Notify, tripUrl: string): string {
     const route = routeLabel(decision.flight);
     const lines: string[] = [[flightLabel(decision.flight), route].filter(Boolean).join(' · '), '', decision.headline, ''];
@@ -239,7 +256,7 @@ export function renderEmailText(decision: Notify, tripUrl: string): string {
     if (decision.compensation) lines.push('', 'Possible compensation', decision.compensation);
     lines.push('', `View trip details: ${tripUrl}`);
     if (decision.airline.link) lines.push(`${decision.airline.link.label}: ${decision.airline.link.url}`);
-    lines.push('', 'FlightAgent continues to monitor this flight. Flight data comes from data providers and can differ from the airline\'s own announcements.');
+    lines.push('', footer(decision));
     return lines.join('\n');
 }
 
@@ -261,7 +278,7 @@ export function renderEmailHtml(decision: Notify, tripUrl: string): string {
 <ul style="margin:0 0 12px;padding-left:20px;font-size:15px;">${steps}</ul>
 ${decision.compensation ? `<h3 style="margin:16px 0 4px;font-size:15px;color:#0f172a;">Possible compensation</h3><p style="font-size:14px;margin:0 0 12px;">${e(decision.compensation)}</p>` : ''}
 <p style="margin:16px 0;"><a href="${e(tripUrl)}" style="display:inline-block;background:#0f172a;color:#fff;padding:10px 18px;border-radius:4px;text-decoration:none;">View trip details</a>${airlineLink}</p>
-<p style="font-size:12px;color:#94a3b8;margin:0;">FlightAgent continues to monitor this flight. Flight data comes from data providers and can differ from the airline's own announcements.</p>
+<p style="font-size:12px;color:#94a3b8;margin:0;">${e(footer(decision))}</p>
 </div>`;
 }
 

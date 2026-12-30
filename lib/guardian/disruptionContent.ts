@@ -54,7 +54,7 @@ export function isScheduleNews(totalShift: number, toldShift: number): boolean {
 
 export type ChangeFacts =
     | { kind: 'DELAY'; minutes: number; previousMinutes: number; final?: boolean }
-    | { kind: 'CANCELLATION' }
+    | { kind: 'CANCELLATION'; scheduled?: string | null }
     | { kind: 'GATE_CHANGE'; from: string | null; to: string | null; which: 'departure' | 'arrival'; hoursToDeparture: number | null }
     | { kind: 'TERMINAL_CHANGE'; from: string | null; to: string | null; which?: 'departure' | 'arrival'; hoursToDeparture: number | null }
     | {

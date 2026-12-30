@@ -3,6 +3,7 @@
 // One place that turns a stored trip into engine input, so the trip page, the
 // banner and the claim letter always show the same result.
 
+import { outboundJourney } from '@/lib/guardian/segments';
 import { evaluateCompensation, type CompensationInput, type CompensationResult } from './engine';
 
 export interface TripForCompensation {
@@ -18,7 +19,8 @@ export interface TripForCompensation {
 
 export function compensationInputFromTrip(trip: TripForCompensation): CompensationInput | null {
     const first = trip.segments[0];
-    const last = trip.segments[trip.segments.length - 1];
+    const journey = outboundJourney(trip.segments);
+    const last = journey[journey.length - 1];
     if (!first || !last) return null;
     const disruption = trip.snapshot?.status?.toUpperCase() === 'CANCELLED' ? 'CANCELLATION' : 'DELAY';
     return {
@@ -28,7 +30,9 @@ export function compensationInputFromTrip(trip: TripForCompensation): Compensati
         finalDestinationIata: last.destination,
         scheduledDepartureUtc: first.scheduledDepartureUtc?.toISOString() ?? null,
         // No snapshot yet = no arrival data: the engine returns NEEDS_INFO.
-        arrivalDelayMinutes: trip.snapshot ? (trip.snapshot.delayMinutes ?? null) : null,
+        // With a connection, the first flight's delay says nothing about the delay at the final
+        // destination, which is what counts: leave it unknown (NEEDS_INFO).
+        arrivalDelayMinutes: trip.snapshot && journey.length === 1 ? (trip.snapshot.delayMinutes ?? null) : null,
     };
 }
 

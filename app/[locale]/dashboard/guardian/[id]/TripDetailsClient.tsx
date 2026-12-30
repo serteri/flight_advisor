@@ -40,6 +40,7 @@ import {
 } from 'lucide-react';
 import { AIRLINE_CLAIM_PORTALS, getAirlineClaimUrl } from '@/lib/airlineClaimPortals';
 import { TripAuditLog } from '@/components/guardian/TripAuditLog';
+import { TripLegs } from '@/components/guardian/TripLegs';
 import { CompensationCard } from '@/components/guardian/CompensationCard';
 
 // Compensation engine result, computed on the server (same as the claim letter).
@@ -81,6 +82,7 @@ type TripDetailsClientProps = {
             scheduledDepartureLocal: string | null;
             scheduledArrivalLocal: string | null;
             cabinClass: string | null;
+            monitorState?: unknown;
         }>;
         alerts: Array<{
             id: string;
@@ -625,6 +627,9 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <div className="lg:col-span-2 space-y-6">
+                        {trip.segments.length > 0 && (
+                            <TripLegs tripId={trip.id} legs={trip.segments} firstState={trip.snapshot} canEdit={trip.status === 'ACTIVE'} />
+                        )}
                         <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
                             <div className="flex items-center gap-2">
                                 <Plane className="w-5 h-5 text-sky-600" />

@@ -1,3 +1,4 @@
+import { appUrl } from '@/lib/config/runtimeEnv';
 import { prisma } from '@/lib/prisma';
 import {
   recordDeliveryAttemptStart,
@@ -22,6 +23,21 @@ const toNotificationType = (eventType: string): NotificationPayload['type'] => {
   if (eventType.includes('SCHEDULE') || eventType.includes('TERMINAL')) return 'SCHEDULE_CHANGE';
   return 'DISRUPTION';
 };
+
+// A retried Guardian alert still has to name the flight, the route and what to do.
+async function retryContent(event: { sourceType: string; tripId: string | null; title: string; message: string; payload: unknown }) {
+  if (event.sourceType !== 'MONITORED_TRIP' || !event.tripId) return { title: event.title, message: event.message };
+  const segmentId = (event.payload as { segmentId?: string } | null)?.segmentId;
+  const segment = await prisma.flightSegment.findFirst({
+    where: { tripId: event.tripId, ...(segmentId ? { id: segmentId } : {}) },
+    orderBy: { segmentOrder: 'asc' },
+  });
+  const flight = segment ? `${segment.airlineCode}${segment.flightNumber} ${segment.origin}-${segment.destination}: ` : '';
+  return {
+    title: `${flight}${event.title}`,
+    message: `${flight}${event.message} Confirm the latest status with the airline. Trip details: ${appUrl(`/dashboard/guardian/${event.tripId}`)}`,
+  };
+}
 
 export async function processPendingAlertRetries(now = new Date(), take = 25) {
   const retryable = await prisma.alertNotificationDelivery.findMany({
@@ -51,7 +67,7 @@ export async function processPendingAlertRetries(now = new Date(), take = 25) {
     const category = delivery.alertEvent.sourceType === 'MONITORED_TRIP'
       ? preferenceCategoryForAlertType(delivery.alertEvent.eventType)
       : null;
-    if (category && user && !isCategoryEnabled(category, await loadGuardianPreferences(user.id))) {
+    if (category && user && !isCategoryEnabled(category, await loadGuardianPreferences(user.id), { cancellation: delivery.alertEvent.eventType === 'CANCELLATION_DETECTED' })) {
       await prisma.alertNotificationDelivery.update({
         where: { id: delivery.id },
         data: { status: 'SUPPRESSED', lastError: PREFERENCE_SUPPRESSED_REASON, nextRetryAt: null },
@@ -65,8 +81,7 @@ export async function processPendingAlertRetries(now = new Date(), take = 25) {
       if (!claimed) {
         continue;
       }
-      const title = delivery.alertEvent.title;
-      const message = `${delivery.alertEvent.message} Notification delivery retried.`;
+      const { title, message } = await retryContent(delivery.alertEvent);
 
       let result: { success: boolean; id?: string; providerMessageId?: string; error?: string };
 

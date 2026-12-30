@@ -10,7 +10,7 @@ export async function loadGuardianPreferences(userId: string): Promise<GuardianP
     try {
         const row = await prisma.notificationPreference.findUnique({
             where: { userId },
-            select: { disruptionAlerts: true, scheduleChangeAlerts: true, gateAlerts: true },
+            select: { disruptionAlerts: true, scheduleChangeAlerts: true, gateAlerts: true, criticalAlerts: true },
         });
         return row ? { ...DEFAULT_GUARDIAN_PREFERENCES, ...row } : DEFAULT_GUARDIAN_PREFERENCES;
     } catch (error) {
