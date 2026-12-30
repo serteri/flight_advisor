@@ -7,6 +7,7 @@ import SessionProvider from "@/components/SessionProvider";
 import BuyNowVariantBootstrap from '@/components/experiment/BuyNowVariantBootstrap';
 import { AnalyticsProvider } from "@/components/analytics/AnalyticsProvider";
 import Footer from "@/components/Footer";
+import HideOnOpsRoutes, { HideOnSecretUrls } from "@/components/ops/HideOnOpsRoutes";
 import { assertRequiredRuntimeEnv } from "@/lib/config/runtimeEnv";
 import "../globals.css";
 import { GA_MEASUREMENT_ID } from "@/lib/analytics/ga";
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
         default: "FlightAgent — Flight Monitoring & EU261 Compensation",
         template: "%s | FlightAgent",
     },
-    description: "Monitor your flights, get disruption alerts, and generate EU261 compensation claims automatically.",
+    description: "Get email alerts when a booked flight is delayed or cancelled, and check EU261 and UK261 compensation eligibility.",
 };
 
 export function generateStaticParams() {
@@ -63,23 +64,27 @@ export default async function RootLayout({
                     wait_for_update:      500,
                   });
 
-                  gtag('config', '${GA_ID}');
+                  // Driver links and the sign-in confirm page carry a secret in the
+                  // URL: never report them.
+                  if (location.pathname.indexOf('/ops/share/') === -1 && location.pathname.indexOf('/confirm-login') === -1) {
+                    gtag('config', '${GA_ID}');
+                  }
                 `}
             </Script>
 
             <body className="antialiased bg-[#fafafa] text-slate-900" suppressHydrationWarning>
                 <SessionProvider>
                     <NextIntlClientProvider messages={messages}>
-                        <BuyNowVariantBootstrap />
+                        <HideOnSecretUrls><BuyNowVariantBootstrap /></HideOnSecretUrls>
                         <div className="flex min-h-screen flex-col">
                             <div className="flex-1">{children}</div>
-                            <Footer />
+                            <HideOnOpsRoutes><Footer /></HideOnOpsRoutes>
                         </div>
                     </NextIntlClientProvider>
                 </SessionProvider>
 
                 {/* Restores prior consent + shows banner for first-time visitors */}
-                <AnalyticsProvider />
+                <HideOnSecretUrls><AnalyticsProvider /></HideOnSecretUrls>
             </body>
         </html>
     );

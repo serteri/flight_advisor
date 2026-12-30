@@ -52,6 +52,8 @@ export default function PricingPage() {
                     <p className="mt-3 text-slate-600">{t('subtitle')}</p>
                 </div>
 
+                <p className="mb-6 text-center text-sm text-slate-500">{t('firstFlightOnly')}</p>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="rounded-3xl border-2 border-slate-200 bg-white p-6 md:p-7 shadow-lg">
                         <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700 mb-4">

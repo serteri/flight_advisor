@@ -164,7 +164,9 @@ export async function deliverEmail(
     label: string,
     message: EmailMessage,
     // Only scripts/send-test-alert.ts sets this: an explicit, manual real send.
-    options: { bypassDeliveryPolicy?: boolean } = {},
+    // omitLegalFooter: for mail that is not about passenger compensation (the B2B ops alerts).
+    // Default off: every consumer email keeps its notice.
+    options: { bypassDeliveryPolicy?: boolean; omitLegalFooter?: boolean } = {},
 ): Promise<SendEmailResult> {
     if (!options.bypassDeliveryPolicy && !isRealEmailDeliveryAllowed()) {
         if (isProductionDeployment()) {
@@ -185,7 +187,7 @@ export async function deliverEmail(
 
     try {
         const provider = getEmailProvider();
-        const { html, text } = withLegalFooter({ html: message.html, text: message.text });
+        const { html, text } = options.omitLegalFooter ? { html: message.html, text: message.text } : withLegalFooter({ html: message.html, text: message.text });
         const body: AdapterBody = {
             to: message.to,
             subject: message.subject,

@@ -9,6 +9,7 @@ import { NextResponse } from 'next/server';
 import { isQStashAuthorized } from '@/lib/guardian/qstashAuth';
 import { publishDueScheduledChecks } from '@/lib/guardian/scheduler';
 import { recordPublishDueRun } from '@/lib/guardian/opsState';
+import { ensureActiveTripsScheduled } from '@/lib/guardian/ensureScheduled';
 import { assertRequiredRuntimeEnv } from '@/lib/config/runtimeEnv';
 
 export const dynamic = 'force-dynamic';
@@ -21,6 +22,8 @@ export async function POST(request: Request) {
 
     try {
         assertRequiredRuntimeEnv('publish-due');
+        // A repair failure must not stop the normal publish run.
+        await ensureActiveTripsScheduled().catch((error) => console.error('[PublishDue] ensure-scheduled failed:', error));
         const summary = await publishDueScheduledChecks();
         console.log('[PublishDue] run complete', summary);
         if (!('skipped' in summary)) await recordPublishDueRun(summary);

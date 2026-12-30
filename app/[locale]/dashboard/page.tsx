@@ -1,3 +1,4 @@
+import { isPaidCheckoutEnabled } from '@/lib/featureFlags';
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -27,8 +28,8 @@ export default async function DashboardPage({
         },
     });
 
-    if (!dbUser?.isPremium && (planParam === 'PRO' || planParam === 'ELITE')) {
-        redirect(`/api/checkout?plan=${planParam}&billingCycle=${cycleParam}&trial=${trialParam ? 'true' : 'false'}`);
+    if (isPaidCheckoutEnabled() && !dbUser?.isPremium && (planParam === 'PRO' || planParam === 'ELITE')) {
+        redirect(`/api/stripe/checkout?plan=${planParam}&billingCycle=${cycleParam}&trial=${trialParam ? 'true' : 'false'}`);
     }
 
     // 1. CLEANUP: Günü geçmiş uçuşları otomatik olarak EXPIRED yap

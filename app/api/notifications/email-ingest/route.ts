@@ -1,7 +1,4 @@
-import { NextRequest } from 'next/server';
+// Retired: alias of the retired email-ingest webhook.
+import { retiredRoute } from '@/lib/http/retired';
 
-import { POST as webhookEmailIngestPost } from '@/app/api/webhooks/email-ingest/route';
-
-export async function POST(request: NextRequest) {
-    return webhookEmailIngestPost(request);
-}
+export const POST = retiredRoute('/api/notifications/email-ingest');

@@ -39,9 +39,9 @@ const LONG_FORM_READ_TIME: Record<BlogLocale, string> = {
 
 const LONG_FORM_SHARED_APPENDIX: Record<BlogLocale, string> = {
         en: `
-                <h2>Decision and Protection Framework: How FlightAgent.io Evaluates Real Route Quality</h2>
-                <p>Every long-haul itinerary should be judged as an operational system, not a ticket screenshot. FlightAgent.io uses a Decision and Protection lens to score value and survivability together. Price can be excellent and still fail the trip if transfer architecture is fragile, baggage flow is uncertain, or disruption recovery options are weak.</p>
-                <p>The Master Scoring Engine compares route burden, transfer pressure, ticket structure, and expected recoverability under irregular operations. This means a fare can be downgraded even when it is cheap if it carries outsized execution risk. This is especially important on Australia-Europe corridors where one weak handoff can invalidate the entire chain.</p>
+                <h2>A Framework for Judging Real Route Quality</h2>
+                <p>Every long-haul itinerary should be judged as an operational system, not a ticket screenshot. Price can be excellent and still fail the trip if transfer architecture is fragile, baggage flow is uncertain, or disruption recovery options are weak.</p>
+                <p>Compare route burden, transfer pressure, ticket structure, and expected recoverability under irregular operations. A cheap fare deserves a lower ranking if it carries outsized execution risk. This is especially important on Australia-Europe corridors where one weak handoff can invalidate the entire chain.</p>
 
                 <h3>MCT and Practical Buffer Engineering</h3>
                 <p>Minimum Connection Time, or MCT, is a legal threshold, not a comfort threshold. Practical planning should account for gate distance, security queue variability, terminal transfers, and inbound delay distribution. For many travelers, effective buffers are materially higher than published MCT.</p>
@@ -64,8 +64,8 @@ const LONG_FORM_SHARED_APPENDIX: Record<BlogLocale, string> = {
                         <li>Document when and how re-accommodation was offered.</li>
                 </ul>
 
-                <h3>Guardian Worker and Disruption Hunter in Operational Practice</h3>
-                <p>Guardian Worker continuously monitors watched itineraries and booked trips for schedule drift, delay pattern emergence, and connection pressure changes. Disruption Hunter scans for early signs of cascading impact and highlights when action windows are opening.</p>
+                <h3>Monitoring After Booking</h3>
+                <p>FlightAgent can watch a booked flight: it checks the status at scheduled points around departure and arrival and emails you about delays and cancellations. Checks are periodic, not continuous, and currently cover only the first flight of a booking.</p>
                 <p>This matters because recovery quality is time sensitive. A traveler acting 4 hours earlier often has better rebooking options, lower fare shock, and less overnight spill risk. The system is designed to move you from reactive panic to proactive control.</p>
 
                 <h3>Actionable Pre-Departure Checklist</h3>
@@ -98,12 +98,12 @@ const LONG_FORM_SHARED_APPENDIX: Record<BlogLocale, string> = {
                 <p>Prepared documentation reduces reaction time when minutes matter. The goal is to remove decision friction, not to add admin burden. Good preparation usually takes less than twenty minutes and can save several hours during disruption days.</p>
 
                 <h2>Final Playbook Principle</h2>
-                <p>Winning itineraries are not simply cheaper; they are executable under stress. The Decision and Protection model at FlightAgent.io helps you choose routes that can survive real-world turbulence, not just look good in a search result. Use Master Scoring Engine for route qualification, Guardian Worker for monitoring continuity, and Disruption Hunter for early intervention.</p>
+                <p>Winning itineraries are not simply cheaper; they are executable under stress. Choose routes that can survive real-world disruption, not just look good in a search result. FlightAgent can watch a booked flight: it checks the status at scheduled points around departure and arrival and emails you about delays and cancellations. Checks are periodic, not continuous, and currently cover only the first flight of a booking.</p>
         `,
         tr: `
-                <h2>Decision and Protection Cercevesi: FlightAgent.io Rota Kalitesini Nasil Olcer?</h2>
-                <p>Uzun hat ucuslari ekran goruntusundeki fiyata bakarak degil, operasyonel butunluk mantigi ile degerlendirilmelidir. FlightAgent.io, maliyet ve tasinabilirlik dengesini ayni anda puanlar. Bilet ucuz olabilir ama baglanti yapisi kirilgansa, bagaj akisi belirsizse veya aksaklik toparlanmasi zayifsa toplam deger duser.</p>
-                <p>Master Scoring Engine, rota yukunu, aktarma stresini, bilet yapisini ve kriz aninda toparlanma olasiligini birlikte analiz eder. Bu sayede yalnizca fiyat odakli karar yerine, gercek hayatta calisacak bir karar modeli kurulur.</p>
+                <h2>Rota Kalitesini Degerlendirme Cercevesi</h2>
+                <p>Uzun hat ucuslari ekran goruntusundeki fiyata bakarak degil, operasyonel butunluk mantigi ile degerlendirilmelidir. Bilet ucuz olabilir ama baglanti yapisi kirilgansa, bagaj akisi belirsizse veya aksaklik toparlanmasi zayifsa toplam deger duser.</p>
+                <p>Iyi bir degerlendirme rota yukunu, aktarma stresini, bilet yapisini ve kriz aninda toparlanma olasiligini birlikte analiz eder. Bu sayede yalnizca fiyat odakli karar yerine, gercek hayatta calisacak bir karar modeli kurulur.</p>
 
                 <h3>MCT ve Pratik Tampon Muhendisligi</h3>
                 <p>MCT yasal alt sinirdir; konforlu ve guvenli aktarma icin tek basina yeterli degildir. Kapi mesafesi, guvenlik kuyrugu, terminal gecisi ve gecikme dagilimi gibi degiskenler tampon ihtiyacini artirir.</p>
@@ -126,8 +126,8 @@ const LONG_FORM_SHARED_APPENDIX: Record<BlogLocale, string> = {
                         <li>Yeniden rezerve teklifinin zamani ve icerigini not edin.</li>
                 </ul>
 
-                <h3>Guardian Worker ve Disruption Hunter Pratikte Nasil Calisir?</h3>
-                <p>Guardian Worker, izlenen rota ve rezervasyonlarda saat kaymasi, gecikme paterni ve baglanti baskisini duzenli takip eder. Disruption Hunter, zincirleme etki olusturabilecek erken sinyalleri yakalar ve aksiyon penceresini one ceker.</p>
+                <h3>Rezervasyon Sonrasi Takip</h3>
+                <p>FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir ve su an yalnizca rezervasyonun ilk ucusunu kapsar.</p>
                 <p>Uzun hat krizlerinde erken karar, daha iyi koltuk bulunabilirligi, daha dusuk kurtarma maliyeti ve daha az geceleme riski demektir. Bu sistemin amaci, havaalaninda panik yerine planli hamle yapmanizi saglamaktir.</p>
 
                 <h3>Kalkis Oncesi Uygulanabilir Kontrol Listesi</h3>
@@ -160,12 +160,12 @@ const LONG_FORM_SHARED_APPENDIX: Record<BlogLocale, string> = {
                 <p>Hazir dokumanlar kriz aninda karar suresini kisaltir. Amac daha cok burokrasi degil, daha az karar surtunmesidir. Yirmi dakikalik hazirlik, aksaklik gununde saatler kazandirabilir.</p>
 
                 <h2>Son Ilke</h2>
-                <p>Gercek deger sunan rota, sadece ucuz degil; stres altinda da calisabilir rotadir. FlightAgent.io Decision and Protection modelini kullanarak, Master Scoring Engine ile secim yapin, Guardian Worker ile izleyin, Disruption Hunter ile erken hamle alin.</p>
+                <p>Gercek deger sunan rota, sadece ucuz degil; stres altinda da calisabilir rotadir. FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir ve su an yalnizca rezervasyonun ilk ucusunu kapsar.</p>
         `,
         de: `
-                <h2>Decision und Protection Framework: Wie FlightAgent.io echte Routenqualitaet misst</h2>
-                <p>Langstrecken sollten nicht nur ueber den sichtbaren Ticketpreis bewertet werden. Entscheidend ist, ob die Verbindung unter realen Bedingungen stabil bleibt. FlightAgent.io kombiniert Preisbewertung mit operativer Belastbarkeit und macht damit Risiko transparent.</p>
-                <p>Die Master Scoring Engine bewertet Transferdruck, Ticketstruktur, Gepaeckfluss und Wiederherstellbarkeit bei Stoerungen in einem gemeinsamen Modell. So werden scheinbar guenstige, aber fragile Konstruktionen frueh erkannt.</p>
+                <h2>Ein Rahmen zur Bewertung echter Routenqualitaet</h2>
+                <p>Langstrecken sollten nicht nur ueber den sichtbaren Ticketpreis bewertet werden. Entscheidend ist, ob die Verbindung unter realen Bedingungen stabil bleibt.</p>
+                <p>Bewerten Sie Transferdruck, Ticketstruktur, Gepaeckfluss und Wiederherstellbarkeit bei Stoerungen gemeinsam. So werden scheinbar guenstige, aber fragile Konstruktionen frueh erkannt.</p>
 
                 <h3>MCT und praktisches Buffer-Design</h3>
                 <p>Minimum Connection Time ist ein rechtliches Minimum und kein Komfortniveau. In der Praxis wirken Gate-Distanz, Security-Last, Terminalwechsel und Inbound-Delay-Varianz direkt auf Anschlussrisiko.</p>
@@ -188,8 +188,8 @@ const LONG_FORM_SHARED_APPENDIX: Record<BlogLocale, string> = {
                         <li>Re-Accommodation-Angebote zeitlich protokollieren.</li>
                 </ul>
 
-                <h3>Guardian Worker und Disruption Hunter im Betrieb</h3>
-                <p>Guardian Worker verfolgt bei beobachteten Itineraries Zeitplandrift, Delay-Muster und Anschlussdruck. Disruption Hunter erkennt fruehe Kaskadensignale und verschiebt den Handlungszeitpunkt nach vorne.</p>
+                <h3>Beobachtung nach der Buchung</h3>
+                <p>FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend, und derzeit nur fuer den ersten Flug einer Buchung.</p>
                 <p>Fruehe Reaktion bedeutet haeufig bessere Umbuchungsoptionen, weniger Preisstress und geringere Overnight-Risiken. Ziel ist ein kontrollierter Prozess statt reaktiver Krisenmodus am Flughafen.</p>
 
                 <h3>Umsetzbare Pre-Departure Checkliste</h3>
@@ -222,7 +222,7 @@ const LONG_FORM_SHARED_APPENDIX: Record<BlogLocale, string> = {
                 <p>Saubere Vorbereitung senkt Reibung im kritischen Zeitfenster und erhoeht Handlungsfaehigkeit. Der Aufwand ist klein, der operative Nutzen im Stoerungsfall jedoch sehr hoch.</p>
 
                 <h2>Leitprinzip</h2>
-                <p>Die beste Verbindung ist nicht der billigste Screenshot, sondern die robusteste Option unter realem Stress. Nutze FlightAgent.io: Master Scoring Engine fuer Auswahl, Guardian Worker fuer Kontinuitaet, Disruption Hunter fuer fruehe Intervention.</p>
+                <p>Die beste Verbindung ist nicht der billigste Screenshot, sondern die robusteste Option unter realem Stress. FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend, und derzeit nur fuer den ersten Flug einer Buchung.</p>
         `,
 };
 
@@ -242,7 +242,7 @@ const LONG_FORM_TOPIC_APPENDIX: Record<BlogLocale, Record<string, string>> = {
                 'hidden-gems-turkey-australian-travelers': `
                         <h2>Gateway Risk and Recovery Map for Hidden Destinations</h2>
                         <p>Hidden-destination trips fail when gateway and ground transfer are not designed together. Use a two-layer model: long-haul reliability into Turkey and local transfer resilience to final town or peninsula.</p>
-                        <p>If your route requires late-night arrival plus long overland transfer, allocate recovery time and next-day flexibility. Guardian Worker monitoring becomes critical because a small schedule drift can break downstream ferry, shuttle, or hotel check-in windows.</p>
+                        <p>If your route requires late-night arrival plus long overland transfer, allocate recovery time and next-day flexibility. Checking your flight status becomes critical because a small schedule drift can break downstream ferry, shuttle, or hotel check-in windows.</p>
                         <h3>Action Plan</h3>
                         <ol>
                                 <li>Track at least two gateway airports in parallel.</li>
@@ -264,7 +264,7 @@ const LONG_FORM_TOPIC_APPENDIX: Record<BlogLocale, Record<string, string>> = {
                 'dalaman-vs-izmir-which-airport-for-turkey-coast': `
                         <h2>Airport Selection as a Full-Trip Optimization Problem</h2>
                         <p>Dalaman and Izmir should be compared as end-to-end systems, not airport labels. Add total transfer burden, missed-connection recovery, and hotel check-in timing to your evaluation.</p>
-                        <p>A modest fare premium can be rational if it removes a high-risk transfer chain. FlightAgent.io scoring helps avoid false savings by highlighting where route cleanliness improves practical arrival quality.</p>
+                        <p>A modest fare premium can be rational if it removes a high-risk transfer chain.</p>
                         <h3>Action Plan</h3>
                         <ol>
                                 <li>Model door-to-door duration, not airborne duration.</li>
@@ -321,7 +321,7 @@ const LONG_FORM_TOPIC_APPENDIX: Record<BlogLocale, Record<string, string>> = {
                 'dalaman-vs-izmir-which-airport-for-turkey-coast': `
                         <h2>Havalimani Secimini Tum Yolculuk Optimizasyonu Olarak Kurun</h2>
                         <p>Dalaman ve Izmir etiketi degil, kapidan otele toplam sistem olarak karsilastirilmalidir. Transfer yuku, kacirma riski ve check-in saat uyumu son karari belirler.</p>
-                        <p>Bir miktar daha pahali rota, kirilgan transfer zincirini kaldiriyorsa uzun vadede daha ucuz olabilir. FlightAgent.io puanlamasi, sahte tasarruflari erken asamada filtreler.</p>
+                        <p>Bir miktar daha pahali rota, kirilgan transfer zincirini kaldiriyorsa uzun vadede daha ucuz olabilir.</p>
                         <h3>Eylem Plani</h3>
                         <ol>
                                 <li>Havadaki sure degil, kapidan otele sureyi olcun.</li>
@@ -378,7 +378,7 @@ const LONG_FORM_TOPIC_APPENDIX: Record<BlogLocale, Record<string, string>> = {
                 'dalaman-vs-izmir-which-airport-for-turkey-coast': `
                         <h2>Airport-Wahl als End-to-End Optimierungsproblem</h2>
                         <p>Dalaman und Izmir sind keine reinen Flughafenlabels, sondern unterschiedliche Gesamtsysteme bis zur Unterkunft. Transferdauer, Anschlussbruchrisiko und Tageszeitwirkung muessen in einer gemeinsamen Entscheidungsmatrix liegen.</p>
-                        <p>Ein etwas hoeherer Flugpreis kann rational sein, wenn dadurch eine fragile Transferkette entfernt wird. Genau hier verhindert FlightAgent.io Scoring falsche Sparlogik.</p>
+                        <p>Ein etwas hoeherer Flugpreis kann rational sein, wenn dadurch eine fragile Transferkette entfernt wird.</p>
                         <h3>Action Plan</h3>
                         <ol>
                                 <li>Door-to-door Dauer statt nur Flugzeit vergleichen.</li>
@@ -461,7 +461,7 @@ const LONG_FORM_DEEP_DIVE_BOOST: Record<BlogLocale, string> = {
 
                 <h2>From Fare Shopping to Operational Control</h2>
                 <p>Der strategische Unterschied liegt im Fokus: nicht den billigsten Preis finden, sondern den besten kontrollierbaren Outcome sichern. Decision and Protection bedeutet, vor der Buchung Belastbarkeit zu bewerten und nach der Buchung aktiv zu steuern.</p>
-                <p>Genau dafuer ist die Kombination aus Master Scoring Engine, Guardian Worker und Disruption Hunter gedacht: zuerst sauber qualifizieren, dann kontinuierlich beobachten, anschliessend bei fruehen Risiken gezielt intervenieren.</p>
+                <p>FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend, und derzeit nur fuer den ersten Flug einer Buchung.</p>
         `,
 };
 
@@ -521,7 +521,7 @@ const LONG_FORM_FAQ: Record<BlogLocale, Array<{ question: string; answer: string
                 },
                 {
                         question: 'How does FlightAgent.io support decisions after booking?',
-                        answer: 'Master Scoring Engine qualifies route strength, Guardian Worker monitors schedule-risk drift, and Disruption Hunter surfaces early intervention windows before irregular operations escalate.'
+                        answer: 'FlightAgent can watch a booked flight: it checks the status at scheduled points around departure and arrival and emails you about delays and cancellations. Checks are periodic, not continuous, and currently cover only the first flight of a booking.'
                 }
         ],
         tr: [
@@ -535,7 +535,7 @@ const LONG_FORM_FAQ: Record<BlogLocale, Array<{ question: string; answer: string
                 },
                 {
                         question: 'FlightAgent.io rezervasyon sonrasinda nasil destek verir?',
-                        answer: 'Master Scoring Engine rota kalitesini olcer, Guardian Worker risk kaymasini izler, Disruption Hunter erken aksiyon pencerelerini ortaya cikarir.'
+                        answer: 'FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir ve su an yalnizca rezervasyonun ilk ucusunu kapsar.'
                 }
         ],
         de: [
@@ -549,7 +549,7 @@ const LONG_FORM_FAQ: Record<BlogLocale, Array<{ question: string; answer: string
                 },
                 {
                         question: 'Wie hilft FlightAgent.io nach der Buchung?',
-                        answer: 'Master Scoring Engine bewertet Route, Guardian Worker verfolgt Risikoaenderungen und Disruption Hunter meldet fruehe Eingriffsfenster vor Eskalation.'
+                        answer: 'FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend, und derzeit nur fuer den ersten Flug einer Buchung.'
                 }
         ],
 };
@@ -579,7 +579,7 @@ export const blogPosts: BlogPost[] = [
                 title: 'Australia to Europe Cheap Flights 2026: The Ultimate Tactical Guide',
                                 excerpt: 'Updated for 2026: a technical, actionable playbook for finding cheaper Australia-Europe flights without hidden connection, baggage, or disruption risk.',
                 seoTitle: 'Australia to Europe Cheap Flights 2026: 100% Proven Tactical Playbook',
-                seoDescription: 'Updated for 2026. Learn booking windows, MCT rules at Doha Dubai Singapore, interline and split-ticket risks, and FlightAgent.io protection tactics.',
+                seoDescription: 'Updated for 2026. Learn booking windows, MCT rules at Doha Dubai Singapore, interline and split-ticket risks.',
                 keywordFocus: [
                         'australia to europe cheap flights 2026',
                         'best time to book australia europe flights',
@@ -606,7 +606,7 @@ export const blogPosts: BlogPost[] = [
                         },
                         {
                                 question: 'How does FlightAgent.io reduce long-haul disruption risk?',
-                                answer: 'FlightAgent.io combines Master Scoring Engine route intelligence, Guardian Worker monitoring, and Disruption Hunter alerting to detect weak connections, track schedule changes, and support faster rebooking decisions.'
+                                answer: 'FlightAgent can watch a booked flight: it checks the status at scheduled points around departure and arrival and emails you about delays and cancellations. Checks are periodic, not continuous, and currently cover only the first flight of a booking.'
                         }
                 ],
         date: 'February 10, 2026',
@@ -618,7 +618,7 @@ export const blogPosts: BlogPost[] = [
             avatar: 'https://randomuser.me/api/portraits/women/44.jpg'
         },
         content: `
-                        <p>Searching for <strong>cheap flights from Australia to Europe in 2026</strong> looks simple until hidden variables destroy the deal: weak connection windows, separate-ticket baggage traps, terminal transfers, and schedule change risk. This guide is built as a tactical playbook, not a generic listicle. You will learn how to model price and operational risk together, then use <strong>FlightAgent.io</strong> to decide when a fare is truly bookable.</p>
+                        <p>Searching for <strong>cheap flights from Australia to Europe in 2026</strong> looks simple until hidden variables destroy the deal: weak connection windows, separate-ticket baggage traps, terminal transfers, and schedule change risk. This guide is built as a tactical playbook, not a generic listicle. You will learn how to model price and operational risk together.</p>
 
                         <h2>Why Traditional Flight Search Engines Fail You on Long-Haul Routes</h2>
                         <p>Most search engines optimize for visible fare and elapsed duration, but they do not model what happens when reality intervenes. On Australia to Europe routes, a 120 dollar saving can vanish fast if your second segment is missed, your baggage must be reclaimed and rechecked, or your overnight transfer triggers extra hotel and visa costs. The interface looks clean, yet the operational layer is mostly hidden.</p>
@@ -663,7 +663,7 @@ export const blogPosts: BlogPost[] = [
                                 <li>Filter by minimum connection quality thresholds before comparing final fare.</li>
                                 <li>Track repeatedly across the week and log delta changes, not just absolute price.</li>
                         </ol>
-                        <p>This process sounds heavy, but it is exactly where <strong>FlightAgent.io Master Scoring Engine</strong> saves time by evaluating route quality dimensions together with fare movement.</p>
+                        <p>This process sounds heavy, but it keeps route quality and fare movement in view together.</p>
 
                         <h2>Actionable Checklist: Buy Decision in 20 Minutes</h2>
                         <ul>
@@ -676,12 +676,9 @@ export const blogPosts: BlogPost[] = [
                                 <li>Set a go or no-go threshold before opening checkout.</li>
                         </ul>
 
-                        <h2>How FlightAgent.io Guardian Guards Your Long-Haul Journey 24/7</h2>
+                        <h2>Watching Your Flight After Booking</h2>
                         <p>Booking is only half the game. Long-haul success depends on monitoring after purchase.</p>
-                        <p><strong>Master Scoring Engine:</strong> evaluates itinerary quality beyond price, including transfer stress, structural ticket risk, and route reliability profile.</p>
-                        <p><strong>Guardian Worker:</strong> continuously tracks monitored itineraries for schedule changes, disruption signals, and risk-level drift as departure approaches.</p>
-                        <p><strong>Disruption Hunter:</strong> identifies early warning patterns around delays, cancellations, and cascading connection risk so you can act before airport chaos starts.</p>
-                        <p>This stack transforms decision-making from static fare shopping to active risk-managed travel planning.</p>
+                        <p>FlightAgent can watch a booked flight: it checks the status at scheduled points around departure and arrival and emails you about delays and cancellations. Checks are periodic, not continuous, and currently cover only the first flight of a booking.</p>
 
                         <h2>Common Mistakes That Make "Cheap" Flights Expensive</h2>
                         <ul>
@@ -694,7 +691,7 @@ export const blogPosts: BlogPost[] = [
 
                         <h2>Final Tactical Playbook for 2026</h2>
                         <p>The best Australia to Europe flight in 2026 is not the lowest number on a search page. It is the itinerary where <strong>price, transfer quality, ticket protection, baggage logic, and disruption recoverability</strong> align. Build your shortlist with operational rigor, then execute when your threshold appears.</p>
-                        <p>If you want a repeatable system instead of guesswork, let <strong>FlightAgent.io</strong> run the monitoring loop. Use the Master Scoring Engine to qualify options, Guardian Worker to watch the route, and Disruption Hunter to stay ahead of irregular operations. That is how you turn a cheap fare into a successful long-haul journey.</p>
+                        <p>FlightAgent can watch a booked flight: it checks the status at scheduled points around departure and arrival and emails you about delays and cancellations. Checks are periodic, not continuous, and currently cover only the first flight of a booking.</p>
     `
     },
     {
@@ -738,7 +735,7 @@ export const blogPosts: BlogPost[] = [
             <strong>20 to 36 hours:</strong> best for sleep reset and sightseeing without rushing.</p>
 
             <h2>Final verdict</h2>
-            <p>There is no universal winner. The best stopover is the one that matches your energy level, trip goal, and risk tolerance. Use FlightAgent.io to compare total itinerary quality, not only headline fare.</p>
+            <p>There is no universal winner. The best stopover is the one that matches your energy level, trip goal, and risk tolerance. Compare total itinerary quality, not only the headline fare.</p>
     `
     },
     {
@@ -790,7 +787,7 @@ export const blogPosts: BlogPost[] = [
             <p>Do not lock yourself into Istanbul-only search. For these destinations, searching to <strong>Dalaman (DLM)</strong>, <strong>Izmir (ADB)</strong>, and occasionally <strong>Bodrum (BJV)</strong> can produce better total trip time and lower transfer friction.</p>
 
       <h2>Final Tip</h2>
-            <p>FlightAgent.io can track price changes and route quality to these gateways in parallel, so you can buy when both fare and itinerary reliability look strong. Do not limit your search to Istanbul if your real destination is the coast.</p>
+            <p>Watch fares and route quality to these gateways in parallel, so you can buy when both fare and itinerary reliability look strong. Do not limit your search to Istanbul if your real destination is the coast.</p>
     `
         },
         {
@@ -829,7 +826,7 @@ export const blogPosts: BlogPost[] = [
             </ul>
 
             <h2>Final recommendation</h2>
-            <p>If you are flexible, target May-June or September-October for the best overall balance. Use FlightAgent.io alerts early and let the market come to you.</p>
+            <p>If you are flexible, target May-June or September-October for the best overall balance. Start watching fares early.</p>
         `
         },
         {
@@ -907,7 +904,7 @@ export const blogPosts: BlogPost[] = [
             <p>Search open-jaw when possible. Example: arrive Istanbul, depart from Izmir or Dalaman if your final days are on the coast. This often reduces backtracking and improves trip flow.</p>
 
             <h2>Final tip</h2>
-            <p>Good itineraries are built on realistic transfer days. Let FlightAgent.io track multiple airport combinations and choose the route that protects both budget and energy.</p>
+            <p>Good itineraries are built on realistic transfer days. Compare several airport combinations and choose the route that protects both budget and energy.</p>
         `
     }
 ];
@@ -920,7 +917,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                         title: "2026 Avustralya-Avrupa Ucuz Ucus Rehberi: Nihai Taktik El Kitabi",
                         excerpt: '2026 icin guncellendi: MCT, interline, bolunmus biletleme riski ve operasyonel kontrol listeleri ile uzun hat maliyetini guvenli sekilde azaltin.',
                         seoTitle: 'Avustralya-Avrupa Ucuz Ucus 2026: %100 Kanitlanmis Taktik Rehber',
-                        seoDescription: '2026 guncel taktikleri: Doha Dubai Singapur MCT, interline bagaj kurallari, bolunmus bilet riskleri ve FlightAgent.io koruma katmani.',
+                        seoDescription: '2026 guncel taktikleri: Doha Dubai Singapur MCT, interline bagaj kurallari, bolunmus bilet riskleri.',
                         keywordFocus: [
                                 'avustralya avrupa ucuz ucus 2026',
                                 'avrupa ucuz ucak bileti ne zaman alinmali',
@@ -947,7 +944,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                                 },
                                 {
                                         question: 'FlightAgent.io uzun hat riskini nasil yonetiyor?',
-                                        answer: 'Master Scoring Engine rota kalitesini puanlar, Guardian Worker plani surekli izler, Disruption Hunter gecikme ve iptal sinyallerini erken yakalar.'
+                                        answer: 'FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir ve su an yalnizca rezervasyonun ilk ucusunu kapsar.'
                                 }
                         ],
                         date: '10 Subat 2026',
@@ -993,7 +990,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                                 <li>Ilk filtreyi fiyatla degil minimum rota kalite kriterleriyle uygulayin.</li>
                                 <li>Haftalik delta takibi yapin; tek anlik ekran goruntusuyle karar vermeyin.</li>
                         </ol>
-                        <p>Bu surec manuel yapildiginda yorucudur. <strong>FlightAgent.io Master Scoring Engine</strong>, fiyatla birlikte rota kalitesini puanlayarak karsilastirma maliyetini ciddi sekilde dusurur.</p>
+                        <p>Bu surec manuel yapildiginda yorucudur.</p>
 
                         <h2>Uygulanabilir Kontrol Listesi (Satin Alma Oncesi 20 Dakika)</h2>
                         <ul>
@@ -1006,11 +1003,9 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                                 <li>Baslangicta belirlediginiz go/no-go esigine sadik kalin.</li>
                         </ul>
 
-                        <h2>FlightAgent.io Guardian Uzun Hattinizi 7/24 Nasil Korur?</h2>
+                        <h2>Rezervasyon Sonrasi Ucusunuzu Takip Etmek</h2>
                         <p>Rezervasyon sonrasi izleme, uzun hatta karar kadar kritiktir.</p>
-                        <p><strong>Master Scoring Engine:</strong> fiyatin otesine gecip aktarma stresi, bilet yapisi ve rota guvenilirligini birlikte puanlar.</p>
-                        <p><strong>Guardian Worker:</strong> izlenen rotayi surekli kontrol ederek saat degisimi ve risk kaymasini erken tespit eder.</p>
-                        <p><strong>Disruption Hunter:</strong> gecikme, iptal ve zincirleme baglanti riski sinyallerini yakalayip hizli aksiyon penceresi acilmasina yardim eder.</p>
+                        <p>FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir ve su an yalnizca rezervasyonun ilk ucusunu kapsar.</p>
 
                         <h2>Ucuz Gibi Gorunup Pahaliya Patlayan 5 Hata</h2>
                         <ul>
@@ -1032,7 +1027,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                                 <li>48. saatte bagaj kurali ve check-in kosullarini havayolu tarafinda yeniden kontrol edin.</li>
                                 <li>72. saatte aktarma suresi degistiyse alternatif ayni gun rotalari not alin.</li>
                         </ol>
-                        <p>Bu mini protokol, kalkisa haftalar kala surpriz yasama olasiligini azaltir. <strong>FlightAgent.io Guardian Worker</strong> bu izlemenin otomatik katmanini saglayarak manuel kontrol yukunu dusurur.</p>
+                        <p>FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir ve su an yalnizca rezervasyonun ilk ucusunu kapsar.</p>
 
                         <h2>Gercek Hayat Senaryolari: Hangi Rota Daha Saglam?</h2>
                         <p><strong>Senaryo A:</strong> Sydney cikisli, tek aktarma, iki saatten kisa baglanti, ayrik rezervasyon. Fiyat iyi gorunur ama gecikmede baglanti kirilma olasiligi yuksektir. Bagaj reclaim zorunlulugu varsa risk daha da artar.</p>
@@ -1047,11 +1042,11 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                                 <li>Bagaj yeniden teslim ihtimaline karsi gerekli dokumanlari kolay erisilebilir yerde tutun.</li>
                                 <li>Aktarma merkezindeki terminal haritasini offline olarak cihaza indirin.</li>
                         </ul>
-                        <p>Bu adimlar kucuk gorunse de kriz aninda karar suresini kisaltir. <strong>Disruption Hunter</strong> sinyal verdiginde elinizde hazir bir operasyon plani olmasi fark yaratir.</p>
+                        <p>Bu adimlar kucuk gorunse de kriz aninda karar suresini kisaltir. Bir gecikme bildirimi geldiginde elinizde hazir bir operasyon plani olmasi fark yaratir.</p>
 
                         <h2>2026 Son Taktik Ozet</h2>
                         <p>Avustralya-Avrupa hattinda dogru bilet; sadece ucuz degil, ayni zamanda operasyonel olarak tasinabilir bilettir. Fiyat, aktarma kalitesi, koruma kapsami, bagaj sureci ve aksaklik toparlanmasi birlikte uyumluysa gercek deger ortaya cikar.</p>
-                        <p>Tahminle degil sistemle ilerlemek icin <strong>FlightAgent.io</strong> kullanin. Master Scoring Engine ile adayi puanlayin, Guardian Worker ile rotayi izleyin, Disruption Hunter ile krize dusmeden once hamle yapin. Uzun hatta fark yaratan model budur.</p>
+                        <p>FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir ve su an yalnizca rezervasyonun ilk ucusunu kapsar.</p>
         `,
                 },
                 'best-stopover-cities-singapore-dubai-doha': {
@@ -1083,7 +1078,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                         </ul>
 
                         <h2>Sonuc</h2>
-                        <p>Tek bir dogru yok; dogru secim seyahat amaciniza gore degisir. En iyi stopover, sizi varis noktasina daha az yorulmus ve daha kontrollu tasiyan secenektir. FlightAgent.io ile fiyat ve rota kalitesini birlikte izleyip stopover kararini veriyle verebilirsiniz.</p>
+                        <p>Tek bir dogru yok; dogru secim seyahat amaciniza gore degisir. En iyi stopover, sizi varis noktasina daha az yorulmus ve daha kontrollu tasiyan secenektir.</p>
         `,
                 },
                 'hidden-gems-turkey-australian-travelers': {
@@ -1114,7 +1109,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                         <p>Mayis-Haziran donemi deniz sezonunun acildigi ama yogunlugun zirveye cikmadigi bir aralik. Eylul-Ekim ise denizin hala sicak kaldigi, fakat kalabaligin azaldigi en dengeli donem. Bu iki pencere kalite/fiyat acisindan genelde en iyi sonucu verir.</p>
 
                         <h2>Son not</h2>
-                        <p>Bu gezi tipinde sadece Istanbul varisli arama yapmak gereksiz transfer maliyeti yaratabiliyor. Dalaman, Izmir ve Bodrum kapilarini birlikte takip etmek toplam yolculuk suresini ve yorgunlugu ciddi azaltir. FlightAgent.io'da birden fazla gateway alarmi kurarak en uygun bileti rota kalitesiyle birlikte yakalayabilirsiniz.</p>
+                        <p>Bu gezi tipinde sadece Istanbul varisli arama yapmak gereksiz transfer maliyeti yaratabiliyor. Dalaman, Izmir ve Bodrum kapilarini birlikte takip etmek toplam yolculuk suresini ve yorgunlugu ciddi azaltir.</p>
         `,
                 },
                 'best-time-to-visit-turkey-from-australia-2026': {
@@ -1169,7 +1164,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                         <p>Uzun hat sonrasinda gece varisi ve uzun kara transferi bir araya geldiginde ilk gun verimsiz geciyor. Bu nedenle bir miktar daha pahali ama daha temiz transferli rota genelde daha iyi deneyim sunuyor.</p>
 
                         <h2>Sonuc</h2>
-                        <p>Kas/Fethiye odakli gezi icin Dalaman, Alacati/Cesme odakli gezi icin Izmir daha guclu secenek. En iyi karar, iki gateway'i ayni anda takip edip toplam rota kalitesine gore vermektir. FlightAgent.io ile bu karsilastirmayi tek ekranda yapmak daha hizli sonuc verir.</p>
+                        <p>Kas/Fethiye odakli gezi icin Dalaman, Alacati/Cesme odakli gezi icin Izmir daha guclu secenek. En iyi karar, iki gateway'i ayni anda takip edip toplam rota kalitesine gore vermektir.</p>
         `,
                 },
                 'how-to-build-a-turkey-itinerary-from-australia': {
@@ -1201,7 +1196,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                         <p>Gidis Istanbul, donus Izmir veya Dalaman gibi bir kurgu bazen geri donus transferini ortadan kaldirir. Bu da toplam yorgunlugu ve kara yolu maliyetini azaltir. Uzun hatta en kritik kazanclardan biri budur.</p>
 
                         <h2>Sonuc</h2>
-                        <p>Basarili 12 gunluk Turkiye plani; sehir, sahil ve tarih dengesini kurarken enerjinizi koruyan plandir. Cok nokta degil, dogru ritim daha iyi deneyim verir. FlightAgent.io ile birden fazla varis-donus kombinasyonunu ayni anda takip ederek en temiz rotayi yakalayabilirsiniz.</p>
+                        <p>Basarili 12 gunluk Turkiye plani; sehir, sahil ve tarih dengesini kurarken enerjinizi koruyan plandir. Cok nokta degil, dogru ritim daha iyi deneyim verir.</p>
         `,
                 },
         },
@@ -1210,7 +1205,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                         title: 'Australien nach Europa Guenstige Fluege 2026: Der Ultimative Taktik Guide',
                         excerpt: 'Aktualisiert fuer 2026: Mit MCT-Logik, Interline-Regeln, Split-Ticket-Risikopruefung und operativen Checklisten sicher guenstiger buchen.',
                         seoTitle: 'Australien Europa Fluege 2026: 100% Bewaehrtes Tactical Playbook',
-                        seoDescription: 'Updated for 2026. Lerne MCT in Doha Dubai Singapur, Interline Gepaeckregeln, Split-Ticket Risiken und FlightAgent.io Schutzstrategie.',
+                        seoDescription: 'Updated for 2026. Lerne MCT in Doha Dubai Singapur, Interline Gepaeckregeln, Split-Ticket Risiken.',
                         keywordFocus: [
                                 'australien europa guenstige fluege 2026',
                                 'beste buchungszeit australien europa fluege',
@@ -1237,13 +1232,13 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                                 },
                                 {
                                         question: 'Wie reduziert FlightAgent.io das Langstrecken-Risiko?',
-                                        answer: 'Master Scoring Engine bewertet Routenqualitaet, Guardian Worker ueberwacht Buchungen fortlaufend und Disruption Hunter erkennt fruehe Stoerungssignale fuer schnellere Entscheidungen.'
+                                        answer: 'FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend, und derzeit nur fuer den ersten Flug einer Buchung.'
                                 }
                         ],
                         date: '10. Februar 2026',
                         readTime: '8 Min. Lesezeit',
                         content: `
-            <p>Die Suche nach <strong>guenstigen Fluegen von Australien nach Europa</strong> ist 2026 kein reines Preisproblem mehr. Auf der Langstrecke entscheidet die operative Qualitaet: Umsteigezeit, Ticketstruktur, Gepaeckfluss, Terminalwechsel und Stoerungsresilienz. Dieses Playbook zeigt, wie du Preis und Risiko gemeinsam bewertest und mit <strong>FlightAgent.io</strong> konsistent bessere Buchungen triffst.</p>
+            <p>Die Suche nach <strong>guenstigen Fluegen von Australien nach Europa</strong> ist 2026 kein reines Preisproblem mehr. Auf der Langstrecke entscheidet die operative Qualitaet: Umsteigezeit, Ticketstruktur, Gepaeckfluss, Terminalwechsel und Stoerungsresilienz. Dieses Playbook zeigt, wie du Preis und Risiko gemeinsam bewertest und bessere Buchungen triffst.</p>
 
             <h2>Warum klassische Flug-Suchmaschinen auf Langstrecke oft versagen</h2>
             <p>Klassische Portale priorisieren sichtbaren Tarif und Gesamtzeit. Was fehlt: die Frage, was im Stoerungsfall passiert. Eine scheinbar guenstige Verbindung kann durch verpasste Anschluesse, Gepaeck-Neuaufgabe oder ungeplante Hotelnacht sofort teuer werden. Die Nutzeroberflaeche wirkt einfach, die operative Komplexitaet bleibt unsichtbar.</p>
@@ -1284,7 +1279,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                 <li>Filtere zuerst nach Mindestqualitaet der Route, erst danach nach Endpreis.</li>
                 <li>Tracke Preisdeltas mehrmals pro Woche und entscheide datenbasiert.</li>
             </ol>
-            <p>Genau hier liefert die <strong>FlightAgent.io Master Scoring Engine</strong> Mehrwert: Preisbewegung und Routenqualitaet werden in einem Entscheidungssystem verbunden.</p>
+            <p>Betrachten Sie Preisbewegung und Routenqualitaet immer gemeinsam.</p>
 
             <h2>Action Checklist: Buchungsentscheidung in 20 Minuten</h2>
             <ul>
@@ -1297,11 +1292,8 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                 <li>Go/No-Go-Schwelle konsequent einhalten.</li>
             </ul>
 
-            <h2>Wie FlightAgent.io Guardian deine Langstrecke 24/7 absichert</h2>
-            <p><strong>Master Scoring Engine:</strong> bewertet Preis, Umsteigestress, Ticketstruktur und Zuverlaessigkeit als Gesamtrisikobild.</p>
-            <p><strong>Guardian Worker:</strong> ueberwacht gebuchte Routen fortlaufend auf Zeitplanveraenderungen und Risikoanstieg.</p>
-            <p><strong>Disruption Hunter:</strong> erkennt fruehe Signale fuer Delay, Cancellation und Anschlussketten-Risiko, damit du vor der Krise reagieren kannst.</p>
-            <p>Damit wechselst du von statischer Preissuche zu aktivem, risikobewusstem Reisemanagement.</p>
+            <h2>Den Flug nach der Buchung im Blick</h2>
+            <p>FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend, und derzeit nur fuer den ersten Flug einer Buchung.</p>
 
             <h2>Fuenf Fehler, die "guenstige" Fluege teuer machen</h2>
             <ul>
@@ -1323,7 +1315,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                                 <li>Nach 48 Stunden Gepaeck- und Check-in-Regeln bei den operierenden Carriern bestaetigen.</li>
                                 <li>Nach 72 Stunden auf Zeitplanverschiebungen pruefen und Backup-Optionen notieren.</li>
                         </ol>
-                        <p>Dieses kurze Protokoll faengt fruehe Unstimmigkeiten ab, bevor sie zur Krisensituation werden. Der <strong>FlightAgent.io Guardian Worker</strong> automatisiert genau diesen Kontrollrhythmus und entlastet dich von manueller Dauerpruefung.</p>
+                        <p>FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend, und derzeit nur fuer den ersten Flug einer Buchung.</p>
 
                         <h2>Praxisbeispiele: Welche Verbindung ist wirklich belastbar?</h2>
                         <p><strong>Beispiel A:</strong> guenstiger Tarif ab Sydney, getrennte Tickets, knapper Anschluss unter zwei Stunden in einem Peak-Hub. Auf dem Papier attraktiv, in der Realitaet hoch anfaellig bei kleiner Verspaetung.</p>
@@ -1338,7 +1330,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                                 <li>Bei moeglichem Gepaeck-Recheck alle relevanten Dokumente griffbereit halten.</li>
                                 <li>Offline-Terminalplan speichern, um bei App-Ausfall handlungsfaehig zu bleiben.</li>
                         </ul>
-                        <p>Diese einfachen Schritte reduzieren Entscheidungsstress im kritischen Zeitfenster. Sobald der <strong>Disruption Hunter</strong> ein fruehes Risiko meldet, kannst du ohne Verzoegerung reagieren.</p>
+                        <p>Diese einfachen Schritte reduzieren Entscheidungsstress im kritischen Zeitfenster. Sobald eine Verspaetungsmeldung eintrifft, kannst du ohne Verzoegerung reagieren.</p>
 
                         <h2>Preisalarm und Kauftrigger richtig setzen</h2>
                         <p>Definiere vorab einen klaren Kauftrigger: Zielpreis, Mindestqualitaet der Verbindung und maximal akzeptables Anschlussrisiko. Wenn alle drei Bedingungen gleichzeitig erreicht sind, wird gebucht. Ohne diese Regel neigen viele Reisende zu endlosem Warten oder impulsivem Kaufen im falschen Moment.</p>
@@ -1346,7 +1338,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
 
             <h2>Fazit: Das Tactical Playbook fuer 2026</h2>
             <p>Der beste Australien-Europa-Flug ist nicht der billigste Screenshot, sondern die Verbindung, bei der <strong>Preis, Anschlussqualitaet, Schutzumfang, Gepaecklogik und Stoerungs-Resilienz</strong> zusammenpassen. Wer so entscheidet, reduziert Stress und Folgekosten nachhaltig.</p>
-            <p>Mit <strong>FlightAgent.io</strong> baust du diesen Prozess reproduzierbar auf: Kandidaten mit der Master Scoring Engine qualifizieren, mit Guardian Worker beobachten und mit Disruption Hunter auf Stoerungen vorbereitet bleiben.</p>
+            <p>FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend, und derzeit nur fuer den ersten Flug einer Buchung.</p>
         `,
                 },
                 'best-stopover-cities-singapore-dubai-doha': {

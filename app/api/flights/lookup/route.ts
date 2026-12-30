@@ -2,7 +2,8 @@
 //
 // POST { flightNumber, date } → the provider's legs for the sign-up form's
 // "find my flight" step. Anonymous; protected by the per-IP limit, the 6-hour
-// cache and the quota policy in lib/flightData/formLookup.ts. Provider trouble
+// cache and the quota policy in lib/flightData/formLookup.ts. Both the per-IP limit and
+// the global anonymous cap answer 429. Provider trouble
 // never turns into an error response: it answers 200 { status: 'SKIPPED' } and
 // the form carries on as before.
 
@@ -55,6 +56,12 @@ export async function POST(req: Request) {
 
     if (result.status === 'RATE_LIMITED') {
         return NextResponse.json({ status: 'RATE_LIMITED' }, { status: 429, headers: { 'Retry-After': '3600' } });
+    }
+    if (result.status === 'ANON_LIMIT_REACHED') {
+        return NextResponse.json(
+            { status: result.status, error: 'The limit for flight lookups without signing in has been reached. Sign in, or try again later.' },
+            { status: 429 },
+        );
     }
     if (result.status === 'FOUND') {
         return NextResponse.json({

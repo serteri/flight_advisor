@@ -1,43 +1,7 @@
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { stripe } from '@/lib/stripe';
-import type Stripe from 'stripe';
-
-const PRICE_TO_PLAN: Record<string, 'PRO' | 'ELITE'> = {};
-const registerPrice = (priceId: string | undefined, plan: 'PRO' | 'ELITE') => {
-  if (priceId) {
-    PRICE_TO_PLAN[priceId] = plan;
-  }
-};
-
-registerPrice(process.env.STRIPE_PRO_MONTHLY_PRICE_ID, 'PRO');
-registerPrice(process.env.STRIPE_PRO_YEARLY_PRICE_ID, 'PRO');
-registerPrice(process.env.STRIPE_PRO_TEST_MONTHLY_PRICE_ID, 'PRO');
-registerPrice(process.env.STRIPE_PRO_TEST_YEARLY_PRICE_ID, 'PRO');
-registerPrice(process.env.STRIPE_ELITE_MONTHLY_PRICE_ID, 'ELITE');
-registerPrice(process.env.STRIPE_ELITE_YEARLY_PRICE_ID, 'ELITE');
-registerPrice(process.env.STRIPE_ELITE_TEST_MONTHLY_PRICE_ID, 'ELITE');
-registerPrice(process.env.STRIPE_ELITE_TEST_YEARLY_PRICE_ID, 'ELITE');
-
-const resolvePlanFromSubscription = (subscription: Stripe.Subscription) => {
-  const metadataPlan = subscription.metadata?.plan;
-  if (metadataPlan === 'PRO' || metadataPlan === 'ELITE') {
-    return metadataPlan;
-  }
-
-  const priceItem = subscription.items.data[0]?.price;
-  const priceId = typeof priceItem === 'string' ? priceItem : priceItem?.id;
-  if (!priceId) {
-    return null;
-  }
-
-  return PRICE_TO_PLAN[priceId] || null;
-};
-
-const pickActiveSubscription = (subscriptions: Stripe.Subscription[]) => {
-  const preferredStatuses = new Set(['trialing', 'active', 'past_due']);
-  return subscriptions.find((sub) => preferredStatuses.has(sub.status)) || subscriptions[0] || null;
-};
+import { isEntitlingStatus, planForPriceId } from '@/lib/billing/entitlements';
 
 const toDateFromUnixSeconds = (value: unknown): Date | null => {
   if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
@@ -92,7 +56,7 @@ export async function GET() {
       limit: 5
     });
 
-    const subscription = pickActiveSubscription(subscriptionList.data || []);
+    const subscription = (subscriptionList.data || []).find((sub) => isEntitlingStatus(sub.status));
     if (!subscription) {
       return Response.json(
         { subscriptionPlan: 'FREE', isPremium: false },
@@ -100,7 +64,7 @@ export async function GET() {
       );
     }
 
-    const resolvedPlan = resolvePlanFromSubscription(subscription);
+    const resolvedPlan = planForPriceId(subscription.items.data[0]?.price?.id);
     if (!resolvedPlan) {
       return Response.json(
         { subscriptionPlan: 'FREE', isPremium: false },

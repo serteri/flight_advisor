@@ -88,7 +88,10 @@ export function HeroSearchForm() {
                 body: JSON.stringify({ flightNumber, date }),
             });
             const data = await response.json().catch(() => null);
-            if (response.status === 429 || data?.status === 'RATE_LIMITED') {
+            if (data?.status === 'ANON_LIMIT_REACHED') {
+                // The site-wide cap, not this visitor's doing: the form works unverified.
+                setLookup({ kind: 'skipped' });
+            } else if (response.status === 429 || data?.status === 'RATE_LIMITED') {
                 setLookup({ kind: 'rateLimited' });
             } else if (response.ok && data?.status === 'FOUND' && Array.isArray(data.options) && data.options.length > 0) {
                 setLookup({ kind: 'found', options: data.options });
@@ -284,6 +287,8 @@ export function HeroSearchForm() {
                     <p className="text-red-500 text-sm">{fieldErrors.consent}</p>
                 )}
             </div>
+
+            <p className="text-xs text-slate-500">{t('firstFlightOnly')}</p>
 
             {error && (
                 <p className="text-sm font-medium text-red-600">{error}</p>

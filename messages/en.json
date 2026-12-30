@@ -17,6 +17,11 @@
     "purpose_family": "Family"
   },
   "Navbar": {
+    "connections": "Connections",
+    "rescue": "Rescue",
+    "seats": "Seats",
+    "transfers": "For Transfers",
+    "menu": "Menu",
     "home": "Home",
     "search": "Score Itinerary",
     "pricing": "Pricing",
@@ -391,8 +396,8 @@
     "guardian": {
       "badge": "Flight disruption monitoring",
       "hero": {
-        "title": "Monitor every booking,",
-        "titleHighlight": "react before disruption hits",
+        "title": "Monitor your booked flight,",
+        "titleHighlight": "know when it changes",
         "subtitle": "We watch your booked flights, email you when they are delayed or cancelled, and tell you whether you may be eligible for EU261 or UK261 compensation."
       },
       "cta": {
@@ -406,11 +411,11 @@
         },
         "alerts": {
           "title": "Disruption Alerts",
-          "desc": "Receive focused notifications for delays, cancellations, and schedule-risk drift."
+          "desc": "Get an email when a scheduled check finds a delay or cancellation."
         },
         "compensation": {
           "title": "EU261 Compensation",
-          "desc": "Generate claim-ready documents and move faster when a trip is disrupted."
+          "desc": "Check EU261 and UK261 eligibility and get a claim letter you can send yourself."
         }
       },
       "trust": {
@@ -419,8 +424,8 @@
           "desc": "Monitoring is periodic, and every snapshot is timestamped so expectations stay clear."
         },
         "warnings": {
-          "title": "Early Warnings",
-          "desc": "Act before problems compound by using structured disruption signals from Guardian."
+          "title": "Email Alerts",
+          "desc": "Alerts reflect the latest scheduled check. They are periodic, not instant."
         },
         "protection": {
           "title": "Protection Focus",
@@ -433,6 +438,7 @@
         "dateLabel": "Flight date",
         "emailLabel": "Email",
         "emailPlaceholder": "Email for alerts",
+        "firstFlightOnly": "For connecting journeys we currently monitor only the first flight of a booking.",
         "consentText": "I agree to receive flight alerts for this trip by email.",
         "submit": "Track my flight",
         "submitting": "Sending confirmation...",
@@ -505,6 +511,7 @@
         "item4": "Basic claim letter",
         "cta": "Get started free"
       },
+      "firstFlightOnly": "For connecting journeys we currently monitor only the first flight of a booking.",
       "pro": {
         "item1": "Monitor unlimited flights",
         "item2": "Alert history",
@@ -1255,7 +1262,6 @@
     "disclaimer": "FlightAgent is not a law firm and does not provide legal advice. Compensation information is an estimate based on flight data; the airline may dispute eligibility, for example by citing extraordinary circumstances.",
     "termsTitle": "Terms of Service",
     "privacyTitle": "Privacy Policy",
-    "placeholder": "This page is being prepared and will be published before launch.",
     "claimUnavailable": "Submitting claims with documents is temporarily unavailable. You can still copy a claim letter from your trip page and send it to the airline yourself."
   },
   "Waitlist": {
