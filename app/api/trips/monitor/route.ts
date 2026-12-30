@@ -122,7 +122,14 @@ export async function POST(req: Request) {
                 },
             });
 
-            await initializeTripMonitoring(trip.id);
+            try {
+                await initializeTripMonitoring(trip.id);
+            } catch (error) {
+                // Never leave an ACTIVE trip that nothing will check, holding the
+                // user's plan slot.
+                await prisma.monitoredTrip.delete({ where: { id: trip.id } });
+                throw error;
+            }
 
             return NextResponse.json({
                 success: true,

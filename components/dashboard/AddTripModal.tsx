@@ -196,6 +196,7 @@ export function AddTripModal({ onClose, onSuccess }: AddTripModalProps) {
                         noValidate
                     >
                         <h3 className="text-xl font-bold text-slate-900">Add Booked Trip</h3>
+                        <p className="text-xs text-slate-500">For connecting journeys we currently monitor only the first flight of a booking.</p>
 
                         <div className="grid grid-cols-2 gap-4">
                             <div>

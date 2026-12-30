@@ -8,6 +8,8 @@
 export type CabinCode = 'FIRST' | 'BUSINESS' | 'PREMIUM' | 'ECONOMY';
 export type SeatFlag = 'exitRow' | 'bulkhead' | 'limitedRecline' | 'missingWindow' | 'bassinet' | 'bestSeat' | 'avoidSeat';
 
+/** Where a map's seat widths were checked, and when (YYYY-MM-DD). */
+export type WidthSource = { url: string; verified: string };
 export type Cabin = { code: CabinCode; seats: number; layout: string; pitch: string; width: string };
 export type Seat = { id: string; letter: string; row: number; cabin: CabinCode; blockSize: number; flags: SeatFlag[]; notes: string[] };
 export type Row = {
@@ -32,6 +34,8 @@ export type SeatMap = {
     variantLabel: string;
     totalSeats: number;
     cabins: Cabin[];
+    /** Set only when the cabin widths were checked against the airline. */
+    widthSource?: WidthSource;
     segments: Segment[];
     rows: Row[];
     wingSpan: { startRow: number; endRow: number };
@@ -181,12 +185,12 @@ export const SEAT_MAPS: SeatMap[] = [
         ],
     }),
     build({
-        slug: 'qantas-boeing-787-9', airline: 'Qantas', airlineCode: 'QF',
+        slug: 'qantas-boeing-787-9', widthSource: { url: 'https://www.qantas.com/en-au/onboard/fleet/787', verified: '2026-12-29' }, airline: 'Qantas', airlineCode: 'QF',
         aircraft: 'Boeing 787-9', variantLabel: '236-seat 3-class', totalSeats: 236, wingSpan: { startRow: 10, endRow: 44 },
         cabins: [
-            { code: 'BUSINESS', seats: 42, layout: '1-2-1', pitch: 'lie-flat bed', width: 'about 22 in' },
-            { code: 'PREMIUM', seats: 28, layout: '2-3-2', pitch: 'about 38 in', width: 'about 19–20 in' },
-            { code: 'ECONOMY', seats: 166, layout: '3-3-3', pitch: 'about 32 in', width: 'about 17 in' },
+            { code: 'BUSINESS', seats: 42, layout: '1-2-1', pitch: 'lie-flat bed', width: '23–24 in' },
+            { code: 'PREMIUM', seats: 28, layout: '2-3-2', pitch: 'about 38 in', width: '22.8 in' },
+            { code: 'ECONOMY', seats: 166, layout: '3-3-3', pitch: 'about 32 in', width: '17.2 in' },
         ],
         parts: [
             { lav: 1, galley: true }, 'door', { cabin: 'BUSINESS', columns: 'A EF K' },

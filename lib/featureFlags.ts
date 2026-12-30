@@ -75,6 +75,20 @@ export function isProCheckoutEnabled(): boolean {
 }
 
 /**
+ * Server-side switch for starting paid checkouts.
+ *
+ * DEFAULT: false - no route creates a Stripe Checkout session until the whole
+ * billing workflow (purchase, renewal, failed payment, cancellation) has been
+ * verified in Stripe test mode. NEXT_PUBLIC_PRO_CHECKOUT_ENABLED only hides or
+ * shows the button; this flag is what actually refuses the request.
+ *
+ * Enable: PAID_CHECKOUT_ENABLED=true
+ */
+export function isPaidCheckoutEnabled(env: Record<string, string | undefined> = process.env): boolean {
+    return env.PAID_CHECKOUT_ENABLED === 'true';
+}
+
+/**
  * Waitlist mode until the sending domain is verified in Resend.
  *
  * DEFAULT: false — the tracking form still saves trips (PENDING_CONFIRMATION)

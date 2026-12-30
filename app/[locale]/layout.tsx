@@ -21,7 +21,7 @@ export const metadata: Metadata = {
         default: "FlightAgent — Flight Monitoring & EU261 Compensation",
         template: "%s | FlightAgent",
     },
-    description: "Monitor your flights, get disruption alerts, and generate EU261 compensation claims automatically.",
+    description: "Get email alerts when a booked flight is delayed or cancelled, and check EU261 and UK261 compensation eligibility.",
 };
 
 export function generateStaticParams() {
