@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { outboundJourney } from '@/lib/guardian/segments';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { generateClaimPDF } from '@/services/legal/pdfGenerator';
@@ -82,14 +83,15 @@ export async function POST(req: Request) {
 
         // Amount comes only from the compensation engine (distance band + scope),
         // never from the delay length.
-        const lastSegment = trip.segments[trip.segments.length - 1];
+        const journey = outboundJourney(trip.segments);
+        const lastSegment = journey[journey.length - 1];
         const compensation = evaluateCompensation({
             disruption: trip.snapshot?.status === 'CANCELLED' ? 'CANCELLATION' : 'DELAY',
             carrierIata: firstSegment.airlineCode,
             originIata: firstSegment.origin,
             finalDestinationIata: lastSegment.destination,
             scheduledDepartureUtc: firstSegment.scheduledDepartureUtc?.toISOString() ?? null,
-            arrivalDelayMinutes: delayMinutes,
+            arrivalDelayMinutes: journey.length === 1 ? delayMinutes : null,
         });
         const amount = formatCompensationAmount(compensation);
         if (!amount) {

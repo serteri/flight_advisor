@@ -22,6 +22,7 @@ export const FALLBACK_BLOCK_TIME_MS = 3 * HOUR_MS;
 export interface PlannedCheck {
     kind: CheckKind;
     runAt: Date;
+    segmentId?: string;
 }
 
 export interface TripSchedule {

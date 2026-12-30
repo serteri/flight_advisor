@@ -1395,12 +1395,28 @@
       "EMAIL_SENT": "E-posta gönderildi"
     },
     "settingsNotifications": {
-      "intro": "FlightAgent, izlenen uçuşlarınız hakkında size e-posta gönderir:",
-      "disruption": "Uçuş aksamaları: önemli gecikmeler ve iptaller.",
-      "schedule": "Program değişiklikleri: uçuş programınızdaki önemli değişiklikler.",
-      "gate": "Kapı ve terminal değişiklikleri: kalkışa yakın önemli değişiklikler.",
-      "compensation": "Tazminat fırsatları: olası bir talep tespit edilirse.",
-      "note": "Bu e-postalar izlenen uçuşlarınız için otomatik gönderilir. Tekil uyarı ayarları henüz mevcut değil."
+      "disruption": {
+        "title": "Uçuş aksaması uyarıları",
+        "desc": "Gecikme ve iptal e-postaları."
+      },
+      "schedule": {
+        "title": "Program değişikliği uyarıları",
+        "desc": "Planlanan kalkış veya varış saatinizdeki önemli değişiklikler."
+      },
+      "gate": {
+        "title": "Kapı ve terminal uyarıları",
+        "desc": "Kalkışa yakın önemli havalimanı konumu değişiklikleri."
+      },
+      "note": "Bu ayarlar Guardian uçuş uyarısı e-postalarını yönetir. Değişiklikler seyahat geçmişinizde görünmeye devam eder.",
+      "disruptionOffWarning": "Uçuş aksaması uyarıları kapalıyken, tazminat hakkı e-postaları dahil, gecikme veya iptal e-postası almazsınız. Uçuşunuzu doğrudan havayolundan kontrol edin.",
+      "save": "Tercihleri kaydet",
+      "saved": "Tercihler kaydedildi",
+      "saveFailed": "Tercihler kaydedilemedi. Lütfen tekrar deneyin.",
+      "loadFailed": "Uyarı tercihleriniz yüklenemedi. Tekrar denemek için sayfayı yenileyin.",
+      "critical": {
+        "title": "Kritik iptal uyarıları",
+        "desc": "Aksaklık uyarıları kapalıyken bile uçuş iptallerini e-postayla bildir."
+      }
     },
     "whatChanged": {
       "title": "Ne değişti?",
@@ -1408,6 +1424,40 @@
     },
     "whatToDo": {
       "title": "Ne yapmalıyım?"
+    },
+    "scheduleHistory": {
+      "title": "Program değişti",
+      "departure": "Kalkış",
+      "arrival": "Varış",
+      "original": "İlk plan",
+      "previous": "Önceki",
+      "current": "Güncel",
+      "total": "Toplam kayma",
+      "detected": "Tespit edildi",
+      "minutes": "{value} dk"
+    },
+    "airportInfo": {
+      "title": "Havalimanı bilgisi",
+      "depGate": "Kalkış kapısı",
+      "depTerminal": "Kalkış terminali",
+      "arrGate": "Varış kapısı",
+      "arrTerminal": "Varış terminali",
+      "na": "Henüz mevcut değil"
     }
+  },
+  "TripLegs": {
+    "title": "Bu seyahatteki uçuşlar",
+    "addHint": "Aktarma veya dönüş uçuşunu seyahat sırasına göre ekleyin.",
+    "flightNumber": "Uçuş numarası",
+    "date": "Kalkış tarihi",
+    "find": "Uçuşu bul",
+    "add": "Ekle",
+    "remove": "Kaldır",
+    "onTime": "Son kontrolde zamanında",
+    "delayed": "{minutes} dk gecikmeli",
+    "cancelled": "İptal edildi",
+    "notChecked": "Henüz kontrol edilmedi",
+    "notFound": "Uçuş bulunamadı. Numarayı ve tarihi kontrol edin.",
+    "failed": "Bir sorun oluştu. Tekrar deneyin."
   }
 }

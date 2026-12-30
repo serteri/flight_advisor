@@ -10,6 +10,8 @@ import { isQStashAuthorized } from '@/lib/guardian/qstashAuth';
 import { publishDueScheduledChecks } from '@/lib/guardian/scheduler';
 import { recordPublishDueRun } from '@/lib/guardian/opsState';
 import { ensureActiveTripsScheduled } from '@/lib/guardian/ensureScheduled';
+import { purgeLookupCache } from '@/lib/flightData/cacheRetention';
+import { prismaCacheRetentionDeps } from '@/lib/flightData/cacheRetentionStore';
 import { assertRequiredRuntimeEnv } from '@/lib/config/runtimeEnv';
 
 export const dynamic = 'force-dynamic';
@@ -25,6 +27,8 @@ export async function POST(request: Request) {
         // A repair failure must not stop the normal publish run.
         await ensureActiveTripsScheduled().catch((error) => console.error('[PublishDue] ensure-scheduled failed:', error));
         const summary = await publishDueScheduledChecks();
+        // Off unless LOOKUP_CACHE_RETENTION_DAYS is set.
+        await purgeLookupCache(new Date(), prismaCacheRetentionDeps).catch((error) => console.error('[PublishDue] cache retention failed:', error));
         console.log('[PublishDue] run complete', summary);
         if (!('skipped' in summary)) await recordPublishDueRun(summary);
         // 200 even when some rows failed: they are recorded as FAILED with the

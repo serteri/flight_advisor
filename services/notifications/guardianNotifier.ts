@@ -18,7 +18,14 @@ import {
     recordSkippedDelivery,
 } from "@/lib/alertLifecycle";
 import { appUrl } from "@/lib/config/runtimeEnv";
-import { decideNotification, renderEmailHtml, renderEmailText } from "@/lib/guardian/notificationPolicy";
+import {
+    PREFERENCE_SUPPRESSED_REASON,
+    decideNotification,
+    isCategoryEnabled,
+    renderEmailHtml,
+    renderEmailText,
+} from "@/lib/guardian/notificationPolicy";
+import { loadGuardianPreferences } from "@/services/notifications/guardianPreferences";
 
 // Helper sleep mapping
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -283,7 +290,7 @@ async function markDeliveryFailed(deliveryId: string, claimId: string, errorMess
     });
 }
 
-async function persistSkippedDelivery(eventId: string, tripId: string, channel: DeliveryChannel) {
+async function persistSkippedDelivery(eventId: string, tripId: string, channel: DeliveryChannel, reason: string) {
     const finalizedAt = new Date();
 
     try {
@@ -293,7 +300,8 @@ async function persistSkippedDelivery(eventId: string, tripId: string, channel: 
                 tripId,
                 channel,
                 status: 'skipped',
-                sentAt: finalizedAt
+                sentAt: finalizedAt,
+                lastError: reason
             }
         });
         return;
@@ -307,7 +315,7 @@ async function persistSkippedDelivery(eventId: string, tripId: string, channel: 
                 claimedAt: null,
                 processingLeaseId: null,
                 processingLeaseExpiresAt: null,
-                lastError: null
+                lastError: reason
             }
         });
     }
@@ -370,6 +378,20 @@ async function attemptDispatch(
     }
 }
 
+// The separate "check your rights" email is a disruption email too: turning disruption
+// alerts off stops it. The skip is stored once and is final (not re-sent later).
+export async function suppressClaimEmail(tripId: string, userId: string, ruleType: string): Promise<boolean> {
+    const eventId = `${tripId}:CLAIM:${ruleType}`;
+    const existing = await prisma.notificationDelivery.findUnique({
+        where: { eventId_channel: { eventId, channel: 'EMAIL' } },
+        select: { status: true },
+    });
+    if (existing?.status === 'skipped') return true;
+    if (isCategoryEnabled('DISRUPTION', await loadGuardianPreferences(userId))) return false;
+    await persistSkippedDelivery(eventId, tripId, 'EMAIL', PREFERENCE_SUPPRESSED_REASON);
+    return true;
+}
+
 // ── CORE NOTIFICATION DISPATCHER ──
 //
 // Whether and what to send is decided by lib/guardian/notificationPolicy.ts.
@@ -388,9 +410,20 @@ export async function notifyGuardianEvent(event: GuardianEvent, user: User | nul
 
     if (!decision.notify) {
         console.log(`[NOTIFIER] No user notification for ${event.type} (trip ${event.tripId}): ${decision.reason}`);
-        await persistSkippedDelivery(eventId, event.tripId, 'EMAIL');
+        await persistSkippedDelivery(eventId, event.tripId, 'EMAIL', decision.reason);
         if (event.alertEventId) {
             await recordSkippedDelivery(event.alertEventId, 'EMAIL', decision.reason);
+        }
+        return;
+    }
+
+    // A disabled category is a deliberate user choice: record it as SKIPPED (final, never retried).
+    const preferences = await loadGuardianPreferences(user.id);
+    if (!isCategoryEnabled(decision.category, preferences, { cancellation: decision.facts.kind === 'CANCELLATION' })) {
+        console.log(`[NOTIFIER] ${event.type} (trip ${event.tripId}) not sent: ${PREFERENCE_SUPPRESSED_REASON} (${decision.category})`);
+        await persistSkippedDelivery(eventId, event.tripId, 'EMAIL', PREFERENCE_SUPPRESSED_REASON);
+        if (event.alertEventId) {
+            await recordSkippedDelivery(event.alertEventId, 'EMAIL', PREFERENCE_SUPPRESSED_REASON);
         }
         return;
     }
@@ -425,7 +458,7 @@ export async function notifyGuardianEvent(event: GuardianEvent, user: User | nul
             ));
         } else {
             console.warn(`[NOTIFIER] Mandatory SMS degraded safely: User lacks a configured phoneNumber!`);
-            await persistSkippedDelivery(eventId, event.tripId, 'SMS');
+            await persistSkippedDelivery(eventId, event.tripId, 'SMS', 'User lacks a configured phoneNumber');
             if (event.alertEventId) {
                 await recordSkippedDelivery(event.alertEventId, 'SMS', 'User lacks a configured phoneNumber');
             }

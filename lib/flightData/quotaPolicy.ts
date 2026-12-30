@@ -26,7 +26,7 @@ export const DEFAULT_UNITS_PER_CALL = 2;
 
 export type QuotaLevel = 'OK' | 'SKIP_EARLY' | 'CRITICAL' | 'EXHAUSTED';
 
-export const QUOTA_THRESHOLDS = [80, 95, 100] as const;
+export const QUOTA_THRESHOLDS = [70, 90, 100] as const;
 
 export interface QuotaConfig {
     monthlyQuotaUnits: number;
@@ -104,7 +104,8 @@ export function getQuotaLevel(ratio: number): QuotaLevel {
     return 'OK';
 }
 
-// Highest threshold (80/95/100) reached by `ratio`, or 0.
+// Admin warning threshold, separate from the gating levels below.
+// Highest threshold (70/90/100) reached by `ratio`, or 0.
 export function reachedThreshold(ratio: number): number {
     let reached = 0;
     for (const threshold of QUOTA_THRESHOLDS) {

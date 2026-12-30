@@ -111,6 +111,11 @@ model NotificationPreference {
   priceDropAlerts  Boolean @default(true)
   disruptionAlerts Boolean @default(true)
   weeklySummary    Boolean @default(false)
+  // Guardian: enforced by the notifier (delay/cancellation = disruptionAlerts).
+  scheduleChangeAlerts Boolean @default(true)
+  gateAlerts           Boolean @default(true)
+  // Cancellation emails even when disruption alerts are off. Opt-in.
+  criticalAlerts       Boolean @default(false)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -688,6 +693,15 @@ model FlightSegment {
   scheduledDepartureUtc DateTime?
   scheduledArrivalUtc   DateTime?
 
+  // First verified schedule (set once, never overwritten) and reported actuals.
+  originalScheduledDepartureUtc DateTime?
+  originalScheduledArrivalUtc   DateTime?
+  actualDepartureUtc            DateTime?
+  actualArrivalUtc              DateTime?
+
+  // Monitoring state of this flight when the trip has several (the first uses TripSnapshot).
+  monitorState  Json?
+
   // Aircraft Details
   aircraftType  String?  // "77W"
 
@@ -789,7 +803,7 @@ enum MonitoringEventType {
   CHECK_DELAYED
   MONITORING_RECOVERED
   EQUIPMENT_CHANGE
-  SCHEDULE_CHANGE // read-only here: lets this build be a rollback target
+  SCHEDULE_CHANGE
 }
 
 enum AlertSourceType {
@@ -904,6 +918,8 @@ model TripSnapshot {
   dataQuality    String   @default("UNKNOWN") // "HIGH", "LOW", "UNKNOWN"
   departureGate  String?
   arrivalGate    String?
+  departureTerminal String?
+  arrivalTerminal   String?
   statusDetail   String?
   gateDetail     String?
   lastEventId    String?
@@ -1155,6 +1171,7 @@ model DisruptionPlaybook {
 model ScheduledTripCheck {
   id          String   @id @default(cuid())
   tripId      String
+  segmentId   String?  // flight this check is for; null = the first (or a trip-wide COMPLETE)
   kind        String   // DEP_MINUS_24H | DEP_MINUS_3H | DEP | ARR_PLUS_1H | ARR_PLUS_4H | EXTRA_ARR_PLUS_1H | COMPLETE
   runAt       DateTime
   messageId   String?  // QStash message id (null when publishing failed or in dev)

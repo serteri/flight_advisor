@@ -9,6 +9,7 @@ import { prisma } from '@/lib/prisma';
 import { trackGuardianEvent } from '@/lib/analytics/guardianEvents';
 import type { NormalizedFlight } from '@/lib/flightData/aerodatabox';
 import { lookupFlight, type FlightLookupResult } from '@/lib/flightData/client';
+import { actualArrivalUtc, actualDepartureUtc } from '@/lib/flightData/aerodatabox';
 import { MAX_CALLS_PER_TRIP, type CheckKind } from '@/lib/flightData/quotaPolicy';
 import {
     monitoringEndsAt,
@@ -37,6 +38,8 @@ export interface SegmentLike {
     arrivalDate: Date;
     scheduledDepartureUtc: Date | null;
     scheduledArrivalUtc: Date | null;
+    originalScheduledDepartureUtc?: Date | null;
+    originalScheduledArrivalUtc?: Date | null;
 }
 
 export const segmentFlightNumber = (segment: SegmentLike) =>
@@ -51,8 +54,10 @@ export const isUnknownIata = (code: string | null | undefined) =>
 // Atomically reserves one provider call for the trip. False when the per-trip
 // cap is reached — the caller must not call the provider.
 export async function reserveProviderCall(tripId: string): Promise<boolean> {
+    // The cap is per flight: a trip with several flights gets one budget each.
+    const flights = Math.max(1, await prisma.flightSegment.count({ where: { tripId } }));
     const reserved = await prisma.monitoredTrip.updateMany({
-        where: { id: tripId, apiCallsUsed: { lt: MAX_CALLS_PER_TRIP } },
+        where: { id: tripId, apiCallsUsed: { lt: MAX_CALLS_PER_TRIP * flights } },
         data: { apiCallsUsed: { increment: 1 } },
     });
     return reserved.count === 1;
@@ -88,6 +93,15 @@ export interface AppliedFlightData {
     segment: SegmentLike;
     routeUnknown: boolean;
     scheduleChanged: boolean;
+    /** The stored schedule BEFORE this observation (verified: only ever written from provider data). */
+    previous: {
+        departureUtc: Date | null;
+        arrivalUtc: Date | null;
+        origin: string;
+        destination: string;
+        originalDepartureUtc: Date | null;
+        originalArrivalUtc: Date | null;
+    };
 }
 
 // Writes provider route + scheduled times to the segment and the trip. The
@@ -112,6 +126,20 @@ export async function applyFlightDataToTrip(
         : segment.destination;
     const routeUnknown = isUnknownIata(origin) || isUnknownIata(destination);
 
+    const previous = {
+        departureUtc: segment.scheduledDepartureUtc,
+        arrivalUtc: segment.scheduledArrivalUtc,
+        origin: segment.origin,
+        destination: segment.destination,
+        originalDepartureUtc: segment.originalScheduledDepartureUtc ?? null,
+        originalArrivalUtc: segment.originalScheduledArrivalUtc ?? null,
+    };
+    // The ORIGINAL schedule is kept once and never overwritten: the first verified value we hold.
+    const originalDeparture = previous.originalDepartureUtc ? null : (segment.scheduledDepartureUtc ?? nextDeparture);
+    const originalArrival = previous.originalArrivalUtc ? null : (segment.scheduledArrivalUtc ?? nextArrival);
+    const departedAt = actualDepartureUtc(flight);
+    const arrivedAt = actualArrivalUtc(flight);
+
     const updatedSegment = await prisma.flightSegment.update({
         where: { id: segment.id },
         data: {
@@ -119,6 +147,10 @@ export async function applyFlightDataToTrip(
             destination,
             ...(nextDeparture ? { scheduledDepartureUtc: nextDeparture } : {}),
             ...(nextArrival ? { scheduledArrivalUtc: nextArrival, arrivalDate: nextArrival } : {}),
+            ...(originalDeparture ? { originalScheduledDepartureUtc: originalDeparture } : {}),
+            ...(originalArrival ? { originalScheduledArrivalUtc: originalArrival } : {}),
+            ...(departedAt ? { actualDepartureUtc: new Date(departedAt) } : {}),
+            ...(arrivedAt ? { actualArrivalUtc: new Date(arrivedAt) } : {}),
         },
     });
 
@@ -132,7 +164,7 @@ export async function applyFlightDataToTrip(
         },
     });
 
-    return { segment: updatedSegment, routeUnknown, scheduleChanged: changed };
+    return { segment: updatedSegment, routeUnknown, scheduleChanged: changed, previous };
 }
 
 // Cancels the pending regular plan and schedules a fresh one from `schedule`.
@@ -140,8 +172,13 @@ export async function replanTripChecks(
     tripId: string,
     schedule: TripSchedule,
     now: Date,
-    options: { excludeCheckId?: string } = {},
+    options: { excludeCheckId?: string; segmentId?: string } = {},
 ): Promise<void> {
+    const legs = await prisma.flightSegment.findMany({ where: { tripId }, orderBy: { segmentOrder: 'asc' } });
+    if (legs.length > 1) {
+        await replanSegmentChecks(tripId, legs, options.segmentId ?? legs[0].id, schedule, now, options.excludeCheckId);
+        return;
+    }
     await cancelPendingChecks(tripId, { kinds: REGULAR_KINDS, excludeCheckId: options.excludeCheckId });
     const planned = planCheckpoints(schedule, now);
     // nextCheckAt starts as a "now" placeholder at creation; keep it equal to the first real
@@ -152,6 +189,41 @@ export async function replanTripChecks(
         data: { monitoringEndsAt: monitoringEndsAt(schedule), ...(firstCheck ? { nextCheckAt: firstCheck.runAt } : {}) },
     });
     await scheduleTripChecks(tripId, planned);
+}
+
+// Several flights: replace one flight's checkpoints, and keep a single COMPLETE
+// at the end of the last flight.
+async function replanSegmentChecks(
+    tripId: string,
+    legs: SegmentLike[],
+    segmentId: string,
+    schedule: TripSchedule,
+    now: Date,
+    excludeCheckId?: string,
+): Promise<void> {
+    const index = legs.findIndex((leg) => leg.id === segmentId);
+    if (index < 0) return;
+    await cancelPendingChecks(tripId, {
+        kinds: REGULAR_KINDS.filter((kind) => kind !== 'COMPLETE'),
+        excludeCheckId,
+        segment: { id: segmentId, isFirst: index === 0 },
+    });
+    await cancelPendingChecks(tripId, { kinds: ['COMPLETE'], excludeCheckId });
+
+    const planned = planCheckpoints(schedule, now)
+        .filter((check) => check.kind !== 'COMPLETE')
+        .map((check) => ({ ...check, segmentId }));
+    const endsAt = new Date(Math.max(...legs.map((leg, i) =>
+        monitoringEndsAt(i === index ? schedule : resolveTripSchedule(leg)).getTime())));
+    await prisma.monitoredTrip.update({ where: { id: tripId }, data: { monitoringEndsAt: endsAt } });
+    await scheduleTripChecks(tripId, [...planned, { kind: 'COMPLETE', runAt: endsAt }]);
+
+    const next = await prisma.scheduledTripCheck.findFirst({
+        where: { tripId, status: 'SCHEDULED', kind: { not: 'COMPLETE' } },
+        orderBy: { runAt: 'asc' },
+        select: { runAt: true },
+    });
+    if (next) await prisma.monitoredTrip.update({ where: { id: tripId }, data: { nextCheckAt: next.runAt } });
 }
 
 // Called once a trip is ACTIVE: one registration lookup (route + schedule),
@@ -211,6 +283,7 @@ export async function initializeTripMonitoring(tripId: string, now = new Date())
     // stored on the segment): plan from that, no second provider call.
     if (skipRegistrationLookup(trip)) {
         await replanTripChecks(tripId, resolveTripSchedule(segment), now);
+        await planOtherSegments(tripId, trip.segments.slice(1), now);
         return;
     }
 
@@ -234,5 +307,13 @@ export async function initializeTripMonitoring(tripId: string, now = new Date())
 
     const schedule = resolveTripSchedule(segment);
     await replanTripChecks(tripId, schedule, now);
+    await planOtherSegments(tripId, trip.segments.slice(1), now);
     void trackGuardianEvent('guardian_monitoring_started', { approximate_schedule: schedule.approximate });
+}
+
+// Later flights were verified when they were added: plan them from stored times.
+async function planOtherSegments(tripId: string, segments: SegmentLike[], now: Date): Promise<void> {
+    for (const segment of segments) {
+        await replanTripChecks(tripId, resolveTripSchedule(segment), now, { segmentId: segment.id });
+    }
 }
