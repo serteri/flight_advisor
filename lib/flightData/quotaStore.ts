@@ -1,7 +1,7 @@
 // lib/flightData/quotaStore.ts
 //
 // Persists monthly AeroDataBox usage (ApiQuotaState) and emails the admin once
-// per threshold (80/95/100 %) per month. Only live provider calls are counted;
+// per threshold (70/90/100 %) per month. Only live provider calls are counted;
 // mocked calls never touch the quota.
 
 import { prisma } from '@/lib/prisma';
@@ -104,7 +104,9 @@ async function maybeAlertAdmin(status: QuotaStatus): Promise<void> {
             ? 'All flight-data calls are now blocked until the quota resets.'
             : status.level === 'CRITICAL'
                 ? 'Only departure and arrival +4h checks will run.'
-                : 'Departure −24h checks are now skipped.';
+                : status.level === 'SKIP_EARLY'
+                    ? 'Departure −24h checks are now skipped.'
+                    : 'No checks are being skipped yet; skipping starts at 80%.';
 
     const subject = `[FlightAgent] AeroDataBox quota at ${percent}% (${status.period})`;
     const text = [

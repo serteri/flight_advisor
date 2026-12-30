@@ -38,8 +38,8 @@ test('quota levels and thresholds', () => {
     assert.equal(getQuotaLevel(0.95), 'CRITICAL');
     assert.equal(getQuotaLevel(1), 'EXHAUSTED');
     assert.equal(reachedThreshold(0.5), 0);
-    assert.equal(reachedThreshold(0.81), 80);
-    assert.equal(reachedThreshold(0.96), 95);
+    assert.equal(reachedThreshold(0.71), 70);
+    assert.equal(reachedThreshold(0.91), 90);
     assert.equal(reachedThreshold(1.2), 100);
 });
 
