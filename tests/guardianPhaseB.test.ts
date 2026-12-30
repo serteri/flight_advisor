@@ -172,7 +172,7 @@ test('email HTML escapes dynamic values', () => {
 
 test('notifier: skipped-with-reason, delivery idempotency and stale protection intact, severity-gated channels', () => {
     assert.match(notifier, /recordSkippedDelivery\(event\.alertEventId, 'EMAIL', decision\.reason\)/);
-    assert.match(notifier, /persistSkippedDelivery\(eventId, event\.tripId, 'EMAIL'\)/);
+    assert.match(notifier, /persistSkippedDelivery\(eventId, event\.tripId, 'EMAIL', decision\.reason\)/);
     assert.match(notifier, /claimNotificationDelivery/);
     assert.match(notifier, /reclaimStaleProcessingDelivery/);
     assert.match(notifier, /MAX_STALE_RECLAIM_ATTEMPTS/);

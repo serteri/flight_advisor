@@ -10,7 +10,7 @@ import {
     type NotificationDecision,
 } from '../lib/guardian/notificationPolicy';
 import { compareAirportField } from '../lib/guardian/airportFields';
-import { scheduleHistoryFromEvents } from '../lib/guardian/scheduleHistory';
+import { lastToldShifts, scheduleHistoryFromEvents } from '../lib/guardian/scheduleHistory';
 import { actualArrivalUtc, actualDepartureUtc, arrivalDelayMinutes, bestArrivalEstimateUtc, parseAeroDataBoxResponse, type NormalizedFlight } from '../lib/flightData/aerodatabox';
 
 const read = (p: string) => readFileSync(p, 'utf8');
@@ -30,8 +30,10 @@ const input = (previousDep: string, currentDep: string, over: Partial<ScheduleCh
 });
 const eventFrom = (result: ReturnType<typeof detectScheduleChange>) =>
     ({ type: 'SCHEDULE_CHANGE', current: { ...scheduleEventPayload(result!), ...ctx } });
-const decide = (previousDep: string, currentDep: string) => {
-    const result = detectScheduleChange(input(previousDep, currentDep));
+// `told` = the departure time the user was last told about (default: the original).
+const toldAt = (local: string) => ({ departure: (at(local).getTime() - ORIGINAL.departureUtc.getTime()) / 60000 });
+const decide = (previousDep: string, currentDep: string, told = '18:15') => {
+    const result = detectScheduleChange(input(previousDep, currentDep, { told: toldAt(told) }));
     return result ? decideNotification(eventFrom(result)) : null;
 };
 const must = (d: NotificationDecision | null) => {
@@ -70,35 +72,62 @@ test('airport change and date change are CRITICAL', () => {
     assert.equal(must(decideNotification(eventFrom(nextDay))).severity, 'CRITICAL');
 });
 
-test('noise control sequence: only material tier steps email', () => {
+test('noise control sequence: only material changes email', () => {
     assert.equal(decide('18:15', '18:20'), null);                     // not even recorded
     assert.equal(decide('18:20', '18:25'), null);
     assert.equal(must(decide('18:25', '18:50')).severity, 'IMPORTANT'); // total +35 crosses 30
-    assert.equal(decide('18:50', '18:52'), null);
-    assert.equal(must(decide('18:52', '20:30')).severity, 'IMPORTANT'); // total +135: new higher tier
-    assert.equal(must(decide('20:30', '21:30')).severity, 'CRITICAL');  // total +195
+    assert.equal(decide('18:50', '18:52', '18:50'), null);
+    assert.equal(must(decide('18:52', '20:30', '18:50')).severity, 'IMPORTANT'); // total +135
+    assert.equal(must(decide('20:30', '21:30', '20:30')).severity, 'CRITICAL'); // total +195
 });
 
-test('slow drift that crosses a tier is still reported once', () => {
+test('slow drift that becomes material is still reported once', () => {
     assert.equal(decide('18:35', '18:40'), null);
     assert.equal(must(decide('18:40', '18:46')).severity, 'IMPORTANT'); // +6 step, total crosses +30
-    assert.equal(decide('18:46', '18:50'), null);
+    assert.equal(decide('18:46', '18:50', '18:46'), null);
+    // told 18:50, then small steps that add up to 15+ are recorded and reported
+    assert.equal(decide('18:52', '18:58', '18:50'), null);
+    assert.equal(must(decide('18:58', '19:05', '18:50')).severity, 'IMPORTANT');
 });
 
-test('repeating the same schedule produces nothing; moving back toward original is silent', () => {
-    assert.equal(decide('19:10', '19:10'), null);
-    const back = decide('19:30', '18:45');
-    assert.equal(back?.notify, false);
+test('repeating the same schedule produces nothing', () => {
+    assert.equal(decide('19:10', '19:10', '19:10'), null);
+    assert.equal(decide('19:10', '19:10', '18:45'), null);
+});
+
+test('moving back earlier than the time the user was told is news, even near the original', () => {
+    const back = must(decide('19:30', '18:20', '19:30')); // total only +5, but 70 minutes earlier than told
+    assert.equal(back.severity, 'IMPORTANT');
+    assert.equal(back.before, '19:30');
+    assert.equal(back.now, '18:20');
+    assert.equal(decide('18:50', '18:40', '18:50')?.notify ?? false, false);
+});
+
+test('last told time comes only from events that actually notified', () => {
+    const stored = (previousDep: string, currentDep: string, told: string, detectedAt: string) => ({
+        detectedAt,
+        payload: { current: scheduleEventPayload(detectScheduleChange(input(previousDep, currentDep, { told: toldAt(told) }))!) },
+    });
+    assert.deepEqual(lastToldShifts([]), {});
+    assert.deepEqual(lastToldShifts([stored('18:15', '18:35', '18:15', '2026-10-15T01:00:00Z')]), {}); // history only
+    assert.deepEqual(lastToldShifts([
+        stored('18:15', '18:50', '18:15', '2026-10-15T02:00:00Z'), // notified: +35
+        stored('18:50', '19:05', '18:50', '2026-10-15T03:00:00Z'), // notified: +50
+    ]), { departure: 50 });
 });
 
 test('original / previous / current are preserved and shown (QF549 content)', () => {
-    const result = detectScheduleChange(input('18:45', '19:10'));
+    const result = detectScheduleChange(input('18:45', '19:10', { told: toldAt('18:45') }));
     assert.equal(result?.departure?.originalLocal, '18:15');
     assert.equal(result?.departure?.previousLocal, '18:45');
     assert.equal(result?.departure?.currentLocal, '19:10');
     assert.equal(result?.departure?.originalShiftMinutes, 55);
-    // already past the 30-minute tier: recorded, not emailed again
-    assert.equal(decideNotification(eventFrom(result)).notify, false);
+    // second email: previous 18:45, current 19:10, +55 from original
+    const second = renderEmailText(must(decideNotification(eventFrom(result))), URL_);
+    assert.match(second, /Original: 18:15/);
+    assert.match(second, /Before: 18:45/);
+    assert.match(second, /Now: 19:10/);
+    assert.match(second, /\+55 minutes from original/);
     const first = must(decide('18:15', '19:10'));
     const text = renderEmailText(first, URL_);
     assert.equal(first.subject, 'QF549 schedule changed');
@@ -106,7 +135,7 @@ test('original / previous / current are preserved and shown (QF549 content)', ()
     assert.match(text, /Before: 18:15/);
     assert.match(text, /Now: 19:10/);
     assert.match(text, /\+55 minutes from original/);
-    const later = detectScheduleChange(input('18:45', '19:20'));
+    const later = detectScheduleChange(input('18:45', '19:20', { told: toldAt('18:45') }));
     const email = renderEmailText(must(decideNotification(eventFrom(later))), URL_);
     assert.match(email, /Original: 18:15/);
     assert.match(email, /Before: 18:45/);
@@ -140,7 +169,7 @@ test('gate / terminal: assignment is not a change', () => {
     assert.equal(compareAirportField(null, 'D'), 'ASSIGNED');
     const worker = read('workers/guardianWorker.ts');
     assert.match(worker, /compareAirportField\(previousState\.departureGate, newDepGate\)/);
-    assert.match(worker, /compareAirportField\(previousState\.departureTerminal, newDepTerminal\) === 'CHANGED'/);
+    assert.match(worker, /compareAirportField\(before, after\) !== 'CHANGED'/);
 });
 
 test('terminal change: near departure notifies, far is silent', () => {
@@ -190,7 +219,7 @@ test('notifier records a preference suppression as skipped and never dispatches 
     assert.equal(PREFERENCE_SUPPRESSED_REASON, 'User notification preference disabled');
     const notifier = read('services/notifications/guardianNotifier.ts');
     const block = notifier.slice(notifier.indexOf('if (!isCategoryEnabled'), notifier.indexOf('const notifications: Promise<void>[]'));
-    assert.match(block, /persistSkippedDelivery\(eventId, event\.tripId, 'EMAIL'\)/);
+    assert.match(block, /persistSkippedDelivery\(eventId, event\.tripId, 'EMAIL', PREFERENCE_SUPPRESSED_REASON\)/);
     assert.match(block, /recordSkippedDelivery\(event\.alertEventId, 'EMAIL', PREFERENCE_SUPPRESSED_REASON\)/);
     assert.match(block, /return;/);
     assert.doesNotMatch(block, /attemptDispatch/);
@@ -210,7 +239,7 @@ test('settings load and save exactly the enforced preferences', () => {
     const notifier = read('services/notifications/guardianNotifier.ts');
     for (const field of ['disruptionAlerts', 'scheduleChangeAlerts', 'gateAlerts']) {
         assert.ok(api.includes(field), `api ${field}`);
-        assert.match(notifier, new RegExp(`${field}: true`)); // read by the notifier
+        assert.match(read('services/notifications/guardianPreferences.ts'), new RegExp(`${field}: true`)); // read server-side
     }
     assert.match(api, /if \(value === undefined\) continue;/); // partial update
     for (const l of ['en', 'tr', 'de']) {
