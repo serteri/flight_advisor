@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { isTrialExpired } from '@/lib/billing/effectivePlan';
 import { FREE_MONITORED_FLIGHT_LIMIT, countHoldingTrips } from '@/lib/guardian/freeLimit';
 import {
   FEATURE_TO_LIMIT_KEY,
@@ -53,14 +54,19 @@ export async function getUserPlan(userId: string, planHint?: PlanHint): Promise<
     return 'pro';
   }
 
-  const user = await prisma.user.findUnique({
+  const stored = await prisma.user.findUnique({
     where: { id: userId },
     select: {
       isPremium: true,
       plan: true,
       subscriptionPlan: true,
+      subscriptionStatus: true,
+      trialEndsAt: true,
+      stripeCurrentPeriodEnd: true,
     },
   });
+  if (isTrialExpired(stored)) return 'free';
+  const user = stored;
 
   if (user?.isPremium || isPaidPlan(user?.plan) || isPaidPlan(user?.subscriptionPlan)) {
     return 'pro';

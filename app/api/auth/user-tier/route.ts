@@ -1,4 +1,5 @@
 import { auth } from '@/auth';
+import { effectivePlan } from '@/lib/billing/effectivePlan';
 import { prisma } from '@/lib/prisma';
 import { stripe } from '@/lib/stripe';
 import { isEntitlingStatus, planForPriceId } from '@/lib/billing/entitlements';
@@ -25,7 +26,7 @@ export async function GET() {
 
     const user = await prisma.user.findUnique({
       where: { email: session.user.email },
-      select: { subscriptionPlan: true, stripeCustomerId: true, id: true }
+      select: { subscriptionPlan: true, stripeCustomerId: true, id: true, subscriptionStatus: true, trialEndsAt: true, stripeCurrentPeriodEnd: true }
     });
 
     if (!user) {
@@ -35,7 +36,7 @@ export async function GET() {
       );
     }
 
-    const subscriptionPlan = (user.subscriptionPlan as string) || 'FREE';
+    const subscriptionPlan = (effectivePlan(user).subscriptionPlan as string) || 'FREE';
     if (subscriptionPlan === 'PRO' || subscriptionPlan === 'ELITE') {
       return Response.json(
         { subscriptionPlan, isPremium: true },

@@ -2,6 +2,7 @@ import { isPaidCheckoutEnabled } from '@/lib/featureFlags';
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { effectivePlan } from "@/lib/billing/effectivePlan";
 import { DashboardClient } from "@/components/dashboard/DashboardClient";
 
 export default async function DashboardPage({
@@ -18,15 +19,17 @@ export default async function DashboardPage({
     const cycleParam = searchParams?.billingCycle === 'yearly' ? 'yearly' : 'monthly';
     const trialParam = searchParams?.trial !== 'false';
 
-    const dbUser = await prisma.user.findUnique({
+    const storedUser = await prisma.user.findUnique({
         where: { email: session.user.email || '' },
         select: {
             subscriptionPlan: true,
             isPremium: true,
             trialEndsAt: true,
             subscriptionStatus: true,
+            stripeCurrentPeriodEnd: true,
         },
     });
+    const dbUser = storedUser ? effectivePlan(storedUser) : null;
 
     if (isPaidCheckoutEnabled() && !dbUser?.isPremium && (planParam === 'PRO' || planParam === 'ELITE')) {
         redirect(`/api/stripe/checkout?plan=${planParam}&billingCycle=${cycleParam}&trial=${trialParam ? 'true' : 'false'}`);
