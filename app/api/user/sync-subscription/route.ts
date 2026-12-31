@@ -130,7 +130,7 @@ export async function GET() {
     } catch (error: any) {
         console.error('[MANUAL_SYNC] ❌ Error:', error.message);
         return NextResponse.json(
-            { error: 'Sync failed', details: error.message },
+            { error: 'Sync failed' },
             { status: 500 }
         );
     }

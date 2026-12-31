@@ -3,7 +3,7 @@ import { stripe } from '@/lib/stripe';
 import { prisma } from '@/lib/prisma';
 import Stripe from 'stripe';
 import { isEntitlingStatus, planForPriceId } from '@/lib/billing/entitlements';
-import { invoiceSubscriptionId, subscriptionPeriodEnd } from '@/lib/billing/stripeFields';
+import { dateFromStripe, invoiceSubscriptionId, subscriptionPeriodEnd } from '@/lib/billing/stripeFields';
 
 const resolveCustomerProfile = async (customerId: string | null) => {
     if (!customerId) {
@@ -34,30 +34,26 @@ const getPriceId = (subscription: Stripe.Subscription) => {
     return typeof priceItem === 'string' ? priceItem : priceItem.id;
 };
 
-const resolveUserId = async (userId: string | null | undefined, customerId: string | null) => {
+// The account a subscription belongs to. The ids we set ourselves decide; the
+// customer's email can be edited on Stripe's side, so it only matches an account
+// that is not tied to a different Stripe customer.
+const findAccount = async (userId: string | null | undefined, subscriptionId: string, customerId: string | null) => {
     if (userId) {
-        return userId;
+        const byId = await prisma.user.findUnique({ where: { id: userId } });
+        if (byId) return byId;
     }
 
-    if (!customerId) {
-        return null;
-    }
+    const bySubscription = await prisma.user.findFirst({ where: { stripeSubscriptionId: subscriptionId } });
+    if (bySubscription || !customerId) return bySubscription;
 
-    const user = await prisma.user.findFirst({
-        where: { stripeCustomerId: customerId },
-        select: { id: true },
+    const byCustomer = await prisma.user.findFirst({ where: { stripeCustomerId: customerId } });
+    if (byCustomer) return byCustomer;
+
+    const email = (await resolveCustomerProfile(customerId))?.email?.trim();
+    if (!email) return null;
+    return prisma.user.findFirst({
+        where: { email: { equals: email, mode: 'insensitive' }, stripeCustomerId: null },
     });
-
-    return user?.id || null;
-};
-
-const toDateFromUnixSeconds = (value: unknown): Date | null => {
-    if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
-        return null;
-    }
-
-    const parsed = new Date(value * 1000);
-    return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
 
 const syncSubscriptionToUser = async (
@@ -89,141 +85,29 @@ const syncSubscriptionToUser = async (
         throw new Error('Unknown plan');
     }
 
-    const customerId = typeof subscription.customer === 'string' ? subscription.customer : null;
-    console.log('[SYNC] 👤 Customer ID:', customerId);
-    
-    const customerProfile = await resolveCustomerProfile(customerId);
-    const customerEmail = customerProfile?.email?.trim().toLowerCase() || null;
-    
-    console.log('[SYNC] 📧 Customer profile:', { 
-        email: customerEmail, 
-        name: customerProfile?.name 
-    });
+    const customerId = typeof subscription.customer === 'string' ? subscription.customer : subscription.customer?.id ?? null;
+    const account = await findAccount(userId, subscription.id, customerId);
 
-    // Build update data with safe date handling
-    const trialEnd = (subscription as any).trial_end;
-    
-    const updateData = {
-        stripeSubscriptionId: subscription.id,
-        stripeCustomerId: customerId,
-        stripePriceId: priceId,
-        stripeCurrentPeriodEnd: subscriptionPeriodEnd(subscription),
-        isPremium: true,
-        plan,
-        subscriptionPlan: plan,
-        subscriptionStatus: subscription.status || 'active',
-        trialEndsAt: toDateFromUnixSeconds(trialEnd),
-    };
-
-    console.log('[SYNC] 💾 Update data prepared:', {
-        email: customerEmail,
-        plan: updateData.subscriptionPlan,
-        status: updateData.subscriptionStatus,
-        isPremium: updateData.isPremium,
-        periodEnd: updateData.stripeCurrentPeriodEnd,
-        trialEnd: updateData.trialEndsAt,
-    });
-
-    if (customerEmail) {
-        console.log('[SYNC] 🔍 Attempting upsert by email:', customerEmail);
-        
-        try {
-            // First try to find existing user with case-insensitive search
-            console.log('[SYNC] 🔎 Searching for existing user in DB');
-            const existingUser = await prisma.user.findFirst({
-                where: {
-                    OR: [
-                        { email: customerEmail },
-                        { email: { equals: customerEmail, mode: 'insensitive' } }
-                    ]
-                }
-            });
-
-            console.log('[SYNC] 🔎 User search result:', existingUser ? `Found ${existingUser.id}` : 'NOT FOUND');
-
-            if (existingUser) {
-                // Update existing user
-                console.log('[SYNC] ✏️ Updating existing user:', existingUser.id);
-                try {
-                    const updatedUser = await prisma.user.update({
-                        where: { id: existingUser.id },
-                        data: {
-                            ...updateData,
-                            name: customerProfile?.name || existingUser.name,
-                        },
-                    });
-                    console.log('[WEBHOOK] User updated successfully');
-                    console.log('[SYNC] ✅ User UPDATED successfully:', {
-                        id: updatedUser.id,
-                        plan: updatedUser.subscriptionPlan,
-                        isPremium: updatedUser.isPremium,
-                    });
-                } catch (err) {
-                    console.error('[WEBHOOK] DB update failed:', err);
-                    throw err;
-                }
-            } else {
-                // Create new user
-                console.log('[SYNC] 🆕 Creating new user');
-                const newUser = await prisma.user.create({
-                    data: {
-                        email: customerEmail,
-                        name: customerProfile?.name || null,
-                        ...updateData,
-                    },
-                });
-                console.log('[SYNC] ✅ User CREATED successfully:', {
-                    id: newUser.id,
-                    plan: newUser.subscriptionPlan,
-                    isPremium: newUser.isPremium,
-                });
-            }
-            return;
-        } catch (dbError: any) {
-            console.error('[SYNC] ❌ DATABASE ERROR - Email upsert failed:', {
-                error: dbError.message,
-                code: dbError.code,
-                meta: JSON.stringify(dbError.meta),
-            });
-            throw dbError;
-        }
-    }
-
-    console.log('[SYNC] 🔎 No customer email, trying to resolve by user ID');
-    const resolvedUserId = await resolveUserId(userId, customerId);
-    console.log('[SYNC] 🆔 Resolved user ID:', resolvedUserId);
-
-    if (!resolvedUserId) {
-        console.error('[SYNC] ❌ User not found for subscription:', subscription.id);
+    if (!account) {
+        console.error('[SYNC] User not found for subscription:', subscription.id);
         throw new Error('User not found');
     }
 
-    try {
-        console.log('[SYNC] ✏️ Updating user by ID:', resolvedUserId);
-        try {
-            const updatedUser = await prisma.user.update({
-                where: { id: resolvedUserId },
-                data: updateData,
-            });
-            console.log('[WEBHOOK] User updated successfully');
-            console.log('[SYNC] ✅ User updated by ID successfully:', {
-                id: updatedUser.id,
-                plan: updatedUser.subscriptionPlan,
-                isPremium: updatedUser.isPremium,
-            });
-        } catch (err) {
-            console.error('[WEBHOOK] DB update failed:', err);
-            throw err;
-        }
-    } catch (dbError: any) {
-        console.error('[SYNC] ❌ DATABASE ERROR - User update failed:', {
-            userId: resolvedUserId,
-            error: dbError.message,
-            code: dbError.code,
-            meta: JSON.stringify(dbError.meta),
-        });
-        throw dbError;
-    }
+    await prisma.user.update({
+        where: { id: account.id },
+        data: {
+            stripeSubscriptionId: subscription.id,
+            stripeCustomerId: customerId,
+            stripePriceId: priceId,
+            stripeCurrentPeriodEnd: subscriptionPeriodEnd(subscription),
+            isPremium: true,
+            plan,
+            subscriptionPlan: plan,
+            subscriptionStatus: subscription.status,
+            trialEndsAt: dateFromStripe(subscription.trial_end),
+        },
+    });
+    console.log('[SYNC] Account updated:', { id: account.id, plan, status: subscription.status });
 };
 
 // An existing subscription may restore or change access only for the account
