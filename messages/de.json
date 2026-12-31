@@ -171,13 +171,13 @@
   },
   "BlogPage": {
     "title": "Reiseführer & Tipps",
-    "subtitle": "Guides zu Itinerary-Entscheidungen, Disruption-Risiko, Fare Context und Monitoring Transparency vom FlightAgent Team.",
+    "subtitle": "Ratgeber des FlightAgent-Teams zu Anschlüssen, Sitzplätzen, Flugstörungen und Reisezielen.",
     "backToHome": "Zur Startseite",
     "backToGuides": "Zurück zu den Guides",
     "tag": "Reisetipps",
     "ctaTitle": "Bereit zum Entdecken?",
-    "ctaDesc": "Bewerten Sie Ihr Itinerary mit FlightAgent und treffen Sie eine klarere Buchungsentscheidung.",
-    "ctaButton": "Itinerary bewerten"
+    "ctaDesc": "Flug gebucht? Erhalten Sie eine E-Mail bei Verspätung oder Ausfall.",
+    "ctaButton": "Flug verfolgen"
   },
   "DatePicker": {
     "placeholder": "Datum wählen",

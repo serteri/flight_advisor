@@ -171,13 +171,13 @@
   },
   "BlogPage": {
     "title": "Seyahat Rehberleri ve İpuçları",
-    "subtitle": "FlightAgent ekibinden itinerary kararlari, disruption riski, fare context ve monitoring transparency rehberleri.",
+    "subtitle": "FlightAgent ekibinden aktarma, koltuk, uçuş aksaklığı ve seyahat rehberleri.",
     "backToHome": "Ana Sayfaya Dön",
     "backToGuides": "Rehberlere Dön",
     "tag": "Seyahat İpuçları",
     "ctaTitle": "Keşfetmeye hazır mısın?",
-    "ctaDesc": "FlightAgent ile itinerary skorlayin ve daha net booking karari verin.",
-    "ctaButton": "Itinerary Skorla"
+    "ctaDesc": "Uçuşunuz belli mi? Gecikme veya iptal olursa e-posta alın.",
+    "ctaButton": "Uçuşunu takip et"
   },
   "Results": {
     "noFlights": "Uçuş bulunamadı",

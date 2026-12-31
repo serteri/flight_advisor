@@ -66,11 +66,7 @@ export default async function BlogIndex({
                                     </p>
 
                                     <div className="flex items-center gap-3 mt-auto pt-4 border-t border-slate-50">
-                                        <img src={post.author.avatar} alt={post.author.name} className="w-8 h-8 rounded-full" />
-                                        <div className="text-xs">
-                                            <p className="font-bold text-slate-700">{post.author.name}</p>
-                                            <p className="text-slate-400">{post.author.role}</p>
-                                        </div>
+                                        <p className="text-xs font-bold text-slate-700">FlightAgent</p>
                                     </div>
                                 </div>
                             </article>

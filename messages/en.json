@@ -527,13 +527,13 @@
   },
   "BlogPage": {
     "title": "Travel Guides & Tips",
-    "subtitle": "Expert guides on itinerary decisions, disruption risk, fare context, and monitoring transparency from the FlightAgent team.",
+    "subtitle": "Guides on connections, seats, disruption and getting there, from the FlightAgent team.",
     "backToHome": "Back to Home",
     "backToGuides": "Back to Guides",
     "tag": "Travel Tips",
     "ctaTitle": "Ready to explore?",
-    "ctaDesc": "Score your itinerary on FlightAgent and make a clearer booking decision.",
-    "ctaButton": "Score Itinerary"
+    "ctaDesc": "Booked a flight? Get email alerts if it is delayed or cancelled.",
+    "ctaButton": "Track your flight"
   },
   "AboutPage": {
     "title": "About FlightAgent",
