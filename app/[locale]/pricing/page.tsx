@@ -2,7 +2,8 @@
 
 import { ShieldCheck, Bell, FileText, History } from 'lucide-react';
 import { Link } from '@/i18n/routing';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { trackConversion } from '@/lib/analytics/conversions';
 import { useTranslations } from 'next-intl';
 import { isProCheckoutEnabled } from '@/lib/featureFlags';
 
@@ -10,8 +11,13 @@ export default function PricingPage() {
     const [isCheckingOut, setIsCheckingOut] = useState(false);
     const t = useTranslations('PricingPage.guardian');
 
+    useEffect(() => {
+        trackConversion('pricing_interest', { action: 'view' });
+    }, []);
+
     async function handleCheckout() {
         if (isCheckingOut) return;
+        trackConversion('pricing_interest', { action: 'upgrade_click' });
 
         setIsCheckingOut(true);
         try {

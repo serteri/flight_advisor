@@ -8,6 +8,7 @@ import { FlightLookupResult } from '@/components/home/FlightLookupResult';
 import { submitGate, type LookupState } from '@/lib/flights/lookupFormState';
 import { useRouter } from '@/i18n/routing';
 import { Loader2, Mail, Plane, Calendar, ShieldCheck, Search } from 'lucide-react';
+import { trackConversion } from '@/lib/analytics/conversions';
 import { isValidFlightNumber } from '@/lib/flights/flightNumber';
 import { validateFlightDate, type FlightDateError } from '@/lib/flights/flightDateRule';
 
@@ -101,9 +102,11 @@ export function HeroSearchForm() {
                 setLookup({ kind: 'rateLimited' });
             } else if (response.ok && data?.status === 'FOUND' && Array.isArray(data.options) && data.options.length > 0) {
                 setLookup({ kind: 'found', options: data.options });
+                trackConversion('flight_lookup', { result: 'found', source: 'home' });
                 // A single leg still needs "This is my flight"; several need a choice.
             } else if (response.ok && data?.status === 'NOT_FOUND') {
                 setLookup({ kind: 'notFound', blocking: data.blocking === true });
+                trackConversion('flight_lookup', { result: 'not_found', source: 'home' });
             } else {
                 // SKIPPED (quota/provider), validation or server trouble: carry on as before.
                 setLookup({ kind: 'skipped' });
@@ -182,6 +185,7 @@ export function HeroSearchForm() {
                 return;
             }
 
+            trackConversion('trip_added', { source: 'home' });
             router.push(`/trip/${data.id}`);
         } catch {
             setError(t('genericError'));

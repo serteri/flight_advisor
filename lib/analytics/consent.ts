@@ -22,7 +22,8 @@ export function getStoredConsent(): ConsentValue {
 export function restoreConsent(): void {
   if (typeof window === 'undefined') return;
   const stored = getStoredConsent();
-  if (stored === 'granted') {
+  // Before gtag exists the layout's consent default already reads this choice.
+  if (stored === 'granted' && typeof window.gtag === 'function') {
     gtag('consent', 'update', { analytics_storage: 'granted' });
   }
 }

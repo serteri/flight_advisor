@@ -56,8 +56,11 @@ export default async function RootLayout({
                   function gtag(){dataLayer.push(arguments);}
                   gtag('js', new Date());
 
+                  var choice = null;
+                  try { choice = localStorage.getItem('fa_consent_analytics'); } catch (e) {}
+
                   gtag('consent', 'default', {
-                    analytics_storage:    'denied',
+                    analytics_storage:    choice === 'granted' ? 'granted' : 'denied',
                     ad_storage:           'denied',
                     ad_user_data:         'denied',
                     ad_personalization:   'denied',

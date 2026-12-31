@@ -12,6 +12,7 @@ import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import { AUTH_SESSION_COOKIE, createSessionCookieValue, verifySessionCookieValue } from '@/lib/auth/magicLinkSession';
 import { confirmPendingTrips } from '@/lib/guardian/tripConfirmation';
+import { queueConversion } from '@/lib/analytics/queueConversion';
 import { inspectLoginLink, verifyLoginLink, type VerifyDeps } from '@/lib/auth/verifyLoginLink';
 import { safeRedirectPath } from '@/lib/auth/safeRedirect';
 
@@ -24,8 +25,17 @@ const deps: Pick<VerifyDeps, 'findToken' | 'consumeToken' | 'upsertUser' | 'conf
     // deleteMany never throws on a missing row (delete() would: P2025), and
     // count === 1 is true for exactly one of any number of concurrent callers.
     consumeToken: async (token) => (await prisma.loginToken.deleteMany({ where: { token } })).count === 1,
-    upsertUser: (email) => prisma.user.upsert({ where: { email }, update: {}, create: { email } }),
-    confirmPendingTrips,
+    upsertUser: async (email) => {
+        const existing = await prisma.user.findUnique({ where: { email }, select: { id: true } });
+        if (existing) return existing;
+        const user = await prisma.user.upsert({ where: { email }, update: {}, create: { email } });
+        await queueConversion('sign_up');
+        return user;
+    },
+    confirmPendingTrips: async (userId) => {
+        const confirmed = await confirmPendingTrips(userId);
+        if (confirmed.length > 0) await queueConversion('trip_confirmed');
+    },
 };
 
 async function hasValidSession(): Promise<boolean> {

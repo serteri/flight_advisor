@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { grantConsent, denyConsent, getStoredConsent } from '@/lib/analytics/consent';
+import { flushPendingConversions } from '@/lib/analytics/conversions';
 
 /**
  * GDPR/Consent Mode v2 banner.
@@ -22,6 +23,7 @@ export function ConsentBanner() {
 
   const handleAccept = () => {
     grantConsent();
+    flushPendingConversions();
     setVisible(false);
   };
 
