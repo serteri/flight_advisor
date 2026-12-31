@@ -3,15 +3,7 @@ import { effectivePlan } from '@/lib/billing/effectivePlan';
 import { prisma } from '@/lib/prisma';
 import { stripe } from '@/lib/stripe';
 import { isEntitlingStatus, planForPriceId } from '@/lib/billing/entitlements';
-
-const toDateFromUnixSeconds = (value: unknown): Date | null => {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
-    return null;
-  }
-
-  const parsed = new Date(value * 1000);
-  return Number.isNaN(parsed.getTime()) ? null : parsed;
-};
+import { dateFromStripe, subscriptionPeriodEnd } from '@/lib/billing/stripeFields';
 
 export async function GET() {
   try {
@@ -75,7 +67,7 @@ export async function GET() {
 
     const priceItem = subscription.items.data[0]?.price;
     const priceId = typeof priceItem === 'string' ? priceItem : priceItem?.id;
-    const periodEnd = toDateFromUnixSeconds((subscription as any).current_period_end);
+    const periodEnd = subscriptionPeriodEnd(subscription);
 
     await prisma.user.update({
       where: { id: user.id },
@@ -83,7 +75,10 @@ export async function GET() {
         stripeSubscriptionId: subscription.id,
         stripePriceId: priceId,
         stripeCurrentPeriodEnd: periodEnd,
+        plan: resolvedPlan,
         subscriptionPlan: resolvedPlan,
+        subscriptionStatus: subscription.status,
+        trialEndsAt: dateFromStripe(subscription.trial_end),
         isPremium: true
       }
     });

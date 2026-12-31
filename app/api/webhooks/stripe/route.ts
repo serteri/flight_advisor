@@ -3,6 +3,7 @@ import { stripe } from '@/lib/stripe';
 import { prisma } from '@/lib/prisma';
 import Stripe from 'stripe';
 import { isEntitlingStatus, planForPriceId } from '@/lib/billing/entitlements';
+import { invoiceSubscriptionId, subscriptionPeriodEnd } from '@/lib/billing/stripeFields';
 
 const resolveCustomerProfile = async (customerId: string | null) => {
     if (!customerId) {
@@ -100,16 +101,13 @@ const syncSubscriptionToUser = async (
     });
 
     // Build update data with safe date handling
-    const currentPeriodEnd = (subscription as any).current_period_end;
     const trialEnd = (subscription as any).trial_end;
     
     const updateData = {
         stripeSubscriptionId: subscription.id,
         stripeCustomerId: customerId,
         stripePriceId: priceId,
-        stripeCurrentPeriodEnd:
-            toDateFromUnixSeconds(currentPeriodEnd) ||
-            new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        stripeCurrentPeriodEnd: subscriptionPeriodEnd(subscription),
         isPremium: true,
         plan,
         subscriptionPlan: plan,
@@ -228,6 +226,18 @@ const syncSubscriptionToUser = async (
     }
 };
 
+// An existing subscription may restore or change access only for the account
+// that already holds it; new ones arrive through "created" and checkout.
+const syncCurrentSubscription = async (subscriptionId: string) => {
+    const current = await stripe.subscriptions.retrieve(subscriptionId);
+    if (
+        !isEntitlingStatus(current.status) ||
+        (await prisma.user.count({ where: { stripeSubscriptionId: current.id } })) > 0
+    ) {
+        await syncSubscriptionToUser(current, current.metadata?.userId || null);
+    }
+};
+
 export async function POST(req: Request) {
     try {
         console.log('[STRIPE_WEBHOOK] 🔔 Webhook request received');
@@ -307,7 +317,7 @@ export async function POST(req: Request) {
                 status: subscription.status,
                 customer: subscription.customer,
                 trial_end: subscription.trial_end,
-                current_period_end: (subscription as any).current_period_end,
+                current_period_end: subscriptionPeriodEnd(subscription),
             });
             
             console.log('[STRIPE_WEBHOOK] 🔄 Starting syncSubscriptionToUser');
@@ -349,50 +359,27 @@ export async function POST(req: Request) {
         }
     }
 
-    // Payment failures, pauses, recoveries and trial endings arrive as updates.
+    // Payment failures, pauses, recoveries, renewals and trial endings.
     if (event.type === 'customer.subscription.updated') {
         const subscription = event.data.object as Stripe.Subscription;
         try {
-            const current = await stripe.subscriptions.retrieve(subscription.id);
-            // An update may restore or change access only for the account that
-            // already holds this subscription; new ones come from "created".
-            if (
-                !isEntitlingStatus(current.status) ||
-                (await prisma.user.count({ where: { stripeSubscriptionId: current.id } })) > 0
-            ) {
-                await syncSubscriptionToUser(current, current.metadata?.userId || null);
-            }
+            await syncCurrentSubscription(subscription.id);
         } catch (error) {
             console.error('[STRIPE_WEBHOOK] customer.subscription.updated failed:', error);
             return new NextResponse('Webhook update failed', { status: 500 });
         }
     }
 
-    if (event.type === 'invoice.paid') {
-        const invoice = event.data.object as Stripe.Invoice;
-        const subscriptionId = (invoice as any).subscription as string;
-
-        console.log('[STRIPE_WEBHOOK] 💰 invoice.paid', {
-            invoiceId: invoice.id,
-            subscriptionId,
-            customer: invoice.customer,
-        });
-
-        if (!subscriptionId) {
-            console.error('[STRIPE_WEBHOOK] ❌ Subscription ID is missing for invoice');
-            return new NextResponse('Subscription ID is missing', { status: 400 });
-        }
-
-        try {
-            const subscription = await stripe.subscriptions.retrieve(subscriptionId);
-            await syncSubscriptionToUser(subscription, null);
-            console.log('[STRIPE_WEBHOOK] ✅ invoice.paid sync SUCCESS');
-        } catch (error: any) {
-            console.error('[STRIPE_WEBHOOK] ❌ invoice.paid update failed:', {
-                error: error.message,
-                stack: error.stack,
-            });
-            return new NextResponse('Webhook update failed', { status: 500 });
+    if (event.type === 'invoice.paid' || event.type === 'invoice.payment_failed') {
+        const subscriptionId = invoiceSubscriptionId(event.data.object);
+        // A one-off invoice bills no subscription and changes no plan.
+        if (subscriptionId) {
+            try {
+                await syncCurrentSubscription(subscriptionId);
+            } catch (error) {
+                console.error(`[STRIPE_WEBHOOK] ${event.type} failed:`, error);
+                return new NextResponse('Webhook update failed', { status: 500 });
+            }
         }
     }
 
