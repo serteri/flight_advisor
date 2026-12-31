@@ -1,3 +1,4 @@
+import { NO_INDEX } from '@/lib/seo/pageMetadata';
 import { MagicLinkLoginForm } from '@/components/auth/MagicLinkLoginForm';
 import { LoginLinkNotice } from '@/components/auth/LoginLinkNotice';
 import { WaitlistNotice } from '@/components/auth/WaitlistNotice';
@@ -5,6 +6,8 @@ import { isEmailDeliveryReady } from '@/lib/featureFlags';
 
 // Env flag read per request, not at build time.
 export const dynamic = 'force-dynamic';
+
+export const metadata = NO_INDEX;
 
 export default async function MagicLoginPage({
     searchParams,

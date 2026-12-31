@@ -2,6 +2,14 @@
 import { getBlogPosts, type BlogLocale } from '@/app/lib/blog-data';
 import { Link } from '@/i18n/routing';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
+import { localizedMetadata } from '@/lib/seo/pageMetadata';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+    const { locale } = await params;
+    const t = await getTranslations({ locale, namespace: 'BlogPage' });
+    return localizedMetadata(locale, '/blog', t('title'), t('subtitle'));
+}
 
 export default async function BlogIndex({
     params,

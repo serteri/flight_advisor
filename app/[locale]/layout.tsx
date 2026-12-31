@@ -11,12 +11,14 @@ import HideOnOpsRoutes, { HideOnSecretUrls } from "@/components/ops/HideOnOpsRou
 import { assertRequiredRuntimeEnv } from "@/lib/config/runtimeEnv";
 import "../globals.css";
 import { GA_MEASUREMENT_ID } from "@/lib/analytics/ga";
+import { SITE_URL } from "@/lib/config/site";
 
 const GA_ID = GA_MEASUREMENT_ID;
 
 assertRequiredRuntimeEnv('layout');
 
 export const metadata: Metadata = {
+    metadataBase: new URL(SITE_URL),
     title: {
         default: "FlightAgent — Flight Monitoring & EU261 Compensation",
         template: "%s | FlightAgent",

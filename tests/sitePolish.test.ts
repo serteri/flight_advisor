@@ -14,7 +14,8 @@ test('sitemap lists core pages and every airport guide and seat map, once', () =
     }
     for (const a of AIRPORTS) assert.ok(urls.includes(`https://www.flightagent.io/connections/${a.iata.toLowerCase()}`), a.iata);
     for (const a of SEAT_MAPS) assert.ok(urls.includes(`https://www.flightagent.io/seats/${a.slug}`), a.slug);
-    assert.equal(urls.length, 7 + AIRPORTS.length + SEAT_MAPS.length);
+    // Plus home/pricing/about/blog and posts per language (tests/seo.test.ts).
+    assert.ok(urls.length > 7 + AIRPORTS.length + SEAT_MAPS.length);
     assert.equal(new Set(urls).size, urls.length);
 });
 

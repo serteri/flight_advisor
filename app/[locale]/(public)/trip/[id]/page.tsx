@@ -1,3 +1,4 @@
+import { NO_INDEX } from '@/lib/seo/pageMetadata';
 import { CheckCircle2, Mail, Plane } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
@@ -12,6 +13,8 @@ function maskEmail(email: string): string {
     if (!domain) return '***';
     return `${local.slice(0, 1)}***@${domain}`;
 }
+
+export const metadata = NO_INDEX;
 
 export default async function TripTrackingConfirmationPage({ params }: { params: Promise<{ id: string; locale: string }> }) {
     const { id, locale } = await params;
