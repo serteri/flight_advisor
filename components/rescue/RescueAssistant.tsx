@@ -4,6 +4,7 @@ import { useSyncExternalStore, type ReactNode } from 'react';
 import { Link } from '@/i18n/routing';
 import { buildPlaybook, type CareStatus, type DisruptionType, type Jurisdiction, type TicketType } from '@/lib/rescue/engine';
 import { FORM_KEY, parseForm, readStored, subscribeStored, writeStored, type RescueForm } from '@/lib/rescue/storage';
+import { LINKS_CHECKED } from '@/lib/sources';
 import { CopyScriptButton } from './CopyScriptButton';
 import { EvidenceChecklist } from './EvidenceChecklist';
 
@@ -104,6 +105,17 @@ export function RescueAssistant() {
                     ))}
                 </ul>
                 <p className="mt-3 text-sm text-slate-600">{playbook.rights.scope}</p>
+                <div className="mt-3 border-t border-slate-200 pt-3 text-sm">
+                    <p className="font-bold text-slate-900">Official sources</p>
+                    <ul className="mt-1 space-y-1">
+                        {playbook.rights.sources.map((source) => (
+                            <li key={source.href}>
+                                <a href={source.href} target="_blank" rel="noopener noreferrer" className="inline-block py-1 font-semibold text-sky-800 underline underline-offset-4">{source.label} ↗</a>
+                            </li>
+                        ))}
+                    </ul>
+                    <p className="text-xs text-slate-500">Links checked {LINKS_CHECKED}.</p>
+                </div>
             </Card>
 
             <section className="rounded-2xl border-2 border-red-700 bg-red-50 p-4 sm:p-5">

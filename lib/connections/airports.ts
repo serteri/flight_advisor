@@ -7,6 +7,8 @@
 // by airline, terminal pair and route. They exclude checked-bag handling, which
 // the engine adds separately. Review them when an airport changes its layout.
 
+import type { SourceLink } from '@/lib/sources';
+
 export type TransferType = 'DOM_TO_DOM' | 'DOM_TO_INT' | 'INT_TO_DOM' | 'INT_TO_INT';
 
 export interface AirportProfile {
@@ -120,6 +122,21 @@ export const AIRPORTS: readonly AirportProfile[] = [
     hub('AKL', 'Auckland Airport', 'Auckland', 'New Zealand', 'Separate international and domestic terminals linked by bus and a walkway.', [35, 70, 90, 60], 30, AU_NZ('New Zealand'),
         ['Allow for the walk or bus between terminals.', 'Biosecurity inspection can take a while after long-haul arrivals.'], { reclaim: 'INT_TO_DOM' }),
 ];
+
+/** The airport's own page for the ten main hubs. The minute values above are
+ *  FlightAgent estimates and were not taken from these pages. */
+export const AIRPORT_SOURCES: Readonly<Record<string, SourceLink>> = {
+    IST: { label: 'Istanbul Airport: official website', href: 'https://www.istairport.com/en' },
+    LHR: { label: 'Heathrow: connecting flights', href: 'https://www.heathrow.com/connecting-flights' },
+    FRA: { label: 'Frankfurt Airport: transferring', href: 'https://www.frankfurt-airport.com/en/flights-and-transfer/transferring-at-fra.html' },
+    DXB: { label: 'Dubai Airports: transfers', href: 'https://www.dubaiairports.ae/information/transfers' },
+    DOH: { label: 'Hamad International: transfers', href: 'https://dohahamadairport.com/airport-guide/at-the-airport/transfers' },
+    SIN: { label: 'Changi Airport: transit guide', href: 'https://www.changiairport.com/au/en/fly/transit-guide.html' },
+    AMS: { label: 'Schiphol: transfers', href: 'https://www.schiphol.nl/en/transfers/' },
+    CDG: { label: 'Paris Aéroport: connections', href: 'https://www.parisaeroport.fr/en/passengers/flights/connections' },
+    HKG: { label: 'Hong Kong International: transfer and transit', href: 'https://www.hongkongairport.com/en/passenger-guide/transfer-transit/index.page' },
+    HND: { label: 'Haneda Airport: connecting flights', href: 'https://tokyo-haneda.com/en/flight/transit/index.html' },
+};
 
 const BY_CODE = new Map(AIRPORTS.map((a) => [a.iata, a]));
 

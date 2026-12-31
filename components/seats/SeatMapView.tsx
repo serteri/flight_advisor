@@ -13,7 +13,7 @@ function seatColor(seat: Seat): string {
 }
 
 // Each block gets a fixed share of the width so columns line up down the cabin.
-const GRID = 'grid grid-cols-[1fr_1.75rem_1.3fr_1.75rem_1fr] items-center';
+const GRID = 'grid grid-cols-[1fr_1.25rem_1.3fr_1.25rem_1fr] items-center sm:grid-cols-[1fr_1.75rem_1.3fr_1.75rem_1fr]';
 
 export function SeatMapView({ slug }: { slug: string }) {
     const map = findSeatMap(slug)!;
@@ -33,7 +33,7 @@ export function SeatMapView({ slug }: { slug: string }) {
             aria-pressed={pinned === s.id}
             onClick={() => setPinned(s.id)}
             onMouseEnter={() => setHovered(s.id)} onMouseLeave={() => setHovered(null)} onFocus={() => setPinned(s.id)}
-            className={`h-6 min-w-0 flex-1 max-w-7 rounded-t-md border text-[10px] font-semibold text-slate-800 ${seatColor(s)} ${matches ? (matches.has(s.id) ? 'ring-2 ring-sky-600' : 'opacity-25') : ''} ${pinned === s.id ? 'outline outline-2 outline-slate-900' : ''}`}
+            className={`h-9 min-w-0 flex-1 max-w-9 rounded-t-md border text-xs lg:h-6 lg:max-w-7 lg:text-[10px] font-semibold text-slate-800 ${seatColor(s)} ${matches ? (matches.has(s.id) ? 'ring-2 ring-sky-600' : 'opacity-25') : ''} ${pinned === s.id ? 'outline outline-2 outline-slate-900' : ''}`}
         >
             {s.letter}
         </button>
@@ -60,7 +60,7 @@ export function SeatMapView({ slug }: { slug: string }) {
         }
         if (part.type === 'cabin') {
             return (
-                <div key={index} className="px-4 pb-1 pt-3">
+                <div key={index} className="px-2.5 pb-1 pt-3 sm:px-4">
                     <p className="text-center text-xs font-bold uppercase tracking-wide text-slate-500">{CABIN_LABEL[part.cabin]}</p>
                     <div className={`${GRID} text-[11px] font-bold text-slate-500`} aria-hidden="true">
                         {part.columns.map((block, i) => (
@@ -75,7 +75,7 @@ export function SeatMapView({ slug }: { slug: string }) {
         const { row } = part;
         const overWing = row.rowNumber >= startRow && row.rowNumber <= endRow;
         return (
-            <div key={index} className="relative px-4 py-0.5" data-row={row.rowNumber}>
+            <div key={index} className="relative px-2.5 py-0.5 sm:px-4" data-row={row.rowNumber}>
                 {overWing && (
                     <>
                         <span className="absolute inset-y-0 left-0 w-2.5 bg-slate-400" title="Over the wing" />
