@@ -11,6 +11,7 @@ import {
     legView,
     hasVerifiedObservation,
     monitoringState,
+    monitoringEnded,
     isScheduleChangeEventType,
     lastCheckSummary,
     legacyAlertKind,
@@ -70,7 +71,8 @@ export function TravelGuardianDashboard({ trip }: DashboardProps) {
     const lastCheck = lastCheckSummary(trip);
     const hasScheduleEvent = trip.alertEvents.some((event) => isScheduleChangeEventType(event.eventType))
         || trip.alerts.some((alert) => alert.type === 'SCHEDULE_CHANGE');
-    const schedule = scheduleState(trip, hasScheduleEvent);
+    const ended = monitoringEnded(monitoring);
+    const schedule = scheduleState(trip, hasScheduleEvent, ended);
     const delayState = monitoringDelayState(trip.alertEvents);
 
     const flightAlerts = trip.alerts.filter((alert) => legacyAlertKind(alert.type) === 'FLIGHT');
@@ -113,11 +115,12 @@ export function TravelGuardianDashboard({ trip }: DashboardProps) {
             </div>
 
             <p className="mt-3 text-sm text-slate-600">
-                {changeText ?? t(`flightStatus.desc.${state}`, { minutes: delayMinutes })}
+                {changeText ?? (ended && state === 'NOT_VERIFIED' ? t('flightStatus.desc.ENDED_NOT_VERIFIED') : t(`flightStatus.desc.${state}`, { minutes: delayMinutes }))}
             </p>
 
             {/* GUARDIAN: next check, watching, action */}
             <dl className="mt-5 grid grid-cols-1 gap-4 border-t border-slate-100 pt-4 sm:grid-cols-3">
+                {!ended && (
                 <div>
                     <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">
                         {lastCheck.kind === 'NEVER' ? t('check.first') : t('check.next')}
@@ -127,6 +130,7 @@ export function TravelGuardianDashboard({ trip }: DashboardProps) {
                     </dd>
                     {next?.labelKey && <dd className="text-xs text-slate-500">{t(`checkKind.${next.labelKey}`)}</dd>}
                 </div>
+                )}
                 <div>
                     <dt className="text-xs font-bold uppercase tracking-wider text-slate-500">{t('check.last')}</dt>
                     <dd className="mt-1 text-sm font-semibold text-slate-900">
