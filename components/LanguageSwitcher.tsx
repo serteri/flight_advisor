@@ -35,7 +35,8 @@ export function LanguageSwitcher() {
                 keepalive: true,
             }).catch(() => {});
         }
-        router.replace(pathname, { locale: locale as "en" | "tr" | "de" });
+        // Keep the fragment: a shared itinerary's link lives there.
+        router.replace(`${pathname}${window.location.hash}`, { locale: locale as "en" | "tr" | "de" });
         setOpen(false);
     };
 

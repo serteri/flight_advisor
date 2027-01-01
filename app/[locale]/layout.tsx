@@ -73,9 +73,9 @@ export default async function RootLayout({
                       ad_personalization:   'denied',
                     });
 
-                    // Driver links and the sign-in confirm page carry a secret in the
+                    // Driver links, shared itineraries and the sign-in confirm page carry a secret in the
                     // URL: never report them.
-                    if (location.pathname.indexOf('/ops/share/') === -1 && location.pathname.indexOf('/confirm-login') === -1) {
+                    if (location.pathname.indexOf('/ops/share/') === -1 && location.pathname.indexOf('/confirm-login') === -1 && location.pathname.indexOf('/share') === -1) {
                       gtag('config', '${GA_ID}');
                       var script = document.createElement('script');
                       script.async = true;

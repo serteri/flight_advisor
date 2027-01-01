@@ -1787,5 +1787,58 @@
       "scope": "Only trips saved to this account are counted; a removed trip leaves your passport. The same flight saved twice counts once.",
       "flown": "Figures come from the itineraries saved to your account. We cannot confirm you travelled; “verified” means only that the flight was reported landed."
     }
+  },
+  "TripShare": {
+    "owner": {
+      "laterFlights": "Flights you add to this trip later will also appear on links you have already shared.",
+      "title": "Share this itinerary",
+      "intro": "Anyone with the link can view these flights and their status. It shows no names, contact details, booking reference or seats.",
+      "expiresLabel": "Link ends",
+      "create": "Create link",
+      "copyNow": "Copy the link now. For your security it cannot be shown again.",
+      "linkLabel": "Share link",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "active": "Created {created} · ends {expires}",
+      "changeExpiry": "Change end",
+      "revoke": "Revoke",
+      "none": "No active links.",
+      "failed": "That did not work. Please try again.",
+      "expiry": {
+        "trip": "2 days after the last arrival",
+        "24h": "In 24 hours",
+        "7d": "In 7 days",
+        "30d": "In 30 days"
+      }
+    },
+    "page": {
+      "utcOnly": "UTC: local time not available",
+      "loading": "Loading the itinerary…",
+      "gone": "This link is not available. It may have expired or been turned off.",
+      "error": "The itinerary could not be loaded. Please try again.",
+      "title": "Shared itinerary",
+      "readOnly": "Read-only view. This link ends on {date}.",
+      "departure": "Departure",
+      "arrival": "Arrival",
+      "localTime": "local time",
+      "timeUnknown": "Time not confirmed",
+      "airportUnknown": "Airport not confirmed",
+      "terminal": "Terminal {value}",
+      "gate": "Gate {value}",
+      "connection": "Connection in {airport}: {time}",
+      "hoursMinutes": "{h} h {m} min",
+      "delayedBy": "Delayed {minutes} min",
+      "checked": "Status last checked {time}.",
+      "notChecked": "Status not checked yet.",
+      "disclaimer": "Scheduled times and the last recorded status. This is not live tracking: confirm with the airline before travelling to the airport.",
+      "attribution": "Flight data:",
+      "status": {
+        "ON_TIME": "On time",
+        "DELAYED": "Delayed",
+        "CANCELLED": "Cancelled",
+        "UNABLE_TO_VERIFY": "Status unclear",
+        "NOT_VERIFIED": "Not checked"
+      }
+    }
   }
 }
