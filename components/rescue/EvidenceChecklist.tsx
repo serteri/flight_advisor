@@ -1,19 +1,21 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { translator, type ToolDict } from '@/lib/i18n/toolText/translate';
 import type { ChecklistItem } from '@/lib/rescue/engine';
 import { CHECKLIST_KEY, parseChecked, readStored, subscribeStored, writeStored } from '@/lib/rescue/storage';
 
 // Ticks are shared across playbooks: it is the same evidence for the same
 // incident, so changing a selection must not wipe them.
-export function EvidenceChecklist({ items }: { items: ChecklistItem[] }) {
+export function EvidenceChecklist({ items, dict }: { items: ChecklistItem[]; dict?: ToolDict }) {
+    const tx = translator(dict);
     const raw = useSyncExternalStore(subscribeStored, () => readStored(CHECKLIST_KEY), () => null);
     const checked = parseChecked(raw);
     const count = items.filter((item) => checked.includes(item.id)).length;
 
     return (
         <div>
-            <p className="text-sm font-semibold text-slate-600">{count} of {items.length} collected · saved on this device</p>
+            <p className="text-sm font-semibold text-slate-600">{tx('{count} of {total} collected · saved on this device', { count, total: items.length })}</p>
             <ul className="mt-3 space-y-2">
                 {items.map((item) => {
                     const isChecked = checked.includes(item.id);
@@ -38,7 +40,7 @@ export function EvidenceChecklist({ items }: { items: ChecklistItem[] }) {
                 disabled={checked.length === 0}
                 className="mt-3 text-sm font-semibold text-slate-700 underline underline-offset-4 disabled:text-slate-400 disabled:no-underline"
             >
-                Reset checklist
+                {tx('Reset checklist')}
             </button>
         </div>
     );
