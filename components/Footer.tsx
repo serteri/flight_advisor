@@ -1,3 +1,4 @@
+import { isMonitoringPublic } from '@/lib/flightData/monitoringAccess';
 import { Plane } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
@@ -6,6 +7,7 @@ import { LegalDisclaimer } from '@/components/legal/LegalDisclaimer';
 
 export default async function Footer() {
     const t = await getTranslations('Footer');
+    const closed = await getTranslations('Closed');
     const year = new Date().getFullYear();
 
     const links = [
@@ -29,7 +31,7 @@ export default async function Footer() {
                             Flight<span className="text-sky-600">Agent</span>
                         </span>
                     </Link>
-                    <p className="text-sm text-slate-500 max-w-xs text-center md:text-left">{t('tagline')}</p>
+                    <p className="text-sm text-slate-500 max-w-xs text-center md:text-left">{isMonitoringPublic() ? t('tagline') : closed('footerTagline')}</p>
                 </div>
 
                 <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">

@@ -8,7 +8,7 @@ import { getBlogPosts } from '@/app/lib/blog-data';
 import { LOCALES, localeUrl } from '@/lib/seo/pageMetadata';
 
 // Translated pages are listed once per language.
-const LOCALIZED_PATHS = ['/', '/pricing', '/about', '/blog', '/connections', '/rescue', '/seats'];
+const LOCALIZED_PATHS = ['/', '/pricing', '/about', '/blog', '/connections', '/rescue', '/seats', '/tools'];
 const CORE_PATHS = ['/transfers', '/privacy', '/terms'];
 
 export default function sitemap(): MetadataRoute.Sitemap {

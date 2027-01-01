@@ -16,7 +16,8 @@
     "purpose_business": "Business",
     "purpose_family": "Family"
   },
-  "Navbar": {
+  "Closed": {"exploreTools": "Explore tools", "homeSubtitle": "Plan your connection and seat, know what to do when plans change and check whether compensation may be due.", "duringDesc": "Get clear next steps if your flight is delayed or cancelled.", "afterDesc": "See whether a delay or cancellation may qualify for compensation.", "compensationHow": "Check the rules for your route, then send your claim to the airline yourself.", "blogDesc": "Check a connection, browse seat maps or get help with a disruption. Free, no sign-in.", "aboutSubtitle": "Flight tools and compensation guidance for travellers.", "aboutMission": "FlightAgent helps you plan connections and seats, act when a flight is disrupted and understand when EU261 or UK261 compensation may be due. Live flight monitoring is not open to the public yet.", "footerTagline": "Flight tools and compensation guidance for travellers.", "pricingSubtitle": "Live flight monitoring is not open to the public yet. The flight tools are free.", "toolsTitle": "Free flight tools", "toolsIntro": "Check a connection, get help with a delay or cancellation, or browse seat maps. No sign-in needed."},
+  "Navbar": { "exploreTools": "Explore tools",
     "connections": "Connections",
     "rescue": "Rescue",
     "seats": "Seat maps",

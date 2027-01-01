@@ -2,6 +2,7 @@
 
 import { useId, useState } from 'react';
 import { Link } from '@/i18n/routing';
+import { useMonitoringOpen } from '@/components/MonitoringOpen';
 import { AIRPORTS } from '@/lib/connections/airports';
 import { translator, type ToolDict, type Translate } from '@/lib/i18n/toolText/translate';
 import {
@@ -44,6 +45,7 @@ function TimeBar({ result, tx }: { result: ConnectionResult; tx: Translate }) {
 
 export function ConnectionCalculator({ initialAirport = 'IST', dict }: { initialAirport?: string; dict?: ToolDict }) {
     const tx = translator(dict);
+    const monitoringOpen = useMonitoringOpen();
     const listId = useId();
     const [airport, setAirport] = useState(initialAirport);
     const [layover, setLayover] = useState('90');
@@ -145,9 +147,11 @@ export function ConnectionCalculator({ initialAirport = 'IST', dict }: { initial
                         <p className="text-xs text-slate-500">
                             {tx('A planning estimate, not an official minimum connection time and not a prediction of delays. Confirm with your airline.')}
                         </p>
+                        {monitoringOpen && (
                         <p className="border-t border-slate-100 pt-3 text-sm text-slate-600">
                             {tx('Flying soon?')} <Link href="/" className="font-semibold text-sky-700 underline underline-offset-4">{tx('Track your flight with FlightAgent')}</Link> {tx('to get delay alerts on the day of travel.')}
                         </p>
+                        )}
                     </div>
                 )}
             </div>

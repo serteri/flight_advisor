@@ -19,9 +19,8 @@ title or description is duplicated. Sitemap and hreflang cover en, tr and de.
 1. Social preview image: 162 pages have no `og:image`.
 2. Structured data for tool and seat-map pages: 162 pages have none.
 3. Shorten titles: 119 are over 60 characters, 32 over 70.
-4. Reword the remaining monitoring promises: About page, the home "Flight
-   monitoring" section, the "Track a flight" button and `/transfers`, which
-   advertises an arrivals board the public cannot use yet.
+4. Done: public tracking buttons and monitoring promises now depend on
+   monitoring being open. Closed, the header offers "Explore tools" (`/tools`).
 5. Blog: posts still carry 2026 content and repeated text.
 6. Native-speaker review of Turkish and German.
 
