@@ -35,7 +35,7 @@ export default async function BlogIndex({
             <div className="max-w-6xl mx-auto px-6 -mt-10">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     {posts.map((post) => (
-                        <Link href={`/blog/${post.slug}`} locale={locale} key={post.slug} className="group">
+                        <Link href={`/blog/${post.slug}`} key={post.slug} className="group">
                             <article className="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden h-full flex flex-col border border-slate-100 group-hover:border-blue-200">
                                 {/* IMAGE */}
                                 <div className="h-48 overflow-hidden relative">

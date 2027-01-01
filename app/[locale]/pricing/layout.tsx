@@ -7,7 +7,8 @@ import { localizedMetadata } from '@/lib/seo/pageMetadata';
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale, namespace: 'PricingPage.guardian' });
-    return localizedMetadata(locale, '/pricing', t('title'), t('subtitle'));
+    const description = isMonitoringPublic() ? t('subtitle') : (await getTranslations({ locale, namespace: 'Home.monitoringClosed' }))('pricingDescription');
+    return localizedMetadata(locale, '/pricing', t('title'), description);
 }
 
 export default async function PricingLayout({ children, params }: { children: React.ReactNode; params: Promise<{ locale: string }> }) {

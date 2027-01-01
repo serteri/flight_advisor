@@ -1585,7 +1585,8 @@
     "date": "Tarih"
   },
   "Home": {
-    "monitoringClosed": {"title": "Uçuş izleme yakında açılacak", "body": "Canlı izleme şimdilik yalnızca dahili testlere açık, bu yüzden henüz yeni uçuş eklenemiyor. Aktarma, kurtarma ve koltuk planı araçları herkese açık.", "tools": "Aktarmanızı kontrol edin", "signIn": "Mevcut seyahatler"},
+    "metaDescriptionClosed": "Uçmadan önce aktarma ve koltuğunuzu kontrol edin, aksaklıkta yardım alın, EU261 ve UK261 tazminatını öğrenin. Ücretsiz araçlar, giriş gerekmez.",
+    "monitoringClosed": { "pricingDescription": "Uçuş koruması planları. Canlı uçuş izleme henüz herkese açık değil.","title": "Uçuş izleme yakında açılacak", "body": "Canlı izleme şimdilik yalnızca dahili testlere açık, bu yüzden henüz yeni uçuş eklenemiyor. Aktarma, kurtarma ve koltuk planı araçları herkese açık.", "tools": "Aktarmanızı kontrol edin", "signIn": "Mevcut seyahatler"},
     "metaTitle": "FlightAgent — kişisel uçuş asistanınız",
     "metaDescription": "Uçmadan önce aktarma ve koltukları kontrol edin, uçuşunuzu e-posta bildirimleriyle takip edin, aksaklıklarda yardım alın ve EU261/UK261 tazminatını öğrenin.",
     "eyebrow": "Kişisel uçuş asistanınız",
