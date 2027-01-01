@@ -30,6 +30,8 @@ export const AIRLINE_NAMES: Record<string, string> = {
     'OZ': 'Asiana Airlines',
     'AC': 'Air Canada',
     'NZ': 'Air New Zealand',
+    'VA': 'Virgin Australia',
+    'JQ': 'Jetstar',
     'SA': 'South African Airways',
     'ET': 'Ethiopian Airlines',
     'MS': 'EgyptAir',
