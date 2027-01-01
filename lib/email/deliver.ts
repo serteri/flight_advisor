@@ -26,6 +26,8 @@ export interface SendEmailResult {
     outcome?: EmailOutcome;
     messageId?: string;
     error?: string;
+    /** Failed, but the provider may still have accepted it (timeout, dropped connection, 5xx). */
+    unconfirmed?: boolean;
     previewUrl?: string;
 }
 
@@ -76,7 +78,8 @@ async function sendViaResend(label: string, m: AdapterBody): Promise<SendEmailRe
 
     if (response.error) {
         console.error(`[Email:${label}] Resend rejected message to ${m.to}: ${response.error.message}`);
-        return { success: false, mocked: false, error: response.error.message };
+        const status = (response.error as { statusCode?: number | null }).statusCode;
+        return { success: false, mocked: false, error: response.error.message, unconfirmed: !status || status >= 500 };
     }
     return { success: true, mocked: false, messageId: response.data?.id };
 }
@@ -147,7 +150,8 @@ async function sendViaMailjet(label: string, m: AdapterBody): Promise<SendEmailR
         'no response body';
     const error = `Mailjet HTTP ${res.status}: ${detail}`;
     console.error(`[Email:${label}] Mailjet rejected message to ${m.to}: ${error}`);
-    return { success: false, mocked: false, error };
+    // A 2xx that we could not read, or a server error, says nothing about whether it was queued.
+    return { success: false, mocked: false, error, unconfirmed: res.status >= 500 || (res.ok && !msg) };
 }
 
 // `label` only identifies the email kind in logs.
@@ -204,6 +208,6 @@ export async function deliverEmail(
     } catch (err: any) {
         const error = err?.message || 'Unknown email send error';
         console.error(`[Email:${label}] PROVIDER_ERROR: exception sending to ${message.to}: ${error}`);
-        return { success: false, mocked: false, outcome: 'PROVIDER_ERROR', error };
+        return { success: false, mocked: false, outcome: 'PROVIDER_ERROR', error, unconfirmed: true };
     }
 }

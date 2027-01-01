@@ -33,5 +33,6 @@ See `docs/REMINDERS_ROLLOUT.md`.
 5. Reminders follow the scheduled time, not delay estimates.
 6. QStash's daily message allowance is shared with monitoring.
 7. Turkish and German wording has not been checked by a native speaker.
-8. If the email provider times out after accepting a message, the retry can send it twice.
+8. If the email provider times out or returns a server error, the reminder is not retried (it may already have
+   been accepted), so such a reminder can be missed rather than repeated. Mailjet offers no idempotency key.
 9. A reminder already sent is not sent again with the new time if the flight then moves (schedule alerts cover that).

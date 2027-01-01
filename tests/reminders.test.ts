@@ -159,3 +159,20 @@ test('on live data only internal testers get reminders', async () => {
     assert.equal(areRemindersOpenTo('other@test', { ...live, FLIGHT_MONITORING_PUBLIC: 'true' }), false);
     assert.equal(areRemindersOpenTo('other@test', { ...live, REMINDERS_PUBLIC: 'true' }), true);
 });
+
+test('a timed-out send is not repeated; a clear rejection is retried', async () => {
+    const w = world();
+    await w.sync();
+    const id = w.row('a', 'CHECK_IN').id;
+    let calls = 0;
+    const timedOut = async () => { calls++; return { success: false, unconfirmed: true, error: 'timeout' }; };
+    assert.equal(await deliverReminder(w.db, w.publish, timedOut, id, at(76.2)), 'unconfirmed');
+    assert.equal(await deliverReminder(w.db, w.publish, timedOut, id, at(76.2)), 'ignored');
+    assert.equal(calls, 1);
+    assert.equal(w.row('a', 'CHECK_IN').status, 'FAILED');
+
+    const other = world();
+    await other.sync();
+    const rejected = async () => ({ success: false, error: 'HTTP 401' });
+    assert.equal(await deliverReminder(other.db, other.publish, rejected, other.row('a', 'CHECK_IN').id, at(76.2)), 'retry');
+});

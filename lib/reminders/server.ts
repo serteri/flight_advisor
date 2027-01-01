@@ -9,7 +9,7 @@ import { deliverEmail } from '@/lib/email/deliver';
 import { isQStashPublishAllowed } from '@/lib/guardian/qstashPolicy';
 import { withLocalSchedules } from '@/lib/guardian/segmentSchedules';
 import { loadUserLanguage } from '@/lib/i18n/userLanguage';
-import { deliverReminder, type Send } from '@/lib/reminders/deliver';
+import { deliverReminder, UNCONFIRMED, type Send } from '@/lib/reminders/deliver';
 import { reminderEmail } from '@/lib/reminders/email';
 import type { ReminderKind } from '@/lib/reminders/plan';
 import { syncTripReminders, type Publish, type ReminderDb } from '@/lib/reminders/sync';
@@ -43,7 +43,7 @@ const send: Send = async (row) => {
             id: { not: row.id }, kind: row.kind, flight: row.flight, departureUtc: row.departureUtc,
             trip: { userId: segment.trip.user.id },
             // Between two being sent at once, the lower id goes out.
-            OR: [{ status: 'SENT' }, { status: 'SENDING', id: { lt: row.id } }],
+            OR: [{ status: 'SENT' }, { status: 'SENDING', id: { lt: row.id } }, { status: 'FAILED', error: { startsWith: UNCONFIRMED } }],
         },
         select: { id: true },
     });

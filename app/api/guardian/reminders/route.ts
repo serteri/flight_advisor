@@ -19,6 +19,7 @@ export async function POST(request: Request) {
     }
     try {
         const outcome = await sendReminder(id);
+        console.log(`[Reminders] ${id}: ${outcome}`);
         // A 5xx makes QStash try again.
         return NextResponse.json({ outcome }, { status: outcome === 'retry' ? 500 : 200 });
     } catch (error) {
