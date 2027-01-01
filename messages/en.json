@@ -1539,6 +1539,7 @@
       "overview": "Overview",
       "myTrips": "My trips",
       "history": "Alert history",
+      "passport": "Flight Passport",
       "settings": "Alerts & settings",
       "connections": "Connections",
       "rescue": "Rescue",
@@ -1665,6 +1666,117 @@
       "title": "Running airport transfers?",
       "desc": "A separate tool for transfer companies, chauffeurs and hosts: an arrivals board and a read-only link for your driver.",
       "cta": "For transfer operators"
+    }
+  },
+  "Passport": {
+    "title": "Flight Passport",
+    "subtitle": "Your flying history, built only from the trips saved to your account.",
+    "year": "Year",
+    "allYears": "All years",
+    "hoursMinutes": "{h} h {m} min",
+    "km": "{value} km",
+    "approx": "≈ {value}",
+    "noData": "Not enough data yet.",
+    "flightsCount": "{count, plural, one {# flight} other {# flights}}",
+    "routeUnknown": "Route unknown",
+    "fromSchedule": "From schedule, arrival not reported",
+    "landedNoTime": "Landed, time not reported",
+    "late": "Arrived {m} min late",
+    "onTime": "Arrived on time",
+    "transit": "connection only",
+    "countriesTitle": "Countries",
+    "topAirlines": "Airlines you fly most",
+    "topAirports": "Airports you use most",
+    "records": "Longest and shortest",
+    "longest": "Longest flight",
+    "shortest": "Shortest flight",
+    "stats": {
+      "flights": "Completed flights",
+      "flightsNote": "{confirmed} with a reported arrival · {journeys, plural, one {# journey} other {# journeys}}",
+      "distance": "Distance",
+      "distanceNote": "Estimated from airport positions",
+      "missing": "{count, plural, one {# flight} other {# flights}} without a known distance",
+      "duration": "Flight time",
+      "durationNote": "{reported} reported · {schedule} from schedules",
+      "countries": "Countries",
+      "transitOnly": "{count} only on a connection",
+      "airports": "Airports"
+    },
+    "map": {
+      "title": "Route map",
+      "label": "Map of {routes} routes between {airports} airports",
+      "times": "{count, plural, one {flown once} other {flown # times}}",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fit": "My routes",
+      "world": "World",
+      "note": "Lines are the shortest path between airports, not the path actually flown. Select an airport to filter the list; drag to move."
+    },
+    "delays": {
+      "title": "Delays and cancellations",
+      "delayed": "Arrived 15+ min late",
+      "long": "Arrived 3+ hours late",
+      "total": "Total time late",
+      "cancelled": "Cancelled flights",
+      "of": "{n} of {total}",
+      "note": "{count, plural, one {# completed flight has} other {# completed flights have}} no reported arrival and {count, plural, one {is} other {are}} not counted as on time or late."
+    },
+    "annual": {
+      "title": "Year by year",
+      "year": "Year",
+      "flights": "Flights",
+      "distance": "Distance (≈)",
+      "time": "Flight time",
+      "cancelled": "Cancelled"
+    },
+    "categories": {
+      "completed": "Completed",
+      "upcoming": "Upcoming",
+      "cancelled": "Cancelled",
+      "unverified": "Unverified"
+    },
+    "reasons": {
+      "unconfirmed": "Email not confirmed",
+      "notFound": "Flight not found by the data provider",
+      "notTracked": "Saved but never tracked",
+      "routeUnknown": "Route not confirmed",
+      "timesUnknown": "Times not confirmed",
+      "diverted": "Diverted"
+    },
+    "source": {
+      "reported": "reported",
+      "schedule": "scheduled"
+    },
+    "list": {
+      "title": "Flights",
+      "filtered": "Only {airport}",
+      "empty": "No flights here.",
+      "more": "Show more",
+      "view": "Open trip",
+      "date": "Date",
+      "flight": "Flight",
+      "route": "Route",
+      "duration": "Flight time",
+      "distance": "Distance",
+      "status": "Arrival",
+      "help": {
+        "completed": "Flights whose arrival time has passed and were not reported cancelled.",
+        "upcoming": "Not yet counted in your totals.",
+        "cancelled": "Reported cancelled. Not counted in distance or time.",
+        "unverified": "Not enough confirmed information, so they are left out of every total."
+      }
+    },
+    "empty": {
+      "title": "Your passport is empty",
+      "body": "Flights saved to your account appear here, and count once they have landed. Nothing is added or guessed for you.",
+      "trips": "My trips",
+      "tools": "Check a connection"
+    },
+    "about": {
+      "title": "How these figures are worked out",
+      "completed": "“Completed” means the arrival time has passed and no cancellation was reported. It does not prove you boarded.",
+      "estimates": "Distance is the great-circle estimate between airports. Flight time uses reported times where we have them, otherwise the schedule.",
+      "scope": "Only trips saved to this account are counted; a removed trip leaves your passport. The same flight saved twice counts once."
     }
   }
 }

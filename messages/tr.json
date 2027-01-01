@@ -1539,6 +1539,7 @@
       "overview": "Genel bakış",
       "myTrips": "Seyahatlerim",
       "history": "Bildirim geçmişi",
+      "passport": "Uçuş Pasaportu",
       "settings": "Bildirimler ve ayarlar",
       "connections": "Aktarmalar",
       "rescue": "Kurtarma",
@@ -1665,6 +1666,117 @@
       "title": "Havalimanı transferi mi yapıyorsunuz?",
       "desc": "Transfer firmaları, şoförler ve ev sahipleri için ayrı bir araç: varış panosu ve şoförünüz için salt okunur bağlantı.",
       "cta": "Transfer firmaları için"
+    }
+  },
+  "Passport": {
+    "title": "Uçuş Pasaportu",
+    "subtitle": "Yalnızca hesabınıza kayıtlı seyahatlerden oluşturulan uçuş geçmişiniz.",
+    "year": "Yıl",
+    "allYears": "Tüm yıllar",
+    "hoursMinutes": "{h} sa {m} dk",
+    "km": "{value} km",
+    "approx": "≈ {value}",
+    "noData": "Henüz yeterli veri yok.",
+    "flightsCount": "{count, plural, other {# uçuş}}",
+    "routeUnknown": "Rota bilinmiyor",
+    "fromSchedule": "Tarifeden; varış bildirilmedi",
+    "landedNoTime": "İndi; saat bildirilmedi",
+    "late": "{m} dk geç vardı",
+    "onTime": "Zamanında vardı",
+    "transit": "yalnızca aktarma",
+    "countriesTitle": "Ülkeler",
+    "topAirlines": "En çok uçtuğunuz havayolları",
+    "topAirports": "En çok kullandığınız havalimanları",
+    "records": "En uzun ve en kısa",
+    "longest": "En uzun uçuş",
+    "shortest": "En kısa uçuş",
+    "stats": {
+      "flights": "Tamamlanan uçuşlar",
+      "flightsNote": "{confirmed} uçuşun varışı bildirildi · {journeys, plural, other {# yolculuk}}",
+      "distance": "Mesafe",
+      "distanceNote": "Havalimanı konumlarından tahmin",
+      "missing": "{count, plural, other {# uçuşun}} mesafesi bilinmiyor",
+      "duration": "Uçuş süresi",
+      "durationNote": "{reported} bildirilen · {schedule} tarifeden",
+      "countries": "Ülkeler",
+      "transitOnly": "{count} tanesi yalnızca aktarmada",
+      "airports": "Havalimanları"
+    },
+    "map": {
+      "title": "Rota haritası",
+      "label": "{airports} havalimanı arasındaki {routes} rotanın haritası",
+      "times": "{count, plural, other {# kez uçuldu}}",
+      "zoomIn": "Yakınlaştır",
+      "zoomOut": "Uzaklaştır",
+      "fit": "Rotalarım",
+      "world": "Dünya",
+      "note": "Çizgiler havalimanları arasındaki en kısa yoldur, fiilen uçulan rota değildir. Listeyi süzmek için bir havalimanı seçin; taşımak için sürükleyin."
+    },
+    "delays": {
+      "title": "Rötarlar ve iptaller",
+      "delayed": "15 dk ve üzeri geç varış",
+      "long": "3 saat ve üzeri geç varış",
+      "total": "Toplam gecikme",
+      "cancelled": "İptal edilen uçuşlar",
+      "of": "{total} uçuşun {n} tanesi",
+      "note": "{count, plural, other {# tamamlanan uçuşta}} bildirilen varış yok; zamanında ya da geç sayılmadı."
+    },
+    "annual": {
+      "title": "Yıllara göre",
+      "year": "Yıl",
+      "flights": "Uçuş",
+      "distance": "Mesafe (≈)",
+      "time": "Uçuş süresi",
+      "cancelled": "İptal"
+    },
+    "categories": {
+      "completed": "Tamamlanan",
+      "upcoming": "Yaklaşan",
+      "cancelled": "İptal edilen",
+      "unverified": "Doğrulanmamış"
+    },
+    "reasons": {
+      "unconfirmed": "E-posta onaylanmadı",
+      "notFound": "Veri sağlayıcı uçuşu bulamadı",
+      "notTracked": "Kaydedildi ama takip edilmedi",
+      "routeUnknown": "Rota doğrulanmadı",
+      "timesUnknown": "Saatler doğrulanmadı",
+      "diverted": "Başka havalimanına yönlendirildi"
+    },
+    "source": {
+      "reported": "bildirilen",
+      "schedule": "tarifeli"
+    },
+    "list": {
+      "title": "Uçuşlar",
+      "filtered": "Yalnızca {airport}",
+      "empty": "Burada uçuş yok.",
+      "more": "Daha fazla göster",
+      "view": "Seyahati aç",
+      "date": "Tarih",
+      "flight": "Uçuş",
+      "route": "Rota",
+      "duration": "Uçuş süresi",
+      "distance": "Mesafe",
+      "status": "Varış",
+      "help": {
+        "completed": "Varış saati geçmiş ve iptal bildirilmemiş uçuşlar.",
+        "upcoming": "Toplamlara henüz eklenmedi.",
+        "cancelled": "İptal bildirildi. Mesafe ve süreye eklenmez.",
+        "unverified": "Yeterli doğrulanmış bilgi yok; hiçbir toplama eklenmez."
+      }
+    },
+    "empty": {
+      "title": "Pasaportunuz boş",
+      "body": "Hesabınıza kayıtlı uçuşlar burada görünür ve indikten sonra sayılır. Sizin adınıza hiçbir şey eklenmez veya tahmin edilmez.",
+      "trips": "Seyahatlerim",
+      "tools": "Aktarma kontrol et"
+    },
+    "about": {
+      "title": "Bu rakamlar nasıl hesaplanıyor",
+      "completed": "“Tamamlanan”, varış saatinin geçtiği ve iptal bildirilmediği anlamına gelir; uçağa bindiğinizi kanıtlamaz.",
+      "estimates": "Mesafe, havalimanları arasındaki en kısa yol tahminidir. Uçuş süresi varsa bildirilen saatlerden, yoksa tarifeden hesaplanır.",
+      "scope": "Yalnızca bu hesaba kayıtlı seyahatler sayılır; silinen seyahat pasaporttan çıkar. İki kez kaydedilen aynı uçuş bir kez sayılır."
     }
   }
 }

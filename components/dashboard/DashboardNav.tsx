@@ -8,6 +8,7 @@ const ACCOUNT = [
     { key: 'overview', href: '/dashboard' },
     { key: 'myTrips', href: '/dashboard/guardian' },
     { key: 'history', href: '/dashboard/guardian/history' },
+    { key: 'passport', href: '/dashboard/passport' },
     { key: 'settings', href: '/dashboard/settings' },
 ] as const;
 
