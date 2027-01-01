@@ -151,7 +151,7 @@ export async function POST(req: Request) {
                         destination: verified?.destination ?? 'UNK',
                         departureDate,
                         arrivalDate: verified?.arrivalDate ?? departureDate,
-                        ...(verified ? { scheduledDepartureUtc: verified.scheduledDepartureUtc, scheduledArrivalUtc: verified.scheduledArrivalUtc } : {}),
+                        ...(verified ? { scheduledDepartureUtc: verified.scheduledDepartureUtc, scheduledArrivalUtc: verified.scheduledArrivalUtc, scheduledDepartureLocal: verified.scheduledDepartureLocal, scheduledArrivalLocal: verified.scheduledArrivalLocal } : {}),
                     }],
                 },
             },

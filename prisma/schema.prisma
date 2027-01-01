@@ -695,6 +695,11 @@ model FlightSegment {
   scheduledDepartureUtc DateTime?
   scheduledArrivalUtc   DateTime?
 
+  // Airport-local wall clock of the two times above ('YYYY-MM-DDTHH:mm'), kept on
+  // the user's trip so the provider cache can expire.
+  scheduledDepartureLocal String?
+  scheduledArrivalLocal   String?
+
   // First verified schedule (set once, never overwritten) and reported actuals.
   originalScheduledDepartureUtc DateTime?
   originalScheduledArrivalUtc   DateTime?

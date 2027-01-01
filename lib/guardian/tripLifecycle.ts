@@ -5,6 +5,7 @@
 //  - applying provider route/schedule data to the stored segment
 //  - (re)planning QStash checkpoints and monitoringEndsAt
 
+import { localWallClock } from '@/lib/flightData/legs';
 import { prisma } from '@/lib/prisma';
 import { trackGuardianEvent } from '@/lib/analytics/guardianEvents';
 import type { NormalizedFlight } from '@/lib/flightData/aerodatabox';
@@ -137,6 +138,13 @@ export async function applyFlightDataToTrip(
     // The ORIGINAL schedule is kept once and never overwritten: the first verified value we hold.
     const originalDeparture = previous.originalDepartureUtc ? null : (segment.scheduledDepartureUtc ?? nextDeparture);
     const originalArrival = previous.originalArrivalUtc ? null : (segment.scheduledArrivalUtc ?? nextArrival);
+    // A local time belongs to one UTC instant: a moved flight gets a new one or none.
+    const localFor = (next: Date, before: Date | null, zone: string | null | undefined) => {
+        const local = localWallClock({ utc: next.toISOString() }, zone);
+        if (local) return local;
+        return before?.getTime() === next.getTime() ? undefined : null;
+    };
+
     const departedAt = actualDepartureUtc(flight);
     const arrivedAt = actualArrivalUtc(flight);
 
@@ -145,8 +153,15 @@ export async function applyFlightDataToTrip(
         data: {
             origin,
             destination,
-            ...(nextDeparture ? { scheduledDepartureUtc: nextDeparture } : {}),
-            ...(nextArrival ? { scheduledArrivalUtc: nextArrival, arrivalDate: nextArrival } : {}),
+            ...(nextDeparture ? {
+                scheduledDepartureUtc: nextDeparture,
+                scheduledDepartureLocal: localFor(nextDeparture, segment.scheduledDepartureUtc, flight.origin.timeZone),
+            } : {}),
+            ...(nextArrival ? {
+                scheduledArrivalUtc: nextArrival,
+                arrivalDate: nextArrival,
+                scheduledArrivalLocal: localFor(nextArrival, segment.scheduledArrivalUtc, flight.destination.timeZone),
+            } : {}),
             ...(originalDeparture ? { originalScheduledDepartureUtc: originalDeparture } : {}),
             ...(originalArrival ? { originalScheduledArrivalUtc: originalArrival } : {}),
             ...(departedAt ? { actualDepartureUtc: new Date(departedAt) } : {}),

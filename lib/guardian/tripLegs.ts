@@ -88,6 +88,8 @@ export function addTripLeg(tripId: string, userId: string, input: { flightNumber
                 arrivalDate: verified.arrivalDate,
                 scheduledDepartureUtc: verified.scheduledDepartureUtc,
                 scheduledArrivalUtc: verified.scheduledArrivalUtc,
+                scheduledDepartureLocal: verified.scheduledDepartureLocal,
+                scheduledArrivalLocal: verified.scheduledArrivalLocal,
             },
         });
         try {

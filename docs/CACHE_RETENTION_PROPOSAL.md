@@ -29,3 +29,14 @@ A production schema change (additive), the one-off copy, and then the deletion.
 
 Until then the two rows older than 7 days (QF549, TK151) stay, which is longer
 than the terms allow.
+
+## Status, 2 January 2027
+
+Steps 1 to 4 are prepared on a branch; nothing is applied to production. Rollout,
+each step needing approval:
+
+1. Back up (Neon branch), then run `docs/sql/flight_segment_local_times.sql`.
+2. Merge and deploy. Doing this before step 1 breaks every segment query.
+3. `npx tsx scripts/backfill-local-schedules.ts`, review the output, then `--apply`.
+4. Check that no segment that had local times is listed as unresolved.
+5. Only then set `LOOKUP_CACHE_RETENTION_DAYS=7`, which deletes old cache rows.

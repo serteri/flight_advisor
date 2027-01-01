@@ -11,6 +11,8 @@ export interface VerifiedSegmentData {
     destination: string;
     scheduledDepartureUtc: Date | null;
     scheduledArrivalUtc: Date | null;
+    scheduledDepartureLocal: string | null;
+    scheduledArrivalLocal: string | null;
     arrivalDate: Date;
 }
 
@@ -25,6 +27,8 @@ export function verifiedSegmentData(leg: FlightLegOption, fallbackDate: Date): V
         destination,
         scheduledDepartureUtc: leg.departureUtc ? new Date(leg.departureUtc) : null,
         scheduledArrivalUtc: arrivalUtc,
+        scheduledDepartureLocal: leg.departureUtc ? leg.departureLocal ?? null : null,
+        scheduledArrivalLocal: arrivalUtc ? leg.arrivalLocal ?? null : null,
         arrivalDate: arrivalUtc ?? fallbackDate,
     };
 }
