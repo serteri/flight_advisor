@@ -19,3 +19,10 @@ test('the blog no longer advertises itinerary scoring', () => {
         assert.doesNotMatch(JSON.stringify(BlogPage), /score|skor|bewert|advisor/i, locale);
     }
 });
+
+test('no page still says only the first flight of a booking is monitored', () => {
+    const files = ['app/lib/blog-data.ts', 'messages/en.json', 'messages/tr.json', 'messages/de.json'];
+    for (const file of files) {
+        assert.doesNotMatch(readFileSync(file, 'utf8'), /only the first flight of a booking|yalnizca rezervasyonun|yalnızca rezervasyonun|ersten Flug einer Buchung/, file);
+    }
+});

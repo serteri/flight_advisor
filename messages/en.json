@@ -442,7 +442,8 @@
         "dateLabel": "Flight date",
         "emailLabel": "Email",
         "emailPlaceholder": "Email for alerts",
-        "firstFlightOnly": "For connecting journeys we currently monitor only the first flight of a booking.",
+        "perMonth": "/month",
+        "firstFlightOnly": "A trip starts with one flight. You can add connecting or return flights from its trip page.",
         "consentText": "I agree to receive flight alerts for this trip by email.",
         "submit": "Track my flight",
         "submitting": "Sending confirmation...",
@@ -516,7 +517,8 @@
         "item4": "Basic claim letter",
         "cta": "Get started free"
       },
-      "firstFlightOnly": "For connecting journeys we currently monitor only the first flight of a booking.",
+      "perMonth": "/month",
+      "firstFlightOnly": "A trip starts with one flight. You can add connecting or return flights from its trip page.",
       "pro": {
         "item1": "Monitor unlimited flights",
         "item2": "Alert history",

@@ -160,7 +160,8 @@
         "item4": "Einfaches Anspruchsschreiben",
         "cta": "Kostenlos starten"
       },
-      "firstFlightOnly": "Bei Umsteigeverbindungen überwachen wir derzeit nur den ersten Flug einer Buchung.",
+      "perMonth": "/Monat",
+      "firstFlightOnly": "Eine Reise beginnt mit einem Flug. Anschluss- oder Rückflüge fügen Sie auf der Reiseseite hinzu.",
       "pro": {
         "item1": "Unbegrenzt viele Flüge überwachen",
         "item2": "Warnungsverlauf",
@@ -491,7 +492,8 @@
         "dateLabel": "Flugdatum",
         "emailLabel": "E-Mail",
         "emailPlaceholder": "E-Mail für Benachrichtigungen",
-        "firstFlightOnly": "Bei Umsteigeverbindungen überwachen wir derzeit nur den ersten Flug einer Buchung.",
+        "perMonth": "/Monat",
+        "firstFlightOnly": "Eine Reise beginnt mit einem Flug. Anschluss- oder Rückflüge fügen Sie auf der Reiseseite hinzu.",
         "consentText": "Ich stimme zu, Flugbenachrichtigungen für diese Reise per E-Mail zu erhalten.",
         "submit": "Meinen Flug verfolgen",
         "submitting": "Bestätigung wird gesendet...",

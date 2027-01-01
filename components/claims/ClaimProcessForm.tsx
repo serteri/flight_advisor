@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { z } from 'zod';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/routing';
 import { CheckCircle2, FileText, Loader2, Plane, ShieldCheck, Upload } from 'lucide-react';
 import { SignaturePad } from '@/components/claims/SignaturePad';
@@ -33,6 +33,7 @@ type ClaimFormErrors = {
 
 export function ClaimProcessForm({ tripId, flightSummary, defaultEmail }: ClaimProcessFormProps) {
     const t = useTranslations('ClaimProcess');
+    const formatter = useFormatter();
     const router = useRouter();
 
     const [step, setStep] = useState(1);
@@ -230,7 +231,7 @@ export function ClaimProcessForm({ tripId, flightSummary, defaultEmail }: ClaimP
                             <div><strong>{t('step1.flightNumber')}:</strong> {flightSummary.flightNumber}</div>
                         )}
                         {flightSummary.departureDate && (
-                            <div><strong>{t('step1.date')}:</strong> {new Date(flightSummary.departureDate).toLocaleDateString()}</div>
+                            <div><strong>{t('step1.date')}:</strong> {formatter.dateTime(new Date(flightSummary.departureDate), { dateStyle: 'medium', timeZone: 'UTC' })}</div>
                         )}
                     </div>
 
