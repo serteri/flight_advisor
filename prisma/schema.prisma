@@ -42,6 +42,7 @@ model User {
   watchedFlights  WatchedFlight[]
   monitors        Monitor[]
   monitoredTrips  MonitoredTrip[]
+  reminderPreference ReminderPreference?
   preferences     UserPreference[]
   notificationPreference NotificationPreference?
   alertEvents     AlertEvent[]
@@ -602,6 +603,7 @@ model MonitoredTrip {
   playbook        DisruptionPlaybook?
   claimRequests   ClaimRequest[]
   shares          TripShare[]
+  reminders       TripReminder[]
 
   @@index([userId])
   @@index([status, nextCheckAt])
@@ -1302,4 +1304,36 @@ model TripShare {
   trip      MonitoredTrip @relation(fields: [tripId], references: [id], onDelete: Cascade)
 
   @@index([tripId])
+}
+
+// Travel reminder emails. Separate from monitoring (ScheduledTripCheck) on purpose.
+model ReminderPreference {
+  userId             String @id
+  tripDaysBefore     Int    @default(0) // 0 = off
+  checkInHoursBefore Int    @default(0)
+  airportHoursBefore Int    @default(0)
+
+  user               User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// One row per flight and kind: the unique key is what prevents duplicates.
+model TripReminder {
+  id           String    @id @default(cuid())
+  tripId       String
+  segmentId    String
+  kind         String    // TRIP | CHECK_IN | AIRPORT
+  runAt        DateTime
+  departureUtc DateTime
+  status       String    @default("SCHEDULED") // SCHEDULED | SENDING | SENT | SKIPPED | CANCELLED | FAILED
+  messageId    String?
+  attempts     Int       @default(0)
+  sentAt       DateTime?
+  error        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  trip         MonitoredTrip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@unique([tripId, segmentId, kind])
+  @@index([status, runAt])
 }

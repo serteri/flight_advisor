@@ -10,6 +10,7 @@ import { isQStashAuthorized } from '@/lib/guardian/qstashAuth';
 import { publishDueScheduledChecks } from '@/lib/guardian/scheduler';
 import { recordPublishDueRun } from '@/lib/guardian/opsState';
 import { ensureActiveTripsScheduled } from '@/lib/guardian/ensureScheduled';
+import { syncAllReminders } from '@/lib/reminders/server';
 import { purgeLookupCache } from '@/lib/flightData/cacheRetention';
 import { prismaCacheRetentionDeps } from '@/lib/flightData/cacheRetentionStore';
 import { assertRequiredRuntimeEnv } from '@/lib/config/runtimeEnv';
@@ -27,6 +28,8 @@ export async function POST(request: Request) {
         // A repair failure must not stop the normal publish run.
         await ensureActiveTripsScheduled().catch((error) => console.error('[PublishDue] ensure-scheduled failed:', error));
         const summary = await publishDueScheduledChecks();
+        // Travel reminders: separate from monitoring, and never allowed to fail this run.
+        await syncAllReminders().catch((error) => console.error('[PublishDue] reminder sync failed:', error));
         // Off unless LOOKUP_CACHE_RETENTION_DAYS is set.
         await purgeLookupCache(new Date(), prismaCacheRetentionDeps).catch((error) => console.error('[PublishDue] cache retention failed:', error));
         console.log('[PublishDue] run complete', summary);

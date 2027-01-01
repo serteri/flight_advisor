@@ -1840,5 +1840,35 @@
         "NOT_VERIFIED": "Not checked"
       }
     }
+  },
+  "Reminders": {
+    "settings": {
+      "intro": "Email reminders for all your trips. All are off until you turn them on.",
+      "tripDaysBefore": "Trip coming up",
+      "checkInHoursBefore": "Check-in",
+      "airportHoursBefore": "Leave for the airport",
+      "off": "Off",
+      "daysBefore": "{count} days before departure",
+      "hoursBefore": "{count} hours before departure",
+      "saved": "Saved.",
+      "failed": "That did not work. Please try again.",
+      "title": "Travel reminders"
+    },
+    "trip": {
+      "countdown": "{flight} departs in",
+      "remaining": "{days} d {hours} h {minutes} min",
+      "localAt": "local time at {airport}",
+      "utcOnly": "local time not available",
+      "title": "Reminders for this trip",
+      "none": "No reminders planned.",
+      "sent": "Sent",
+      "yourTime": "{time} (your time)",
+      "failed": "Reminders could not be loaded.",
+      "kind": {
+        "TRIP": "Trip coming up",
+        "CHECK_IN": "Check-in",
+        "AIRPORT": "Airport"
+      }
+    }
   }
 }

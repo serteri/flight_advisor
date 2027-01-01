@@ -28,6 +28,7 @@ import {
     AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { ReminderSettings } from '@/components/reminders/ReminderSettings';
 import { Loader2 } from 'lucide-react';
 import { toast, Toaster } from 'sonner';
 
@@ -66,6 +67,7 @@ const toStatusLabel = (status?: string | null): 'Active' | 'Cancelled' | 'Trial'
 export default function SettingsPage() {
     const t = useTranslations('Dashboard');
     const ts = useTranslations('Settings');
+    const tr = useTranslations('Reminders.settings');
     const tv = useTranslations('GuardianV2');
     const tp = useTranslations('Portal');
     const locale = useLocale();
@@ -396,6 +398,15 @@ export default function SettingsPage() {
                                     {savingPreferences && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                                     {tv('settingsNotifications.save')}
                                 </Button>
+                            </CardContent>
+                        </Card>
+
+                        <Card>
+                            <CardHeader>
+                                <CardTitle>{tr('title')}</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                                <ReminderSettings />
                             </CardContent>
                         </Card>
 
