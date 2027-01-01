@@ -9,7 +9,7 @@ import { HubGrid } from '@/components/connections/HubGrid';
 import { Link } from '@/i18n/routing';
 import { AIRPORTS, AIRPORT_SOURCES, findAirport, type TransferType } from '@/lib/connections/airports';
 import { LINKS_CHECKED } from '@/lib/sources';
-import { HUB_CHECKED, HUB_FACTS, HUB_FACTS_CHECKED, HUB_HEADING, HUB_SOURCE, hubAnswer } from '@/lib/connections/hubGuides';
+import { HUB_CHECKED, HUB_FACTS, HUB_FACTS_CHECKED, HUB_HEADING, HUB_SOURCE, hubAnswer, NO_OFFICIAL_MINIMUM, TICKET_GUIDE } from '@/lib/connections/hubGuides';
 import { toolDict } from '@/lib/i18n/toolText';
 import { translator } from '@/lib/i18n/toolText/translate';
 import { localizedMetadata } from '@/lib/seo/pageMetadata';
@@ -82,12 +82,13 @@ export default async function AirportConnectionPage({ params }: Props) {
                     }} />
                     <h2 className="text-xl font-bold text-slate-900">{guide.question}</h2>
                     <p className="mt-2 text-slate-700">{guide.answer}</p>
+                    <p className="mt-2 text-sm text-slate-600">{NO_OFFICIAL_MINIMUM[lang]}</p>
                 </section>
             )}
 
             <section className="grid gap-6 lg:grid-cols-2">
                 <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                    <h2 className="text-xl font-bold text-slate-900">{tx('Estimated minimum connection times')}</h2>
+                    <h2 className="text-xl font-bold text-slate-900">{tx('FlightAgent estimates: time to allow')}</h2>
                     <table className="mt-3 w-full text-sm">
                         <tbody>
                             {rows.map(([type, label]) => (
@@ -109,7 +110,7 @@ export default async function AirportConnectionPage({ params }: Props) {
                     </p>
                 </div>
                 <div className="rounded-2xl border border-slate-200 bg-white p-5">
-                    <h2 className="text-xl font-bold text-slate-900">{tx('Transfer tips')}</h2>
+                    <h2 className="text-xl font-bold text-slate-900">{tx('FlightAgent tips')}</h2>
                     <p className="mt-3 text-sm text-slate-700"><strong>{tx('Passport and customs:')}</strong> {tx(airport.borderNote)}</p>
                     <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-slate-700">
                         {airport.tips.map((tip) => <li key={tip}>{tx(tip)}</li>)}
@@ -122,6 +123,18 @@ export default async function AirportConnectionPage({ params }: Props) {
                     ) : (
                         <p className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500">{tx('No official source checked for this airport yet. Confirm with the airport or your airline.')}</p>
                     )}
+                </div>
+            </section>
+
+            <section>
+                <h2 className="text-xl font-bold text-slate-900">{TICKET_GUIDE[lang].heading}</h2>
+                <div className="mt-3 grid gap-4 md:grid-cols-2">
+                    {TICKET_GUIDE[lang].items.map((item) => (
+                        <div key={item.title} className="rounded-2xl border border-slate-200 bg-white p-5">
+                            <h3 className="font-bold text-slate-900">{item.title}</h3>
+                            <p className="mt-2 text-sm text-slate-700">{item.body}</p>
+                        </div>
+                    ))}
                 </div>
             </section>
 
