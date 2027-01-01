@@ -1,3 +1,5 @@
+import { JsonLd } from '@/components/seo/JsonLd';
+import { breadcrumbs } from '@/lib/seo/structuredData';
 import { ToolUsage } from '@/components/analytics/ToolUsage';
 import { RelatedTools } from '@/components/RelatedTools';
 import type { Metadata } from 'next';
@@ -43,6 +45,11 @@ export default async function SeatMapPage({ params }: Props) {
 
     return (
         <div className="mx-auto max-w-5xl space-y-8 px-4 py-10">
+            <JsonLd data={breadcrumbs(locale, [
+                { name: 'FlightAgent', path: '/' },
+                { name: tx('← All seat maps').replace('← ', ''), path: '/seats' },
+                { name: tx('{airline} {aircraft} seat map', { airline: map.airline, aircraft: map.aircraft }), path: `/seats/${map.slug}` },
+            ])} />
             <header>
                 <Link href="/seats" className="text-sm font-semibold text-sky-700">{tx('← All seat maps')}</Link>
                 <h1 className="mt-2 text-3xl font-extrabold text-slate-900 sm:text-4xl">{tx('{airline} {aircraft} seat map', { airline: map.airline, aircraft: map.aircraft })}</h1>

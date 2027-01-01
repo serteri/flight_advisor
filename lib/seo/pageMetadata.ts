@@ -3,6 +3,7 @@
 
 import type { Metadata } from 'next';
 import { SITE_URL } from '@/lib/config/site';
+import { cardImage } from '@/lib/seo/socialCards';
 
 export const LOCALES = ['en', 'tr', 'de'] as const;
 
@@ -19,11 +20,13 @@ export function languageAlternates(path: string): Record<string, string> {
 /** For pages whose content is translated: each language is its own canonical. */
 export function localizedMetadata(locale: string, path: string, title: string, description: string): Metadata {
     const url = localeUrl(locale, path);
+    const image = cardImage(locale, path);
     return {
         title,
         description,
         alternates: { canonical: url, languages: languageAlternates(path) },
-        openGraph: { title, description, url, type: 'website' },
+        openGraph: { title, description, url, type: 'website', siteName: 'FlightAgent', images: [image] },
+        twitter: { card: 'summary_large_image', title, description, images: [image.url] },
     };
 }
 

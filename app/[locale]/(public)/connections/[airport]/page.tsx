@@ -1,3 +1,5 @@
+import { JsonLd } from '@/components/seo/JsonLd';
+import { breadcrumbs } from '@/lib/seo/structuredData';
 import { ToolUsage } from '@/components/analytics/ToolUsage';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -53,6 +55,11 @@ export default async function AirportConnectionPage({ params }: Props) {
 
     return (
         <div className="mx-auto max-w-6xl space-y-10 px-4 py-10">
+            <JsonLd data={breadcrumbs(locale, [
+                { name: 'FlightAgent', path: '/' },
+                { name: tx('← All airports').replace('← ', ''), path: '/connections' },
+                { name: `${tx(airport.name)} (${airport.iata})`, path: `/connections/${airport.iata.toLowerCase()}` },
+            ])} />
             <header>
                 <Link href="/connections" className="text-sm font-semibold text-sky-700">{tx('← All airports')}</Link>
                 <h1 className="mt-2 text-4xl font-extrabold text-slate-900">{tx('Connecting at {name} ({iata})', { name: tx(airport.name), iata: airport.iata })}</h1>
