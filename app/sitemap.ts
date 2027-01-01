@@ -8,19 +8,19 @@ import { getBlogPosts } from '@/app/lib/blog-data';
 import { LOCALES, localeUrl } from '@/lib/seo/pageMetadata';
 
 // Translated pages are listed once per language.
-const LOCALIZED_PATHS = ['/', '/pricing', '/about', '/blog'];
-const CORE_PATHS = ['/transfers', '/connections', '/rescue', '/seats', '/privacy', '/terms'];
+const LOCALIZED_PATHS = ['/', '/pricing', '/about', '/blog', '/connections', '/rescue', '/seats'];
+const CORE_PATHS = ['/transfers', '/privacy', '/terms'];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-    const paths = [
-        ...CORE_PATHS,
+    const localized = [
+        ...LOCALIZED_PATHS,
         ...AIRPORTS.map((a) => `/connections/${a.iata.toLowerCase()}`),
         ...SEAT_MAPS.map((m) => `/seats/${m.slug}`),
     ];
     const posts = LOCALES.flatMap((locale) => getBlogPosts(locale).map((p) => ({ url: localeUrl(locale, `/blog/${p.slug}`) })));
     return [
-        ...LOCALIZED_PATHS.flatMap((path) => LOCALES.map((locale) => ({ url: localeUrl(locale, path) }))),
-        ...paths.map((path) => ({ url: localeUrl('en', path) })),
+        ...localized.flatMap((path) => LOCALES.map((locale) => ({ url: localeUrl(locale, path) }))),
+        ...CORE_PATHS.map((path) => ({ url: localeUrl('en', path) })),
         ...posts,
     ];
 }

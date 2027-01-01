@@ -1,6 +1,6 @@
 import { NO_INDEX } from '@/lib/seo/pageMetadata';
 import { CheckCircle2, Mail, Plane } from 'lucide-react';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale, getFormatter } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
 import { prisma } from '@/lib/prisma';
 import { notFound } from 'next/navigation';
@@ -32,6 +32,7 @@ export default async function TripTrackingConfirmationPage({ params }: { params:
     // Waitlist mode: no confirmation email was sent, so don't tell them to check it.
     const waitlist = !isEmailDeliveryReady();
     const tWaitlist = await getTranslations('Waitlist');
+    const formatter = await getFormatter();
 
     return (
         <div className="container mx-auto px-4 md:px-6 py-16">
@@ -46,7 +47,7 @@ export default async function TripTrackingConfirmationPage({ params }: { params:
                     <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left space-y-2">
                         <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
                             <Plane className="w-4 h-4 text-sky-600" />
-                            {segment.airlineCode}{segment.flightNumber} — {new Date(segment.departureDate).toLocaleDateString()}
+                            {segment.airlineCode}{segment.flightNumber} — {formatter.dateTime(segment.departureDate, { dateStyle: 'long', timeZone: 'UTC' })}
                         </div>
                         {trip.subscriberEmail && (
                             <div className="flex items-center gap-2 text-sm text-slate-600">

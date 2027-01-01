@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { translator, type ToolDict } from '@/lib/i18n/toolText/translate';
 
 async function copy(text: string): Promise<boolean> {
     try {
@@ -18,7 +19,8 @@ async function copy(text: string): Promise<boolean> {
     }
 }
 
-export function CopyScriptButton({ text }: { text: string }) {
+export function CopyScriptButton({ text, dict }: { text: string; dict?: ToolDict }) {
+    const tx = translator(dict);
     // Remember what was copied, so a changed script no longer reads as copied.
     const [done, setDone] = useState<{ text: string; ok: boolean } | null>(null);
     const state = done?.text === text ? done : null;
@@ -34,7 +36,7 @@ export function CopyScriptButton({ text }: { text: string }) {
             className={`w-full rounded-xl px-5 py-3 text-base font-bold text-white sm:w-auto ${state?.ok ? 'bg-emerald-700' : 'bg-slate-900 hover:bg-slate-700'}`}
         >
             <span aria-live="polite">
-                {state ? (state.ok ? '✓ Copied' : 'Copy failed — select the text above') : 'Copy Script'}
+                {tx(state ? (state.ok ? '✓ Copied' : 'Copy failed — select the text above') : 'Copy Script')}
             </span>
         </button>
     );

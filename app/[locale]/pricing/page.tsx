@@ -65,7 +65,7 @@ export default function PricingPage() {
                         <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700 mb-4">
                             <ShieldCheck className="w-3.5 h-3.5" /> FREE
                         </div>
-                        <div className="text-4xl font-black text-slate-900">$0<span className="text-base font-semibold text-slate-500">/month</span></div>
+                        <div className="text-4xl font-black text-slate-900">$0<span className="text-base font-semibold text-slate-500">{t('perMonth')}</span></div>
 
                         <ul className="mt-5 space-y-2.5 text-sm">
                             <li className="flex items-center gap-2 text-slate-700"><ShieldCheck className="w-4 h-4 text-emerald-600" /> {t('free.item1')}</li>
@@ -86,7 +86,7 @@ export default function PricingPage() {
                         <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700 mb-4">
                             <ShieldCheck className="w-3.5 h-3.5" /> PRO
                         </div>
-                        <div className="text-4xl font-black text-slate-900">$19<span className="text-base font-semibold text-slate-500">/month</span></div>
+                        <div className="text-4xl font-black text-slate-900">$19<span className="text-base font-semibold text-slate-500">{t('perMonth')}</span></div>
 
                         <ul className="mt-5 space-y-2.5 text-sm">
                             <li className="flex items-center gap-2 text-slate-700"><ShieldCheck className="w-4 h-4 text-emerald-600" /> {t('pro.item1')}</li>

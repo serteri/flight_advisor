@@ -6,7 +6,9 @@ import { SeatMapView } from '@/components/seats/SeatMapView';
 import { Link } from '@/i18n/routing';
 import { CABIN_LABEL, SEAT_MAP_NOTE } from '@/lib/seats/labels';
 import { findSeatMap, SEAT_MAPS } from '@/lib/seats/layouts';
-import { seatsMetadata } from '@/lib/seats/seo';
+import { toolDict } from '@/lib/i18n/toolText';
+import { translator } from '@/lib/i18n/toolText/translate';
+import { localizedMetadata } from '@/lib/seo/pageMetadata';
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
 
@@ -17,12 +19,16 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-    const map = findSeatMap((await params).slug);
+    const { locale, slug } = await params;
+    const map = findSeatMap(slug);
     if (!map) return {};
-    return seatsMetadata(
+    const tx = translator(toolDict(locale));
+    const vars = { airline: map.airline, aircraft: map.aircraft, n: map.totalSeats, variant: tx(map.variantLabel) };
+    return localizedMetadata(
+        locale,
         `/seats/${map.slug}`,
-        `${map.airline} ${map.aircraft} seat map (${map.totalSeats} seats)`,
-        `Row-by-row seat map of the ${map.airline} ${map.aircraft}, ${map.variantLabel}: every seat, exits, lavatories and which seats to pick or avoid.`,
+        tx('{airline} {aircraft} seat map ({n} seats)', vars),
+        tx('Row-by-row seat map of the {airline} {aircraft}, {variant}: every seat, exits, lavatories and which seats to pick or avoid.', vars),
     );
 }
 
@@ -31,24 +37,26 @@ export default async function SeatMapPage({ params }: Props) {
     setRequestLocale(locale);
     const map = findSeatMap(slug);
     if (!map) notFound();
+    const dict = toolDict(locale);
+    const tx = translator(dict);
 
     return (
         <div className="mx-auto max-w-5xl space-y-8 px-4 py-10">
             <header>
-                <Link href="/seats" className="text-sm font-semibold text-sky-700">← All seat maps</Link>
-                <h1 className="mt-2 text-3xl font-extrabold text-slate-900 sm:text-4xl">{map.airline} {map.aircraft} seat map</h1>
-                <p className="mt-2 text-slate-600">{map.variantLabel} · {map.totalSeats} seats</p>
+                <Link href="/seats" className="text-sm font-semibold text-sky-700">{tx('← All seat maps')}</Link>
+                <h1 className="mt-2 text-3xl font-extrabold text-slate-900 sm:text-4xl">{tx('{airline} {aircraft} seat map', { airline: map.airline, aircraft: map.aircraft })}</h1>
+                <p className="mt-2 text-slate-600">{tx(map.variantLabel)} · {tx('{n} seats', { n: map.totalSeats })}</p>
             </header>
             <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white p-4">
                 <table className="w-full text-left text-sm">
                     <thead className="text-slate-500">
-                        <tr><th className="py-1">Cabin</th><th>Seats</th><th>Layout</th><th>Pitch (approx.)</th><th>{map.widthSource ? 'Width' : 'Width (approx.)'}</th></tr>
+                        <tr><th className="py-1">{tx('Cabin')}</th><th>{tx('Seats')}</th><th>{tx('Layout')}</th><th>{tx('Pitch (approx.)')}</th><th>{tx(map.widthSource ? 'Width' : 'Width (approx.)')}</th></tr>
                     </thead>
                     <tbody>
                         {map.cabins.map((c) => (
                             <tr key={c.code} className="border-t border-slate-100">
-                                <th scope="row" className="py-2 font-semibold">{CABIN_LABEL[c.code]}</th>
-                                <td>{c.seats}</td><td>{c.layout}</td><td>{c.pitch}</td><td>{c.width}</td>
+                                <th scope="row" className="py-2 font-semibold">{tx(CABIN_LABEL[c.code])}</th>
+                                <td>{c.seats}</td><td>{c.layout}</td><td>{tx(c.pitch)}</td><td>{tx(c.width)}</td>
                             </tr>
                         ))}
                     </tbody>
@@ -56,14 +64,14 @@ export default async function SeatMapPage({ params }: Props) {
             </div>
             {map.widthSource ? (
                 <p className="text-xs text-slate-500">
-                    Seat widths from <a className="underline" href={map.widthSource.url} rel="noopener noreferrer" target="_blank">{map.airline}&apos;s official page</a>, checked {map.widthSource.verified}. Layout and pitch are not yet checked against the airline.
+                    <a className="underline" href={map.widthSource.url} rel="noopener noreferrer" target="_blank">{tx('Seat widths from the official {airline} page', { airline: map.airline })}</a>. {tx('Checked {date}. Layout and pitch are not yet checked against the airline.', { date: map.widthSource.verified })}
                 </p>
             ) : (
-                <p className="text-xs font-semibold text-amber-800">This map has not yet been checked against {map.airline}.</p>
+                <p className="text-xs font-semibold text-amber-800">{tx('This map has not yet been checked against {airline}.', { airline: map.airline })}</p>
             )}
-            <SeatMapView key={map.slug} slug={map.slug} />
+            <SeatMapView key={map.slug} slug={map.slug} dict={dict} />
             <p className="text-xs text-slate-500">
-                {SEAT_MAP_NOTE} FlightAgent is not affiliated with {map.airline}.
+                {tx(SEAT_MAP_NOTE)} {tx('FlightAgent is not affiliated with {airline}.', { airline: map.airline })}
             </p>
             <div className="mx-auto mt-8 max-w-5xl px-4"><RelatedTools tools={['track', 'connections', 'rescue']} /></div>
         </div>

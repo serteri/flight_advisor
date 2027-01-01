@@ -54,6 +54,7 @@
     "linkFailed": "Wir konnten die Anmeldung über diesen Link nicht abschließen. Er ist verbraucht, bitte fordere unten einen neuen an. Falls das öfter passiert, wende dich an den Support."
   },
   "MyTrips": {
+    "deleteAccount": {"start": "Mein Konto löschen", "warning": "Ihr Konto, Ihre Reisen, der Benachrichtigungsverlauf und Ihre Anträge werden dauerhaft gelöscht. Ein Abonnement wird gekündigt. Dies kann nicht rückgängig gemacht werden.", "confirm": "Dauerhaft löschen", "cancel": "Konto behalten", "failed": "Das Konto konnte nicht gelöscht werden. Bitte versuchen Sie es erneut."},
     "title": "Deine verfolgten Reisen",
     "empty": "Du hast noch keine verfolgten Reisen."
   },
@@ -159,7 +160,8 @@
         "item4": "Einfaches Anspruchsschreiben",
         "cta": "Kostenlos starten"
       },
-      "firstFlightOnly": "Bei Umsteigeverbindungen überwachen wir derzeit nur den ersten Flug einer Buchung.",
+      "perMonth": "/Monat",
+      "firstFlightOnly": "Eine Reise beginnt mit einem Flug. Anschluss- oder Rückflüge fügen Sie auf der Reiseseite hinzu.",
       "pro": {
         "item1": "Unbegrenzt viele Flüge überwachen",
         "item2": "Warnungsverlauf",
@@ -490,7 +492,8 @@
         "dateLabel": "Flugdatum",
         "emailLabel": "E-Mail",
         "emailPlaceholder": "E-Mail für Benachrichtigungen",
-        "firstFlightOnly": "Bei Umsteigeverbindungen überwachen wir derzeit nur den ersten Flug einer Buchung.",
+        "perMonth": "/Monat",
+        "firstFlightOnly": "Eine Reise beginnt mit einem Flug. Anschluss- oder Rückflüge fügen Sie auf der Reiseseite hinzu.",
         "consentText": "Ich stimme zu, Flugbenachrichtigungen für diese Reise per E-Mail zu erhalten.",
         "submit": "Meinen Flug verfolgen",
         "submitting": "Bestätigung wird gesendet...",
@@ -943,6 +946,7 @@
       "save": "Profil speichern"
     },
     "subscription": {
+      "paymentFailed": "Ihre letzte Zahlung ist fehlgeschlagen. Aktualisieren Sie Ihre Karte unter „Abrechnung verwalten“, um Ihren Tarif zu behalten.",
       "title": "Abonnement",
       "desc": "Überprüfe deinen aktuellen Plan und Zahlungsstatus.",
       "plan": "Plan",
@@ -1520,6 +1524,7 @@
       "Pro": "Pro"
     },
     "subscriptionStatus": {
+      "PastDue": "Zahlung fehlgeschlagen",
       "Active": "Aktiv",
       "Cancelled": "Gekündigt",
       "Trial": "Testphase",

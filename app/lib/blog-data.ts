@@ -60,7 +60,7 @@ const LONG_FORM_SHARED_APPENDIX: Record<BlogLocale, string> = {
                 </ul>
 
                 <h3>Monitoring After Booking</h3>
-                <p>FlightAgent can watch a booked flight: it checks the status at scheduled points around departure and arrival and emails you about delays and cancellations. Checks are periodic, not continuous, and currently cover only the first flight of a booking.</p>
+                <p>FlightAgent can watch a booked flight: it checks the status at scheduled points around departure and arrival and emails you about delays and cancellations. Checks are periodic, not continuous. A trip starts with one flight; you can add connecting or return flights from its trip page.</p>
                 <p>This matters because recovery quality is time sensitive. A traveler acting 4 hours earlier often has better rebooking options, lower fare shock, and less overnight spill risk. The system is designed to move you from reactive panic to proactive control.</p>
 
                 <h3>Actionable Pre-Departure Checklist</h3>
@@ -93,7 +93,7 @@ const LONG_FORM_SHARED_APPENDIX: Record<BlogLocale, string> = {
                 <p>Prepared documentation reduces reaction time when minutes matter. The goal is to remove decision friction, not to add admin burden. Good preparation usually takes less than twenty minutes and can save several hours during disruption days.</p>
 
                 <h2>Final Playbook Principle</h2>
-                <p>Winning itineraries are not simply cheaper; they are executable under stress. Choose routes that can survive real-world disruption, not just look good in a search result. FlightAgent can watch a booked flight: it checks the status at scheduled points around departure and arrival and emails you about delays and cancellations. Checks are periodic, not continuous, and currently cover only the first flight of a booking.</p>
+                <p>Winning itineraries are not simply cheaper; they are executable under stress. Choose routes that can survive real-world disruption, not just look good in a search result. FlightAgent can watch a booked flight: it checks the status at scheduled points around departure and arrival and emails you about delays and cancellations. Checks are periodic, not continuous. A trip starts with one flight; you can add connecting or return flights from its trip page.</p>
         `,
         tr: `
                 <h2>Rota Kalitesini Degerlendirme Cercevesi</h2>
@@ -122,7 +122,7 @@ const LONG_FORM_SHARED_APPENDIX: Record<BlogLocale, string> = {
                 </ul>
 
                 <h3>Rezervasyon Sonrasi Takip</h3>
-                <p>FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir ve su an yalnizca rezervasyonun ilk ucusunu kapsar.</p>
+                <p>FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir. Seyahat tek ucusla baslar; aktarma veya donus ucuslarini seyahat sayfasindan ekleyebilirsiniz.</p>
                 <p>Uzun hat krizlerinde erken karar, daha iyi koltuk bulunabilirligi, daha dusuk kurtarma maliyeti ve daha az geceleme riski demektir. Bu sistemin amaci, havaalaninda panik yerine planli hamle yapmanizi saglamaktir.</p>
 
                 <h3>Kalkis Oncesi Uygulanabilir Kontrol Listesi</h3>
@@ -155,7 +155,7 @@ const LONG_FORM_SHARED_APPENDIX: Record<BlogLocale, string> = {
                 <p>Hazir dokumanlar kriz aninda karar suresini kisaltir. Amac daha cok burokrasi degil, daha az karar surtunmesidir. Yirmi dakikalik hazirlik, aksaklik gununde saatler kazandirabilir.</p>
 
                 <h2>Son Ilke</h2>
-                <p>Gercek deger sunan rota, sadece ucuz degil; stres altinda da calisabilir rotadir. FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir ve su an yalnizca rezervasyonun ilk ucusunu kapsar.</p>
+                <p>Gercek deger sunan rota, sadece ucuz degil; stres altinda da calisabilir rotadir. FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir. Seyahat tek ucusla baslar; aktarma veya donus ucuslarini seyahat sayfasindan ekleyebilirsiniz.</p>
         `,
         de: `
                 <h2>Ein Rahmen zur Bewertung echter Routenqualitaet</h2>
@@ -184,7 +184,7 @@ const LONG_FORM_SHARED_APPENDIX: Record<BlogLocale, string> = {
                 </ul>
 
                 <h3>Beobachtung nach der Buchung</h3>
-                <p>FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend, und derzeit nur fuer den ersten Flug einer Buchung.</p>
+                <p>FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend. Eine Reise beginnt mit einem Flug; Anschluss- oder Rueckfluege fuegen Sie auf der Reiseseite hinzu.</p>
                 <p>Fruehe Reaktion bedeutet haeufig bessere Umbuchungsoptionen, weniger Preisstress und geringere Overnight-Risiken. Ziel ist ein kontrollierter Prozess statt reaktiver Krisenmodus am Flughafen.</p>
 
                 <h3>Umsetzbare Pre-Departure Checkliste</h3>
@@ -217,7 +217,7 @@ const LONG_FORM_SHARED_APPENDIX: Record<BlogLocale, string> = {
                 <p>Saubere Vorbereitung senkt Reibung im kritischen Zeitfenster und erhoeht Handlungsfaehigkeit. Der Aufwand ist klein, der operative Nutzen im Stoerungsfall jedoch sehr hoch.</p>
 
                 <h2>Leitprinzip</h2>
-                <p>Die beste Verbindung ist nicht der billigste Screenshot, sondern die robusteste Option unter realem Stress. FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend, und derzeit nur fuer den ersten Flug einer Buchung.</p>
+                <p>Die beste Verbindung ist nicht der billigste Screenshot, sondern die robusteste Option unter realem Stress. FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend. Eine Reise beginnt mit einem Flug; Anschluss- oder Rueckfluege fuegen Sie auf der Reiseseite hinzu.</p>
         `,
 };
 
@@ -456,7 +456,7 @@ const LONG_FORM_DEEP_DIVE_BOOST: Record<BlogLocale, string> = {
 
                 <h2>From Fare Shopping to Operational Control</h2>
                 <p>Der strategische Unterschied liegt im Fokus: nicht den billigsten Preis finden, sondern den besten kontrollierbaren Outcome sichern. Decision and Protection bedeutet, vor der Buchung Belastbarkeit zu bewerten und nach der Buchung aktiv zu steuern.</p>
-                <p>FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend, und derzeit nur fuer den ersten Flug einer Buchung.</p>
+                <p>FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend. Eine Reise beginnt mit einem Flug; Anschluss- oder Rueckfluege fuegen Sie auf der Reiseseite hinzu.</p>
         `,
 };
 
@@ -516,7 +516,7 @@ const LONG_FORM_FAQ: Record<BlogLocale, Array<{ question: string; answer: string
                 },
                 {
                         question: 'How does FlightAgent.io support decisions after booking?',
-                        answer: 'FlightAgent can watch a booked flight: it checks the status at scheduled points around departure and arrival and emails you about delays and cancellations. Checks are periodic, not continuous, and currently cover only the first flight of a booking.'
+                        answer: 'FlightAgent can watch a booked flight: it checks the status at scheduled points around departure and arrival and emails you about delays and cancellations. Checks are periodic, not continuous. A trip starts with one flight; you can add connecting or return flights from its trip page.'
                 }
         ],
         tr: [
@@ -530,7 +530,7 @@ const LONG_FORM_FAQ: Record<BlogLocale, Array<{ question: string; answer: string
                 },
                 {
                         question: 'FlightAgent.io rezervasyon sonrasinda nasil destek verir?',
-                        answer: 'FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir ve su an yalnizca rezervasyonun ilk ucusunu kapsar.'
+                        answer: 'FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir. Seyahat tek ucusla baslar; aktarma veya donus ucuslarini seyahat sayfasindan ekleyebilirsiniz.'
                 }
         ],
         de: [
@@ -544,7 +544,7 @@ const LONG_FORM_FAQ: Record<BlogLocale, Array<{ question: string; answer: string
                 },
                 {
                         question: 'Wie hilft FlightAgent.io nach der Buchung?',
-                        answer: 'FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend, und derzeit nur fuer den ersten Flug einer Buchung.'
+                        answer: 'FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend. Eine Reise beginnt mit einem Flug; Anschluss- oder Rueckfluege fuegen Sie auf der Reiseseite hinzu.'
                 }
         ],
 };
@@ -601,7 +601,7 @@ export const blogPosts: BlogPost[] = [
                         },
                         {
                                 question: 'How does FlightAgent.io reduce long-haul disruption risk?',
-                                answer: 'FlightAgent can watch a booked flight: it checks the status at scheduled points around departure and arrival and emails you about delays and cancellations. Checks are periodic, not continuous, and currently cover only the first flight of a booking.'
+                                answer: 'FlightAgent can watch a booked flight: it checks the status at scheduled points around departure and arrival and emails you about delays and cancellations. Checks are periodic, not continuous. A trip starts with one flight; you can add connecting or return flights from its trip page.'
                         }
                 ],
         date: 'February 10, 2026',
@@ -668,7 +668,7 @@ export const blogPosts: BlogPost[] = [
 
                         <h2>Watching Your Flight After Booking</h2>
                         <p>Booking is only half the game. Long-haul success depends on monitoring after purchase.</p>
-                        <p>FlightAgent can watch a booked flight: it checks the status at scheduled points around departure and arrival and emails you about delays and cancellations. Checks are periodic, not continuous, and currently cover only the first flight of a booking.</p>
+                        <p>FlightAgent can watch a booked flight: it checks the status at scheduled points around departure and arrival and emails you about delays and cancellations. Checks are periodic, not continuous. A trip starts with one flight; you can add connecting or return flights from its trip page.</p>
 
                         <h2>Common Mistakes That Make "Cheap" Flights Expensive</h2>
                         <ul>
@@ -681,7 +681,7 @@ export const blogPosts: BlogPost[] = [
 
                         <h2>Final Tactical Playbook for 2026</h2>
                         <p>The best Australia to Europe flight in 2026 is not the lowest number on a search page. It is the itinerary where <strong>price, transfer quality, ticket protection, baggage logic, and disruption recoverability</strong> align. Build your shortlist with operational rigor, then execute when your threshold appears.</p>
-                        <p>FlightAgent can watch a booked flight: it checks the status at scheduled points around departure and arrival and emails you about delays and cancellations. Checks are periodic, not continuous, and currently cover only the first flight of a booking.</p>
+                        <p>FlightAgent can watch a booked flight: it checks the status at scheduled points around departure and arrival and emails you about delays and cancellations. Checks are periodic, not continuous. A trip starts with one flight; you can add connecting or return flights from its trip page.</p>
     `
     },
     {
@@ -909,7 +909,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                                 },
                                 {
                                         question: 'FlightAgent.io uzun hat riskini nasil yonetiyor?',
-                                        answer: 'FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir ve su an yalnizca rezervasyonun ilk ucusunu kapsar.'
+                                        answer: 'FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir. Seyahat tek ucusla baslar; aktarma veya donus ucuslarini seyahat sayfasindan ekleyebilirsiniz.'
                                 }
                         ],
                         date: '10 Subat 2026',
@@ -970,7 +970,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
 
                         <h2>Rezervasyon Sonrasi Ucusunuzu Takip Etmek</h2>
                         <p>Rezervasyon sonrasi izleme, uzun hatta karar kadar kritiktir.</p>
-                        <p>FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir ve su an yalnizca rezervasyonun ilk ucusunu kapsar.</p>
+                        <p>FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir. Seyahat tek ucusla baslar; aktarma veya donus ucuslarini seyahat sayfasindan ekleyebilirsiniz.</p>
 
                         <h2>Ucuz Gibi Gorunup Pahaliya Patlayan 5 Hata</h2>
                         <ul>
@@ -992,7 +992,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                                 <li>48. saatte bagaj kurali ve check-in kosullarini havayolu tarafinda yeniden kontrol edin.</li>
                                 <li>72. saatte aktarma suresi degistiyse alternatif ayni gun rotalari not alin.</li>
                         </ol>
-                        <p>FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir ve su an yalnizca rezervasyonun ilk ucusunu kapsar.</p>
+                        <p>FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir. Seyahat tek ucusla baslar; aktarma veya donus ucuslarini seyahat sayfasindan ekleyebilirsiniz.</p>
 
                         <h2>Gercek Hayat Senaryolari: Hangi Rota Daha Saglam?</h2>
                         <p><strong>Senaryo A:</strong> Sydney cikisli, tek aktarma, iki saatten kisa baglanti, ayrik rezervasyon. Fiyat iyi gorunur ama gecikmede baglanti kirilma olasiligi yuksektir. Bagaj reclaim zorunlulugu varsa risk daha da artar.</p>
@@ -1011,7 +1011,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
 
                         <h2>2026 Son Taktik Ozet</h2>
                         <p>Avustralya-Avrupa hattinda dogru bilet; sadece ucuz degil, ayni zamanda operasyonel olarak tasinabilir bilettir. Fiyat, aktarma kalitesi, koruma kapsami, bagaj sureci ve aksaklik toparlanmasi birlikte uyumluysa gercek deger ortaya cikar.</p>
-                        <p>FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir ve su an yalnizca rezervasyonun ilk ucusunu kapsar.</p>
+                        <p>FlightAgent rezerve edilmis bir ucusu izleyebilir: kalkis ve varis cevresinde planli zamanlarda durumu kontrol eder, gecikme ve iptalleri e-posta ile bildirir. Kontroller surekli degil periyodiktir. Seyahat tek ucusla baslar; aktarma veya donus ucuslarini seyahat sayfasindan ekleyebilirsiniz.</p>
         `,
                 },
                 'best-stopover-cities-singapore-dubai-doha': {
@@ -1197,7 +1197,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                                 },
                                 {
                                         question: 'Wie reduziert FlightAgent.io das Langstrecken-Risiko?',
-                                        answer: 'FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend, und derzeit nur fuer den ersten Flug einer Buchung.'
+                                        answer: 'FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend. Eine Reise beginnt mit einem Flug; Anschluss- oder Rueckfluege fuegen Sie auf der Reiseseite hinzu.'
                                 }
                         ],
                         date: '10. Februar 2026',
@@ -1258,7 +1258,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
             </ul>
 
             <h2>Den Flug nach der Buchung im Blick</h2>
-            <p>FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend, und derzeit nur fuer den ersten Flug einer Buchung.</p>
+            <p>FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend. Eine Reise beginnt mit einem Flug; Anschluss- oder Rueckfluege fuegen Sie auf der Reiseseite hinzu.</p>
 
             <h2>Fuenf Fehler, die "guenstige" Fluege teuer machen</h2>
             <ul>
@@ -1280,7 +1280,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                                 <li>Nach 48 Stunden Gepaeck- und Check-in-Regeln bei den operierenden Carriern bestaetigen.</li>
                                 <li>Nach 72 Stunden auf Zeitplanverschiebungen pruefen und Backup-Optionen notieren.</li>
                         </ol>
-                        <p>FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend, und derzeit nur fuer den ersten Flug einer Buchung.</p>
+                        <p>FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend. Eine Reise beginnt mit einem Flug; Anschluss- oder Rueckfluege fuegen Sie auf der Reiseseite hinzu.</p>
 
                         <h2>Praxisbeispiele: Welche Verbindung ist wirklich belastbar?</h2>
                         <p><strong>Beispiel A:</strong> guenstiger Tarif ab Sydney, getrennte Tickets, knapper Anschluss unter zwei Stunden in einem Peak-Hub. Auf dem Papier attraktiv, in der Realitaet hoch anfaellig bei kleiner Verspaetung.</p>
@@ -1303,7 +1303,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
 
             <h2>Fazit: Das Tactical Playbook fuer 2026</h2>
             <p>Der beste Australien-Europa-Flug ist nicht der billigste Screenshot, sondern die Verbindung, bei der <strong>Preis, Anschlussqualitaet, Schutzumfang, Gepaecklogik und Stoerungs-Resilienz</strong> zusammenpassen. Wer so entscheidet, reduziert Stress und Folgekosten nachhaltig.</p>
-            <p>FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend, und derzeit nur fuer den ersten Flug einer Buchung.</p>
+            <p>FlightAgent kann einen gebuchten Flug beobachten: Der Status wird zu festen Zeitpunkten rund um Abflug und Ankunft geprueft, bei Verspaetung oder Annullierung kommt eine E-Mail. Die Pruefungen erfolgen periodisch, nicht durchgehend. Eine Reise beginnt mit einem Flug; Anschluss- oder Rueckfluege fuegen Sie auf der Reiseseite hinzu.</p>
         `,
                 },
                 'best-stopover-cities-singapore-dubai-doha': {

@@ -54,6 +54,7 @@
     "linkFailed": "Bu bağlantıdan girişinizi tamamlayamadık. Bağlantı kullanıldığı için lütfen aşağıdan yenisini isteyin. Sorun sürerse destekle iletişime geçin."
   },
   "MyTrips": {
+    "deleteAccount": {"start": "Hesabımı sil", "warning": "Hesabınız, seyahatleriniz, uyarı geçmişiniz ve talep kayıtlarınız kalıcı olarak silinir. Varsa aboneliğiniz iptal edilir. Bu işlem geri alınamaz.", "confirm": "Kalıcı olarak sil", "cancel": "Hesabımı koru", "failed": "Hesap silinemedi. Lütfen tekrar deneyin."},
     "title": "Takip ettiğiniz yolculuklar",
     "empty": "Henüz takip ettiğiniz bir yolculuk yok."
   },
@@ -159,7 +160,8 @@
         "item4": "Temel talep mektubu",
         "cta": "Ücretsiz başla"
       },
-      "firstFlightOnly": "Aktarmalı yolculuklarda şu an yalnızca rezervasyonun ilk uçuşunu izliyoruz.",
+      "perMonth": "/ay",
+      "firstFlightOnly": "Seyahat tek uçuşla başlar. Aktarma veya dönüş uçuşlarını seyahat sayfasından ekleyebilirsiniz.",
       "pro": {
         "item1": "Sınırsız uçuş takibi",
         "item2": "Uyarı geçmişi",
@@ -490,7 +492,8 @@
         "dateLabel": "Uçuş tarihi",
         "emailLabel": "E-posta",
         "emailPlaceholder": "Uyarılar için e-posta",
-        "firstFlightOnly": "Aktarmalı yolculuklarda şu an yalnızca rezervasyonun ilk uçuşunu izliyoruz.",
+        "perMonth": "/ay",
+        "firstFlightOnly": "Seyahat tek uçuşla başlar. Aktarma veya dönüş uçuşlarını seyahat sayfasından ekleyebilirsiniz.",
         "consentText": "Bu yolculukla ilgili uçuş uyarılarını e-posta ile almayı kabul ediyorum.",
         "submit": "Uçuşumu takip et",
         "submitting": "Onay gönderiliyor...",
@@ -614,6 +617,7 @@
       "save": "Profili kaydet"
     },
     "subscription": {
+      "paymentFailed": "Son ödemeniz alınamadı. Planınızın devam etmesi için “Faturalandırmayı yönet” bölümünden kartınızı güncelleyin.",
       "title": "Üyelik",
       "desc": "Mevcut planını ve fatura durumunu gözden geçir.",
       "plan": "Plan",
@@ -1520,6 +1524,7 @@
       "Pro": "Pro"
     },
     "subscriptionStatus": {
+      "PastDue": "Ödeme alınamadı",
       "Active": "Etkin",
       "Cancelled": "İptal edildi",
       "Trial": "Deneme",

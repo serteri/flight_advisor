@@ -53,10 +53,11 @@ const toPlanLabel = (plan?: string): 'Free' | 'Basic' | 'Pro' => {
     return 'Free';
 };
 
-const toStatusLabel = (status?: string | null): 'Active' | 'Cancelled' | 'Trial' | 'TrialEnded' | 'Unknown' => {
+const toStatusLabel = (status?: string | null): 'Active' | 'Cancelled' | 'Trial' | 'TrialEnded' | 'PastDue' | 'Unknown' => {
     const normalized = (status || '').toLowerCase();
     if (normalized === 'active') return 'Active';
     if (normalized === 'trialing') return 'Trial';
+    if (normalized === 'past_due') return 'PastDue';
     if (normalized === 'trial_expired') return 'TrialEnded';
     if (normalized === 'canceled' || normalized === 'cancelled') return 'Cancelled';
     return 'Unknown';
@@ -325,6 +326,12 @@ export default function SettingsPage() {
                                         </p>
                                     </div>
                                 </div>
+
+                                {subscriptionStatus === 'past_due' && (
+                                    <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                                        {ts('subscription.paymentFailed')}
+                                    </p>
+                                )}
 
                                 <div className="flex flex-wrap gap-3">
                                     <Button onClick={onManageBilling} disabled={managingBilling} variant="outline">

@@ -3,6 +3,7 @@
 // when a right depends on facts we do not collect (distance, cause, carrier),
 // the wording says so instead of promising it.
 
+import { translator, type Translate } from '@/lib/i18n/toolText/translate';
 import type { SourceLink } from '@/lib/sources';
 
 export const DISRUPTION_TYPES = ['DELAY_2H', 'DELAY_3H_PLUS', 'OVERNIGHT_DELAY', 'CANCELLED', 'MISSED_CONNECTION', 'DENIED_BOARDING'] as const;
@@ -82,7 +83,7 @@ const REGIME: Record<Jurisdiction, { regime: string; scope: string; sources: Sou
     },
 };
 
-function statutoryCare(input: RescueInput): CareItem[] {
+function statutoryCare(input: RescueInput, tx: Translate): CareItem[] {
     const { disruptionType: type, ticketType } = input;
     const selfMissed = type === 'MISSED_CONNECTION' && ticketType === 'SELF_TRANSFER';
     const certain = type === 'CANCELLED' || type === 'DENIED_BOARDING' || type === 'OVERNIGHT_DELAY';
@@ -98,34 +99,34 @@ function statutoryCare(input: RescueInput): CareItem[] {
         DENIED_BOARDING: 'Due if you were refused against your will despite valid documents and on-time check-in.',
     };
     const status: CareStatus = certain && !(type === 'DENIED_BOARDING' && ticketType === 'SELF_TRANSFER') ? 'REQUIRED' : 'CONDITIONAL';
-    const refusal = type === 'DENIED_BOARDING' ? ' Not owed if you were refused for documents, health, safety or security reasons.' : '';
+    const refusal = type === 'DENIED_BOARDING' ? ` ${tx('Not owed if you were refused for documents, health, safety or security reasons.')}` : '';
 
     return [
-        { label: 'Meals and refreshments', status, detail: `In reasonable proportion to the wait. ${when[type]}${refusal}` },
+        { label: 'Meals and refreshments', status, detail: `${tx('In reasonable proportion to the wait.')} ${tx(when[type])}${refusal}` },
         {
             label: 'Hotel and airport transfer',
             status: type === 'OVERNIGHT_DELAY' ? 'REQUIRED' : 'CONDITIONAL',
-            detail: `Only if you have to stay overnight: accommodation plus transport both ways.${selfMissed ? ' Do not expect this from the airline whose flight you missed.' : ''}`,
+            detail: `${tx('Only if you have to stay overnight: accommodation plus transport both ways.')}${selfMissed ? ` ${tx('Do not expect this from the airline whose flight you missed.')}` : ''}`,
         },
         { label: 'Communication', status, detail: 'Two phone calls or emails, or equivalent access.' },
     ];
 }
 
-function weakCare(jurisdiction: 'US' | 'OTHER'): CareItem[] {
+function weakCare(jurisdiction: 'US' | 'OTHER', tx: Translate): CareItem[] {
     const source = jurisdiction === 'US'
         ? 'No federal rule requires it. Many airlines promise it when the cause is within their control; check the airline’s customer service plan or flightrights.gov.'
         : 'No universal rule requires it. It depends on the airline’s conditions of carriage and local law.';
     return [
-        { label: 'Meals and refreshments', status: 'NOT_GUARANTEED', detail: `Ask for a meal voucher. ${source}` },
-        { label: 'Hotel and airport transfer', status: 'NOT_GUARANTEED', detail: `Ask for a room and transport if you are stuck overnight. ${source}` },
+        { label: 'Meals and refreshments', status: 'NOT_GUARANTEED', detail: `${tx('Ask for a meal voucher.')} ${tx(source)}` },
+        { label: 'Hotel and airport transfer', status: 'NOT_GUARANTEED', detail: `${tx('Ask for a room and transport if you are stuck overnight.')} ${tx(source)}` },
         { label: 'Communication and updates', status: 'NOT_GUARANTEED', detail: 'Ask for regular updates and the reason in writing.' },
     ];
 }
 
-function rightsFor(input: RescueInput): RescuePlaybook['rights'] {
+function rightsFor(input: RescueInput, tx: Translate): RescuePlaybook['rights'] {
     const { jurisdiction, disruptionType: type, ticketType } = input;
     const statutory = jurisdiction === 'EU_UK' || jurisdiction === 'TURKEY';
-    const items = statutory ? statutoryCare(input) : weakCare(jurisdiction);
+    const items = statutory ? statutoryCare(input, tx) : weakCare(jurisdiction, tx);
     const mustCarry = type === 'CANCELLED' || type === 'DENIED_BOARDING';
 
     if (statutory && mustCarry) {
@@ -152,13 +153,20 @@ function rightsFor(input: RescueInput): RescuePlaybook['rights'] {
         });
     }
 
-    let summary = statutory
+    let summary = tx(statutory
         ? 'The airline has duties of care towards you at the airport. Ask for them now; if it will not provide them, buy only what is reasonable and keep every receipt.'
-        : 'Be realistic: there is no guaranteed right to meals or a hotel here. Ask politely and specifically, and keep receipts in case the airline or your travel insurance repays you.';
+        : 'Be realistic: there is no guaranteed right to meals or a hotel here. Ask politely and specifically, and keep receipts in case the airline or your travel insurance repays you.');
     if (ticketType === 'SELF_TRANSFER') {
-        summary += ' You are on separate tickets: each airline answers only for its own flight.';
+        summary += ` ${tx('You are on separate tickets: each airline answers only for its own flight.')}`;
     }
-    return { ...REGIME[jurisdiction], summary, items };
+    const { regime, scope, sources } = REGIME[jurisdiction];
+    return {
+        regime: tx(regime),
+        scope: tx(scope),
+        sources: sources.map((source) => ({ ...source, label: tx(source.label) })),
+        summary,
+        items: items.map((item) => ({ ...item, label: tx(item.label), detail: tx(item.detail) })),
+    };
 }
 
 function trapsFor({ disruptionType: type, jurisdiction, ticketType }: RescueInput): string[] {
@@ -196,33 +204,38 @@ const SITUATION: Record<DisruptionType, string> = {
     DENIED_BOARDING: 'I have been refused boarding',
 };
 
-function scriptFor(input: RescueInput, origin: string | null, destination: string | null): string {
+function scriptFor(input: RescueInput, origin: string | null, destination: string | null, tx: Translate): string {
     const { disruptionType: type, jurisdiction, ticketType } = input;
-    const route = [origin && `from ${origin}`, destination && `to ${destination}`].filter(Boolean).join(' ');
+    const route = [origin && tx('from {origin}', { origin }), destination && tx('to {destination}', { destination })].filter(Boolean).join(' ');
     const lines = [
-        `Hello. ${SITUATION[type].replace(/^m/, 'M')}. My booking reference is [BOOKING REFERENCE] and my flight number is [FLIGHT NUMBER]${route ? `, travelling ${route}` : ''}.`,
+        tx('Hello. {situation}. My booking reference is [BOOKING REFERENCE] and my flight number is [FLIGHT NUMBER]{route}.', {
+            situation: tx(SITUATION[type]).replace(/^m/, 'M'),
+            route: route ? tx(', travelling {route}', { route }) : '',
+        }),
     ];
 
     if (ticketType === 'SELF_TRANSFER') {
-        lines.push('I am travelling on separate tickets. What can you do for me on this booking: a free or reduced-fee change to a later flight, or a missed-connection fare?');
+        lines.push(tx('I am travelling on separate tickets. What can you do for me on this booking: a free or reduced-fee change to a later flight, or a missed-connection fare?'));
     } else {
-        lines.push(`Please rebook me on the earliest comparable flight${destination ? ` to ${destination}` : ' to my final destination'}, including partner or other airlines if that gets me there sooner.`);
+        lines.push(tx('Please rebook me on the earliest comparable flight {target}, including partner or other airlines if that gets me there sooner.', {
+            target: destination ? tx('to {destination}', { destination }) : tx('to my final destination'),
+        }));
     }
     if (type === 'DENIED_BOARDING') {
-        lines.push('I am not volunteering to give up my seat. Please confirm in writing why I was refused boarding.');
+        lines.push(tx('I am not volunteering to give up my seat. Please confirm in writing why I was refused boarding.'));
     } else {
-        lines.push('Please confirm in writing the reason for the disruption and the new departure time.');
+        lines.push(tx('Please confirm in writing the reason for the disruption and the new departure time.'));
     }
 
     if (jurisdiction === 'EU_UK' || jurisdiction === 'TURKEY') {
         const law = jurisdiction === 'EU_UK' ? 'EU261 / UK261' : 'the Turkish SHY-Passenger regulation';
-        lines.push(`Under ${law}, please tell me what care I am entitled to while I wait — meals, refreshments, communication and, if I must stay overnight, a hotel and transport — and arrange it.`);
+        lines.push(tx('Under {law}, please tell me what care I am entitled to while I wait — meals, refreshments, communication and, if I must stay overnight, a hotel and transport — and arrange it.', { law: tx(law) }));
     } else if (jurisdiction === 'US') {
-        lines.push('What does your customer service plan provide here — meal vouchers, a hotel and transport? If I choose not to travel, please explain how I get a refund.');
+        lines.push(tx('What does your customer service plan provide here — meal vouchers, a hotel and transport? If I choose not to travel, please explain how I get a refund.'));
     } else {
-        lines.push('What do your conditions of carriage provide here — meals, a hotel and transport?');
+        lines.push(tx('What do your conditions of carriage provide here — meals, a hotel and transport?'));
     }
-    lines.push('Could you note this on my booking and give me your name or a reference number? Thank you.');
+    lines.push(tx('Could you note this on my booking and give me your name or a reference number? Thank you.'));
     return lines.join('\n\n');
 }
 
@@ -249,7 +262,7 @@ function search(base: string, query: string): string {
     return `${base}?${new URLSearchParams({ q: query })}`;
 }
 
-function linksFor(origin: string | null, destination: string | null, today: string | undefined): RescueLink[] {
+function linksFor(origin: string | null, destination: string | null, today: string | undefined, tx: Translate): RescueLink[] {
     const date = parseDate(today);
     const days = date
         ? [0, 1].map((offset) => new Date(date.getTime() + offset * 86_400_000).toISOString().slice(0, 10))
@@ -260,7 +273,7 @@ function linksFor(origin: string | null, destination: string | null, today: stri
         const words = route ? `Flights from ${origin} to ${destination}` : origin ? `Flights from ${origin}` : destination ? `Flights to ${destination}` : 'Flights';
         return {
             id: `flights-${day}`,
-            label: `Flights ${day}${route ? `: ${origin} → ${destination}` : ''}`,
+            label: `${tx(day === 'today' ? 'Flights today' : 'Flights tomorrow')}${route ? `: ${origin} → ${destination}` : ''}`,
             href: search('https://www.google.com/travel/flights', `${words} ${days[i] ? `on ${days[i]}` : day}`),
         };
     });
@@ -269,12 +282,12 @@ function linksFor(origin: string | null, destination: string | null, today: stri
         ...flights,
         {
             id: 'hotels',
-            label: origin ? `Hotels tonight near ${origin}` : 'Airport hotels tonight',
+            label: origin ? tx('Hotels tonight near {origin}', { origin }) : tx('Airport hotels tonight'),
             href: search('https://www.google.com/travel/search', origin ? `hotels near ${origin} airport tonight` : 'airport hotels near me tonight'),
         },
         {
             id: 'airport-info',
-            label: origin ? `${origin} lounges and terminal info` : 'Lounges and terminal info',
+            label: origin ? tx('{origin} lounges and terminal info', { origin }) : tx('Lounges and terminal info'),
             href: search('https://www.google.com/search', origin ? `${origin} airport lounge terminal information` : 'airport lounge terminal information near me'),
         },
     ];
@@ -293,18 +306,18 @@ function ctasFor({ disruptionType, jurisdiction }: RescueInput): RescueCta[] {
     return ctas;
 }
 
-export function buildPlaybook(input: RescueInput): RescuePlaybook {
+export function buildPlaybook(input: RescueInput, tx: Translate = translator()): RescuePlaybook {
     if (!DISRUPTION_TYPES.includes(input.disruptionType) || !JURISDICTIONS.includes(input.jurisdiction) || !TICKET_TYPES.includes(input.ticketType)) {
         throw new RangeError('Unknown disruption type, jurisdiction or ticket type');
     }
     const origin = sanitizeAirport(input.originAirport);
     const destination = sanitizeAirport(input.destinationAirport);
     return {
-        rights: rightsFor(input),
-        traps: trapsFor(input),
-        script: scriptFor(input, origin, destination),
-        checklist: checklistFor(input),
-        links: linksFor(origin, destination, input.today),
-        ctas: ctasFor(input),
+        rights: rightsFor(input, tx),
+        traps: trapsFor(input).map((trap) => tx(trap)),
+        script: scriptFor(input, origin, destination, tx),
+        checklist: checklistFor(input).map((item) => ({ ...item, label: tx(item.label) })),
+        links: linksFor(origin, destination, input.today, tx),
+        ctas: ctasFor(input).map((cta) => ({ ...cta, label: tx(cta.label), note: tx(cta.note) })),
     };
 }

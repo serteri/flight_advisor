@@ -3,6 +3,7 @@
 // Deterministic layover assessment: no network calls, no delay statistics. The
 // required time is the sum of the listed steps; risk is the margin left over.
 
+import { translator, type Translate } from '@/lib/i18n/toolText/translate';
 import { getAirportProfile, type AirportProfile, type TransferType } from '@/lib/connections/airports';
 
 export type { TransferType } from '@/lib/connections/airports';
@@ -135,7 +136,7 @@ function buildChecklist(input: ConnectionInput, airport: AirportProfile, risk: R
     return list;
 }
 
-export function assessConnection(input: ConnectionInput): ConnectionResult {
+export function assessConnection(input: ConnectionInput, tx: Translate = translator()): ConnectionResult {
     if (!isValidAirportCode(input.airportCode)) throw new RangeError('airportCode must be a 3-letter IATA code');
     if (!Number.isInteger(input.layoverMinutes) || input.layoverMinutes <= 0 || input.layoverMinutes > MAX_LAYOVER_MINUTES) {
         throw new RangeError(`layoverMinutes must be a whole number from 1 to ${MAX_LAYOVER_MINUTES}`);
@@ -148,13 +149,15 @@ export function assessConnection(input: ConnectionInput): ConnectionResult {
     const riskLevel = riskFor(bufferMinutes, input.ticketType);
 
     const warnings: string[] = [];
-    if (airport.generic) warnings.push('Generic estimate: we have no curated data for this airport.');
+    if (airport.generic) warnings.push(tx('Generic estimate: we have no curated data for this airport.'));
     if (!airport.hasDomestic && input.transferType !== 'INT_TO_INT') {
-        warnings.push(`${airport.iata} has no regular domestic flights. Check the connection type.`);
+        warnings.push(tx('{iata} has no regular domestic flights. Check the connection type.', { iata: airport.iata }));
     }
 
     return {
-        airport, riskLevel, requiredMinutes, layoverMinutes: input.layoverMinutes, bufferMinutes, steps,
-        checklist: buildChecklist(input, airport, riskLevel, steps), warnings,
+        airport: { ...airport, name: airport.generic ? tx('{iata} (generic estimate)', { iata: airport.iata }) : tx(airport.name) },
+        riskLevel, requiredMinutes, layoverMinutes: input.layoverMinutes, bufferMinutes,
+        steps: steps.map((step) => ({ ...step, label: tx(step.label) })),
+        checklist: buildChecklist(input, airport, riskLevel, steps).map((item) => tx(item)), warnings,
     };
 }
