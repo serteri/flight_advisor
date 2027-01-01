@@ -14,6 +14,9 @@ import { assertRequiredRuntimeEnv } from "@/lib/config/runtimeEnv";
 import "../globals.css";
 import { GA_MEASUREMENT_ID } from "@/lib/analytics/ga";
 import { SITE_URL } from "@/lib/config/site";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { cardImage } from "@/lib/seo/socialCards";
+import { siteGraph } from "@/lib/seo/structuredData";
 
 const GA_ID = GA_MEASUREMENT_ID;
 
@@ -23,6 +26,9 @@ export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
     // Search Console "HTML tag" ownership check; absent until the value is set.
     verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
+    // For pages without their own preview; localizedMetadata() sets a matching one.
+    openGraph: { siteName: 'FlightAgent', type: 'website', images: [cardImage('en', '/')] },
+    twitter: { card: 'summary_large_image', images: [cardImage('en', '/').url] },
     title: {
         default: "FlightAgent — Flight Monitoring & EU261 Compensation",
         template: "%s | FlightAgent",
@@ -85,6 +91,7 @@ export default async function RootLayout({
             </Script>
 
             <body className="antialiased bg-[#fafafa] text-slate-900" suppressHydrationWarning>
+                <JsonLd data={siteGraph()} />
                 <SessionProvider>
                     <NextIntlClientProvider messages={messages}>
                     <MonitoringOpenProvider open={isMonitoringPublic()}>

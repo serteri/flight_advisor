@@ -16,8 +16,8 @@ title or description is duplicated. Sitemap and hreflang cover en, tr and de.
 
 ## Next, in order
 
-1. Social preview image: 162 pages have no `og:image`.
-2. Structured data for tool and seat-map pages: 162 pages have none.
+1. Done: every sitemap page has a social preview image.
+2. Done: organisation, site, breadcrumb and free-tool structured data.
 3. Shorten titles: 119 are over 60 characters, 32 over 70.
 4. Done: public tracking buttons and monitoring promises now depend on
    monitoring being open. Closed, the header offers "Explore tools" (`/tools`).
@@ -32,13 +32,11 @@ Start with: connection checker pages, seat maps, rescue.
 
 ## Analytics
 
-Consent defaults to denied and no analytics cookie is set before or after
-declining. Google's consent mode still sends a cookieless page ping
-(`gcs=G100`). If nothing at all should be sent without consent, load the tag
-only after acceptance.
+Nothing is requested from Google until the visitor accepts. `tool_used` for
+connections, rescue and seats was seen leaving the browser on 1 January 2027;
+confirm it in GA4 DebugView and mark it a key event if wanted.
 
-`tool_used` (connections, rescue, seats) still needs to be confirmed in GA4
-DebugView, and marked as a key event if wanted.
+Content and keyword plan: [CONTENT_STRATEGY.md](CONTENT_STRATEGY.md).
 
 ## Cache retention dry run (no records deleted)
 
