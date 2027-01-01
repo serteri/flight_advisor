@@ -1787,5 +1787,53 @@
       "scope": "Yalnızca bu hesaba kayıtlı seyahatler sayılır; silinen seyahat pasaporttan çıkar. İki kez kaydedilen aynı uçuş bir kez sayılır.",
       "flown": "Rakamlar hesabınıza kayıtlı güzergâhlardan gelir. Seyahat ettiğinizi doğrulayamayız; “doğrulandı” yalnızca uçuşun indiğinin bildirildiği anlamına gelir."
     }
+  },
+  "TripShare": {
+    "owner": {
+      "title": "Bu güzergâhı paylaş",
+      "intro": "Bağlantıya sahip herkes bu uçuşları ve durumlarını görebilir. İsim, iletişim bilgisi, rezervasyon kodu veya koltuk gösterilmez.",
+      "expiresLabel": "Bağlantı bitişi",
+      "create": "Bağlantı oluştur",
+      "copyNow": "Bağlantıyı şimdi kopyalayın. Güvenliğiniz için tekrar gösterilemez.",
+      "linkLabel": "Paylaşım bağlantısı",
+      "copy": "Bağlantıyı kopyala",
+      "copied": "Kopyalandı",
+      "active": "Oluşturuldu: {created} · bitiş: {expires}",
+      "changeExpiry": "Bitişi değiştir",
+      "revoke": "İptal et",
+      "none": "Etkin bağlantı yok.",
+      "failed": "İşlem başarısız oldu. Lütfen tekrar deneyin.",
+      "expiry": {
+        "trip": "Son varıştan 2 gün sonra",
+        "24h": "24 saat sonra",
+        "7d": "7 gün sonra",
+        "30d": "30 gün sonra"
+      }
+    },
+    "page": {
+      "title": "Paylaşılan güzergâh",
+      "readOnly": "Salt okunur görünüm. Bu bağlantı {date} tarihinde sona erer.",
+      "departure": "Kalkış",
+      "arrival": "Varış",
+      "localTime": "yerel saat",
+      "timeUnknown": "Saat doğrulanmadı",
+      "airportUnknown": "Havalimanı doğrulanmadı",
+      "terminal": "Terminal {value}",
+      "gate": "Kapı {value}",
+      "connection": "{airport} aktarması: {time}",
+      "hoursMinutes": "{h} sa {m} dk",
+      "delayedBy": "{minutes} dk gecikmeli",
+      "checked": "Durum son kontrol: {time}.",
+      "notChecked": "Durum henüz kontrol edilmedi.",
+      "disclaimer": "Tarifeli saatler ve son kaydedilen durum. Canlı takip değildir: havalimanına gitmeden önce havayolundan teyit edin.",
+      "attribution": "Uçuş verisi:",
+      "status": {
+        "ON_TIME": "Zamanında",
+        "DELAYED": "Gecikmeli",
+        "CANCELLED": "İptal",
+        "UNABLE_TO_VERIFY": "Durum belirsiz",
+        "NOT_VERIFIED": "Kontrol edilmedi"
+      }
+    }
   }
 }

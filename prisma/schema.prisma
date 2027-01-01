@@ -601,6 +601,7 @@ model MonitoredTrip {
   deliveries      NotificationDelivery[]
   playbook        DisruptionPlaybook?
   claimRequests   ClaimRequest[]
+  shares          TripShare[]
 
   @@index([userId])
   @@index([status, nextCheckAt])
@@ -1287,4 +1288,18 @@ model OpsFlight {
   @@index([userId, flightDate])
   @@index([userId, createdAt])
   @@index([nextCheckAt])
+}
+
+// Read-only itinerary links. Only a hash of the token is stored.
+model TripShare {
+  id        String    @id @default(cuid())
+  tripId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  trip      MonitoredTrip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  @@index([tripId])
 }

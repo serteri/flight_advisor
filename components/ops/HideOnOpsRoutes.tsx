@@ -14,8 +14,9 @@ const DRIVER_LINK_PATH = /^\/(?:(?:en|tr|de)\/)?ops\/share\//;
 
 export const isDriverLinkPath = (pathname: string | null | undefined): boolean => DRIVER_LINK_PATH.test(pathname ?? '');
 
-// /confirm-login?token=... carries a one-time sign-in token.
-const SECRET_URL_PATH = /^\/(?:(?:en|tr|de)\/)?(?:ops\/share\/|confirm-login(?:\/|$))/;
+// /confirm-login?token=... carries a one-time sign-in token; /share/<token> is a
+// shared itinerary.
+const SECRET_URL_PATH = /^\/(?:(?:en|tr|de)\/)?(?:ops\/share\/|share\/|confirm-login(?:\/|$))/;
 
 export const isSecretUrlPath = (pathname: string | null | undefined): boolean => SECRET_URL_PATH.test(pathname ?? '');
 

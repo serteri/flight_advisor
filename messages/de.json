@@ -1787,5 +1787,53 @@
       "scope": "Nur in diesem Konto gespeicherte Reisen zählen; eine entfernte Reise verschwindet aus dem Flugpass. Derselbe Flug zählt nur einmal.",
       "flown": "Die Zahlen stammen aus den in Ihrem Konto gespeicherten Reiseplänen. Wir können nicht bestätigen, dass Sie gereist sind; „bestätigt“ heißt nur, dass die Landung gemeldet wurde."
     }
+  },
+  "TripShare": {
+    "owner": {
+      "title": "Diesen Reiseplan teilen",
+      "intro": "Wer den Link hat, sieht diese Flüge und ihren Status. Keine Namen, Kontaktdaten, Buchungscodes oder Sitzplätze.",
+      "expiresLabel": "Link endet",
+      "create": "Link erstellen",
+      "copyNow": "Kopieren Sie den Link jetzt. Aus Sicherheitsgründen kann er nicht erneut angezeigt werden.",
+      "linkLabel": "Freigabelink",
+      "copy": "Link kopieren",
+      "copied": "Kopiert",
+      "active": "Erstellt {created} · endet {expires}",
+      "changeExpiry": "Ende ändern",
+      "revoke": "Widerrufen",
+      "none": "Keine aktiven Links.",
+      "failed": "Das hat nicht geklappt. Bitte erneut versuchen.",
+      "expiry": {
+        "trip": "2 Tage nach der letzten Ankunft",
+        "24h": "In 24 Stunden",
+        "7d": "In 7 Tagen",
+        "30d": "In 30 Tagen"
+      }
+    },
+    "page": {
+      "title": "Geteilter Reiseplan",
+      "readOnly": "Nur-Lese-Ansicht. Dieser Link endet am {date}.",
+      "departure": "Abflug",
+      "arrival": "Ankunft",
+      "localTime": "Ortszeit",
+      "timeUnknown": "Zeit nicht bestätigt",
+      "airportUnknown": "Flughafen nicht bestätigt",
+      "terminal": "Terminal {value}",
+      "gate": "Gate {value}",
+      "connection": "Umstieg in {airport}: {time}",
+      "hoursMinutes": "{h} Std. {m} Min.",
+      "delayedBy": "{minutes} Min. verspätet",
+      "checked": "Status zuletzt geprüft: {time}.",
+      "notChecked": "Status noch nicht geprüft.",
+      "disclaimer": "Planzeiten und zuletzt erfasster Status. Kein Live-Tracking: vor der Fahrt zum Flughafen bei der Airline prüfen.",
+      "attribution": "Flugdaten:",
+      "status": {
+        "ON_TIME": "Pünktlich",
+        "DELAYED": "Verspätet",
+        "CANCELLED": "Gestrichen",
+        "UNABLE_TO_VERIFY": "Status unklar",
+        "NOT_VERIFIED": "Nicht geprüft"
+      }
+    }
   }
 }

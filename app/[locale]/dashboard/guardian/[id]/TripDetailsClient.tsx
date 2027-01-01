@@ -45,6 +45,7 @@ import { AIRLINE_CLAIM_PORTALS, getAirlineClaimUrl } from '@/lib/airlineClaimPor
 import { TripAuditLog } from '@/components/guardian/TripAuditLog';
 import { RelatedTools } from '@/components/RelatedTools';
 import { MONITORING_STYLE, TripLegs } from '@/components/guardian/TripLegs';
+import { ShareTrip } from '@/components/guardian/ShareTrip';
 import { eventText, eventTypeName } from '@/lib/guardian/eventText';
 import { intlLocaleFor, toAppLocale } from '@/lib/i18n/appLocale';
 import { CompensationCard } from '@/components/guardian/CompensationCard';
@@ -631,6 +632,7 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                         {trip.segments.length > 0 && (
                             <TripLegs tripId={trip.id} legs={trip.segments} trip={trip} checks={trip.scheduledChecks} canEdit={trip.status === 'ACTIVE'} />
                         )}
+                        {trip.segments.length > 0 && <ShareTrip tripId={trip.id} />}
                         <RelatedTools tools={['connections', 'rescue', 'seats']} />
                         <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 space-y-4">
                             <div className="flex items-center gap-2">
