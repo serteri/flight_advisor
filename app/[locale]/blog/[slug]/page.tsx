@@ -1,4 +1,5 @@
 
+import { isMonitoringPublic } from '@/lib/flightData/monitoringAccess';
 import type { Metadata } from 'next';
 import { languageAlternates, localeUrl } from '@/lib/seo/pageMetadata';
 import { getBlogPostBySlug, type BlogLocale } from '@/app/lib/blog-data';
@@ -56,6 +57,7 @@ export default async function BlogPost({
     const { slug, locale } = await params;
     setRequestLocale(locale);
     const t = await getTranslations('BlogPage');
+    const closed = await getTranslations('Closed');
     const currentLocale = normalizeLocale(locale);
     const post = getBlogPostBySlug(currentLocale, slug);
 
@@ -111,9 +113,9 @@ export default async function BlogPost({
                 <div className="absolute bottom-0 left-0 w-full z-20 bg-gradient-to-t from-black/80 to-transparent pt-32 pb-10 px-6">
                     <div className="max-w-3xl mx-auto">
                         <div className="mb-6 flex items-center gap-2 text-xs text-white/80">
-                            <Link href="/" locale={locale} className="hover:text-white transition-colors">Home</Link>
+                            <Link href="/" className="hover:text-white transition-colors">Home</Link>
                             <ChevronRight className="w-3 h-3" />
-                            <Link href="/blog" locale={locale} className="hover:text-white transition-colors">Blog</Link>
+                            <Link href="/blog" className="hover:text-white transition-colors">Blog</Link>
                             <ChevronRight className="w-3 h-3" />
                             <span className="text-white truncate max-w-[280px] sm:max-w-[420px]">{post.title}</span>
                         </div>
@@ -166,9 +168,9 @@ export default async function BlogPost({
                     {/* CTA */}
                     <div className="mt-16 bg-blue-50 border border-blue-100 rounded-2xl p-8 text-center">
                         <h3 className="text-2xl font-bold text-slate-900 mb-2">{t('ctaTitle')}</h3>
-                        <p className="text-slate-600 mb-6">{t('ctaDesc')}</p>
-                        <Link href="/" locale={locale} className="inline-block bg-blue-600 text-white px-8 py-4 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200">
-                            {t('ctaButton')}
+                        <p className="text-slate-600 mb-6">{isMonitoringPublic() ? t('ctaDesc') : closed('blogDesc')}</p>
+                        <Link href={isMonitoringPublic() ? "/" : "/tools"} className="inline-block bg-blue-600 text-white px-8 py-4 rounded-xl font-bold hover:bg-blue-700 transition-colors shadow-lg shadow-blue-200">
+                            {isMonitoringPublic() ? t('ctaButton') : closed('exploreTools')}
                         </Link>
                     </div>
                 </div>

@@ -16,7 +16,8 @@
     "purpose_business": "İş",
     "purpose_family": "Aile"
   },
-  "Navbar": {
+  "Closed": {"exploreTools": "Araçları keşfet", "homeSubtitle": "Aktarmanızı ve koltuğunuzu planlayın, plan değişince ne yapacağınızı bilin ve tazminat hakkınız olup olmadığına bakın.", "duringDesc": "Uçuşunuz gecikir veya iptal olursa atmanız gereken adımları görün.", "afterDesc": "Gecikme veya iptalin tazminata uygun olup olmadığına bakın.", "compensationHow": "Güzergâhınız için kuralları kontrol edin, ardından talebinizi havayoluna kendiniz gönderin.", "blogDesc": "Aktarma süresini kontrol edin, koltuk planlarına bakın veya aksaklıkta yardım alın. Ücretsiz, giriş gerekmez.", "aboutSubtitle": "Yolcular için uçuş araçları ve tazminat rehberliği.", "aboutMission": "FlightAgent aktarma ve koltuk planlamanıza, uçuş aksadığında harekete geçmenize ve EU261 veya UK261 tazminatının ne zaman söz konusu olabileceğini anlamanıza yardımcı olur. Canlı uçuş izleme henüz herkese açık değil.", "footerTagline": "Yolcular için uçuş araçları ve tazminat rehberliği.", "pricingSubtitle": "Canlı uçuş izleme henüz herkese açık değil. Uçuş araçları ücretsiz.", "toolsTitle": "Ücretsiz uçuş araçları", "toolsIntro": "Aktarma süresini kontrol edin, gecikme veya iptalde yardım alın ya da koltuk planlarına bakın. Giriş gerekmez."},
+  "Navbar": { "exploreTools": "Araçları keşfet",
     "connections": "Aktarma",
     "rescue": "Kriz Yardımı",
     "seats": "Koltuk planları",

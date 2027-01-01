@@ -1,6 +1,7 @@
 // /transfers - landing page for airport-transfer companies, chauffeurs and
 // hosts. Deliberately about drivers and guests only.
 
+import { isMonitoringPublic } from '@/lib/flightData/monitoringAccess';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { setRequestLocale } from 'next-intl/server';
@@ -9,7 +10,9 @@ import OpsTopBar from '@/components/ops/OpsTopBar';
 
 export const metadata: Metadata = {
     title: 'Guest & driver flight tracking for airport transfers',
-    description: 'Know when your guest really lands. A live arrivals board and a read-only link for your driver.',
+    description: isMonitoringPublic()
+        ? 'Know when your guest really lands. A live arrivals board and a read-only link for your driver.'
+        : 'An arrivals board for airport transfer companies and hosts. Not open to new users yet.',
     robots: { index: true, follow: true },
     // English only: /tr and /de show the same page.
     alternates: { canonical: `${SITE_URL}/transfers` },
@@ -37,11 +40,23 @@ export default async function TransfersPage({ params }: { params: Promise<{ loca
                 <p className="mx-auto mt-5 max-w-2xl text-xl text-slate-600">
                     Automatic delay &amp; landing alerts for every guest you collect.
                 </p>
-                <div className="mt-8">
-                    <Link href="/ops" className="inline-block rounded-xl bg-slate-900 px-8 py-4 text-lg font-semibold text-white hover:bg-slate-800">
-                        Open the arrivals board
-                    </Link>
-                </div>
+                {isMonitoringPublic() ? (
+                    <div className="mt-8">
+                        <Link href="/ops" className="inline-block rounded-xl bg-slate-900 px-8 py-4 text-lg font-semibold text-white hover:bg-slate-800">
+                            Open the arrivals board
+                        </Link>
+                    </div>
+                ) : (
+                    <div className="mt-8 space-y-4">
+                        <p role="status" className="mx-auto max-w-xl rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
+                            The arrivals board is not open to new users yet. It is limited to internal testing for now.
+                        </p>
+                        <Link href="/tools" className="inline-block rounded-xl bg-slate-900 px-8 py-4 text-lg font-semibold text-white hover:bg-slate-800">
+                            Explore tools
+                        </Link>
+                        <p><Link href="/ops" className="text-sm text-slate-600 underline underline-offset-4">Internal testers: open the arrivals board</Link></p>
+                    </div>
+                )}
             </section>
 
             <section className="bg-slate-50 px-5 py-14">
@@ -63,11 +78,11 @@ export default async function TransfersPage({ params }: { params: Promise<{ loca
                         <li key={item} className="rounded-xl border border-slate-200 p-4 font-medium">{item}</li>
                     ))}
                 </ul>
-                <div className="mt-10 text-center">
+                {isMonitoringPublic() && <div className="mt-10 text-center">
                     <Link href="/ops" className="inline-block rounded-xl bg-emerald-600 px-8 py-4 text-lg font-semibold text-white hover:bg-emerald-700">
                         Track your first guest flight
                     </Link>
-                </div>
+                </div>}
             </section>
         </main>
         </>

@@ -16,7 +16,8 @@
     "purpose_business": "Geschäft",
     "purpose_family": "Familie"
   },
-  "Navbar": {
+  "Closed": {"exploreTools": "Tools entdecken", "homeSubtitle": "Planen Sie Anschluss und Sitzplatz, wissen Sie, was bei Änderungen zu tun ist, und prüfen Sie einen möglichen Entschädigungsanspruch.", "duringDesc": "Erhalten Sie klare nächste Schritte, wenn Ihr Flug verspätet ist oder ausfällt.", "afterDesc": "Prüfen Sie, ob eine Verspätung oder Annullierung einen Entschädigungsanspruch begründen kann.", "compensationHow": "Prüfen Sie die Regeln für Ihre Strecke und senden Sie Ihre Forderung selbst an die Airline.", "blogDesc": "Anschluss prüfen, Sitzpläne ansehen oder Hilfe bei Störungen erhalten. Kostenlos und ohne Anmeldung.", "aboutSubtitle": "Flug-Tools und Entschädigungshilfe für Reisende.", "aboutMission": "FlightAgent hilft Ihnen, Anschlüsse und Sitzplätze zu planen, bei Störungen zu handeln und zu verstehen, wann eine Entschädigung nach EU261 oder UK261 in Frage kommt. Die Live-Flugüberwachung ist noch nicht öffentlich verfügbar.", "footerTagline": "Flug-Tools und Entschädigungshilfe für Reisende.", "pricingSubtitle": "Die Live-Flugüberwachung ist noch nicht öffentlich verfügbar. Die Flug-Tools sind kostenlos.", "toolsTitle": "Kostenlose Flug-Tools", "toolsIntro": "Anschluss prüfen, Hilfe bei Verspätung oder Ausfall erhalten oder Sitzpläne ansehen. Ohne Anmeldung."},
+  "Navbar": { "exploreTools": "Tools entdecken",
     "connections": "Anschlüsse",
     "rescue": "Soforthilfe",
     "seats": "Sitzpläne",

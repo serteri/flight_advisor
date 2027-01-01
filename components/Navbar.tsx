@@ -1,5 +1,7 @@
 "use client";
 
+import { useMonitoringOpen } from '@/components/MonitoringOpen';
+
 import { useTranslations } from 'next-intl';
 import { useSession, signOut } from "next-auth/react";
 import { useEffect, useState } from "react";
@@ -14,6 +16,11 @@ export default function Navbar() {
     const pathname = usePathname();
     const tNav = useTranslations('Navbar');
     const { data: session } = useSession();
+    const monitoringOpen = useMonitoringOpen();
+    // Closed to the public: offer the tools that work instead of a form that is not there.
+    const cta = monitoringOpen ? { href: '/#track', label: tNav('track') } : { href: '/tools', label: tNav('exploreTools') };
+    // On the home page the form is already in view, so following the anchor alone looks like nothing happened.
+    const focusForm = () => document.getElementById('flightNumber')?.focus();
 
     useEffect(() => {
         if (!mobileOpen) return;
@@ -100,9 +107,9 @@ export default function Navbar() {
                             </button>
                         )}
 
-                        <Link href={session ? "/dashboard" : "/#track"}>
+                        <Link href={session ? "/dashboard" : cta.href} onClick={session ? undefined : focusForm}>
                             <Button className="h-10 rounded-xl bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-semibold px-4 py-2 shadow-sm shadow-blue-500/30">
-                                {session ? tNav('dashboard') : tNav('track')}
+                                {session ? tNav('dashboard') : cta.label}
                             </Button>
                         </Link>
                     </div>
@@ -178,9 +185,9 @@ export default function Navbar() {
                                         {tNav('login')}
                                     </Button>
                                 </Link>
-                                <Link href="/#track" onClick={() => setMobileOpen(false)}>
+                                <Link href={cta.href} onClick={() => { setMobileOpen(false); focusForm(); }}>
                                     <Button className="w-full rounded-xl mt-1 bg-gradient-to-r from-sky-600 to-blue-700 text-white text-sm font-semibold px-4 py-2">
-                                        {tNav('track')}
+                                        {cta.label}
                                     </Button>
                                 </Link>
                             </>

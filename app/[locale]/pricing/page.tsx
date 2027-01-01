@@ -2,6 +2,7 @@
 
 import { ShieldCheck, Bell, FileText, History } from 'lucide-react';
 import { Link } from '@/i18n/routing';
+import { useMonitoringOpen } from '@/components/MonitoringOpen';
 import { useEffect, useState } from 'react';
 import { trackConversion } from '@/lib/analytics/conversions';
 import { useTranslations } from 'next-intl';
@@ -10,6 +11,8 @@ import { isProCheckoutEnabled } from '@/lib/featureFlags';
 export default function PricingPage() {
     const [isCheckingOut, setIsCheckingOut] = useState(false);
     const t = useTranslations('PricingPage.guardian');
+    const closed = useTranslations('Closed');
+    const monitoringOpen = useMonitoringOpen();
 
     useEffect(() => {
         trackConversion('pricing_interest', { action: 'view' });
@@ -55,7 +58,7 @@ export default function PricingPage() {
 
                 <div className="mb-10 text-center">
                     <h1 className="text-3xl md:text-5xl font-black tracking-tight text-slate-900">{t('title')}</h1>
-                    <p className="mt-3 text-slate-600">{t('subtitle')}</p>
+                    <p className="mt-3 text-slate-600">{monitoringOpen ? t('subtitle') : closed('pricingSubtitle')}</p>
                 </div>
 
                 <p className="mb-6 text-center text-sm text-slate-500">{t('firstFlightOnly')}</p>
@@ -75,10 +78,10 @@ export default function PricingPage() {
                         </ul>
 
                         <Link
-                            href="/register"
+                            href={monitoringOpen ? "/register" : "/tools"}
                             className="mt-6 inline-flex w-full items-center justify-center rounded-xl border border-slate-300 bg-white hover:border-slate-400 text-slate-800 font-bold py-3"
                         >
-                            {t('free.cta')}
+                            {monitoringOpen ? t('free.cta') : closed('exploreTools')}
                         </Link>
                     </div>
 

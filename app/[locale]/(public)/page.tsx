@@ -31,6 +31,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     const { locale } = await params;
     setRequestLocale(locale);
     const t = await getTranslations("Home");
+    const closed = await getTranslations("Closed");
+    const open = isMonitoringPublic();
+    // While monitoring is closed, nothing here links to it or describes it as available.
+    const stages = STAGES.map(({ key, links }) => ({ key, links: links.filter(([label]) => open || (label !== "track" && label !== "trips")) }));
 
     return (
         <div className="flex flex-col">
@@ -42,10 +46,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                             {t("title")}{" "}
                             <span className="bg-gradient-to-r from-emerald-600 to-sky-600 bg-clip-text text-transparent">{t("titleHighlight")}</span>
                         </h1>
-                        <p className="max-w-xl text-lg leading-relaxed text-slate-600">{t("subtitle")}</p>
-                        {isMonitoringPublic() && <p className="text-sm text-slate-600">{t("searchHint")}</p>}
+                        <p className="max-w-xl text-lg leading-relaxed text-slate-600">{open ? t("subtitle") : closed("homeSubtitle")}</p>
+                        {open && <p className="text-sm text-slate-600">{t("searchHint")}</p>}
                     </div>
-                    {isMonitoringPublic() ? <HeroSearchForm /> : <MonitoringClosedNotice />}
+                    {open ? <HeroSearchForm /> : <MonitoringClosedNotice />}
                 </div>
 
                 <nav aria-label={t("toolsLabel")} className="container mx-auto mt-8 max-w-6xl px-4 md:px-6">
@@ -67,6 +71,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                 </nav>
             </section>
 
+            {open && (
             <section className="border-t border-slate-200 bg-white py-12">
                 <div className="container mx-auto grid max-w-6xl items-center gap-8 px-4 md:px-6 lg:grid-cols-2">
                     <div className="space-y-4">
@@ -87,15 +92,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     <MonitoringDemo />
                 </div>
             </section>
+            )}
 
             <section className="border-t border-slate-200 bg-slate-50 py-12">
                 <div className="container mx-auto max-w-6xl px-4 md:px-6">
                     <h2 className="text-2xl font-bold text-slate-900">{t("journey.title")}</h2>
                     <ol className="mt-6 grid gap-4 md:grid-cols-3">
-                        {STAGES.map(({ key, links }) => (
+                        {stages.map(({ key, links }) => (
                             <li key={key} className="flex flex-col rounded-2xl border border-slate-200 bg-white p-5">
                                 <h3 className="font-bold text-slate-900">{t(`journey.${key}.title`)}</h3>
-                                <p className="mt-2 flex-1 text-sm text-slate-600">{t(`journey.${key}.desc`)}</p>
+                                <p className="mt-2 flex-1 text-sm text-slate-600">{!open && key !== "before" ? closed(`${key}Desc`) : t(`journey.${key}.desc`)}</p>
                                 <ul className="mt-4 space-y-1">
                                     {links.map(([label, href]) => (
                                         <li key={label}>
@@ -116,14 +122,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     <h2 className="text-2xl font-bold text-slate-900">{t("compensation.title")}</h2>
                     <p className="text-slate-600">{t("compensation.scope")}</p>
                     <p className="text-slate-600">{t("compensation.amounts")}</p>
-                    <p className="text-slate-600">{t("compensation.how")}</p>
+                    <p className="text-slate-600">{open ? t("compensation.how") : closed("compensationHow")}</p>
                     <p className="text-sm text-slate-500">{t("compensation.caveat")}</p>
-                    <Link href="/dashboard/guardian" className="inline-flex items-center gap-1 font-semibold text-sky-700 hover:underline">
-                        {t("compensation.cta")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    <Link href={open ? "/dashboard/guardian" : "/rescue"} className="inline-flex items-center gap-1 font-semibold text-sky-700 hover:underline">
+                        {open ? t("compensation.cta") : t("journey.links.rescue")} <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </Link>
                 </div>
             </section>
 
+            {open && (
             <section className="bg-slate-900 py-10 text-white">
                 <div className="container mx-auto flex max-w-6xl flex-col gap-4 px-4 md:flex-row md:items-center md:justify-between md:px-6">
                     <div className="flex gap-3">
@@ -138,6 +145,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                     </Link>
                 </div>
             </section>
+            )}
         </div>
     );
 }

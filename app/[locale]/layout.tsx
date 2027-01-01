@@ -1,3 +1,5 @@
+import { isMonitoringPublic } from '@/lib/flightData/monitoringAccess';
+import { MonitoringOpenProvider } from '@/components/MonitoringOpen';
 import type { Metadata } from "next";
 import Script from "next/script";
 import { NextIntlClientProvider } from 'next-intl';
@@ -25,7 +27,9 @@ export const metadata: Metadata = {
         default: "FlightAgent — Flight Monitoring & EU261 Compensation",
         template: "%s | FlightAgent",
     },
-    description: "Get email alerts when a booked flight is delayed or cancelled, and check EU261 and UK261 compensation eligibility.",
+    description: isMonitoringPublic()
+        ? "Get email alerts when a booked flight is delayed or cancelled, and check EU261 and UK261 compensation eligibility."
+        : "Free flight tools: connection check, disruption help, seat maps and EU261/UK261 guidance.",
 };
 
 export function generateStaticParams() {
@@ -82,12 +86,14 @@ export default async function RootLayout({
             <body className="antialiased bg-[#fafafa] text-slate-900" suppressHydrationWarning>
                 <SessionProvider>
                     <NextIntlClientProvider messages={messages}>
+                    <MonitoringOpenProvider open={isMonitoringPublic()}>
                         <HideOnSecretUrls><BuyNowVariantBootstrap /></HideOnSecretUrls>
                         <div className="flex min-h-screen flex-col">
                             <div className="flex-1">{children}</div>
                             <HideOnOpsRoutes><Footer /></HideOnOpsRoutes>
                         </div>
-                    </NextIntlClientProvider>
+                    </MonitoringOpenProvider>
+                </NextIntlClientProvider>
                 </SessionProvider>
 
                 {/* Restores prior consent + shows banner for first-time visitors */}
