@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { canExport } from '@/lib/calendar/flightEvents';
 import { MAX_SEGMENTS_PER_TRIP } from '@/lib/guardian/segments';
 import { formatCheckTime } from '@/lib/guardian/checkTimeFormat';
 import { legView, monitoringEnded, type LegCheckLike, type MonitoringState, type TripStateLike } from '@/lib/guardian/tripPresentation';
@@ -48,6 +49,9 @@ export function TripLegs({ tripId, legs, trip, checks, canEdit }: { tripId: stri
     const [options, setOptions] = useState<LegOption[]>([]);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
+
+    const exportable = legs.filter((leg) => canExport(leg));
+    const calendarUrl = (segmentId?: string) => `/api/trips/${tripId}/calendar?lang=${locale}${segmentId ? `&segment=${encodeURIComponent(segmentId)}` : ''}`;
 
     async function call(url: string, init: RequestInit) {
         setBusy(true);
@@ -122,6 +126,9 @@ export function TripLegs({ tripId, legs, trip, checks, canEdit }: { tripId: stri
                                 </div>
                                 )}
                             </dl>
+                            {canExport(leg) && (
+                                <a href={calendarUrl(leg.id)} download className="mt-2 mr-4 inline-block font-semibold text-sky-700 underline">{t('calendar')}</a>
+                            )}
                             {canEdit && index > 0 && (
                                 <button type="button" disabled={busy} onClick={() => remove(leg.id)} className="mt-2 text-red-700 underline disabled:opacity-50">{t('remove')}</button>
                             )}
@@ -129,6 +136,12 @@ export function TripLegs({ tripId, legs, trip, checks, canEdit }: { tripId: stri
                     );
                 })}
             </ol>
+            {exportable.length > 1 && (
+                <a href={calendarUrl()} download className="inline-block rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-900 hover:bg-slate-50">
+                    {t('calendarAll', { count: exportable.length })}
+                </a>
+            )}
+            <p className="text-xs text-slate-600">{exportable.length ? <><strong>{t('calendarStatic')}</strong> {t('calendarHint')}</> : t('calendarNone')}</p>
             {canEdit && legs.length < MAX_SEGMENTS_PER_TRIP && (
                 <div className="space-y-2">
                     <p className="text-sm text-slate-600">{t('addHint')}</p>

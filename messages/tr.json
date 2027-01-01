@@ -1499,6 +1499,11 @@
     }
   },
   "TripLegs": {
+    "calendar": "Takvime ekle",
+    "calendarAll": "{count} uçuşun tümünü takvime ekle",
+    "calendarStatic": "Takvim etkinlikleri kendiliğinden güncellenmez.",
+    "calendarHint": "Bir değişiklikten sonra yeniden indirin. .ics dosyası Apple Takvim, Google Takvim ve Outlook ile kullanılır.",
+    "calendarNone": "Takvime ekleme, uçuş saatleri doğrulandığında görünür.",
     "title": "Bu seyahatteki uçuşlar",
     "addHint": "Aktarma veya dönüş uçuşunu seyahat sırasına göre ekleyin.",
     "flightNumber": "Uçuş numarası",
