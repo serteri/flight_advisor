@@ -41,3 +41,8 @@ Rollback: revert the deploy, then `docs/sql/trip_share_rollback.sql` (removes al
 5. Airport-local times show only when already stored; otherwise UTC, labelled "UTC: local time not available".
 6. A shared link shows the whole trip, including flights added after it was created (the owner is told).
 7. Turkish and German wording has not been checked by a native speaker.
+
+## Third parties
+
+A Content Security Policy (`next.config.mjs`) allows only this site on shared itineraries, driver links and the
+sign-in confirm page. It blocks the CDN-injected analytics script and remote fonts there.
