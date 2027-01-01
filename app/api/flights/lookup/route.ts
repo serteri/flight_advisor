@@ -16,9 +16,13 @@ import { runFormLookup } from '@/lib/flightData/formLookup';
 import { prismaFormLookupDeps } from '@/lib/flightData/formLookupStore';
 import { airlineDisplayName } from '@/lib/flights/legFormat';
 
+import { callerMayStartMonitoring, monitoringClosedResponse } from '@/lib/flightData/monitoringAccessServer';
+
 export const dynamic = 'force-dynamic';
 
 export async function POST(req: Request) {
+    if (!(await callerMayStartMonitoring())) return monitoringClosedResponse();
+
     let body: { flightNumber?: string; date?: string };
     try {
         body = await req.json();

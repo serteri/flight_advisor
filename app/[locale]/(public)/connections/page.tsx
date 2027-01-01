@@ -1,3 +1,4 @@
+import { ToolUsage } from '@/components/analytics/ToolUsage';
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { ConnectionCalculator } from '@/components/connections/ConnectionCalculator';
@@ -25,7 +26,7 @@ export default async function ConnectionsPage({ params }: { params: Promise<{ lo
                     {tx('See how much time your connection is likely to need, where it goes, and what to check before you fly. Free, no sign-in.')}
                 </p>
             </header>
-            <ConnectionCalculator dict={dict} />
+            <ToolUsage tool="connections"><ConnectionCalculator dict={dict} /></ToolUsage>
             <section>
                 <h2 className="mb-4 text-2xl font-bold text-slate-900">{tx('Hub airport guides')}</h2>
                 <HubGrid dict={dict} />

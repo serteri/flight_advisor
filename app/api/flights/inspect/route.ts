@@ -3,6 +3,9 @@ import { auth } from '@/lib/auth';
 import { getFlightStatus } from '@/services/flightStatusService';
 import { prisma } from '@/lib/prisma';
 
+import { isMonitoringOpenTo } from '@/lib/flightData/monitoringAccess';
+import { monitoringClosedResponse } from '@/lib/flightData/monitoringAccessServer';
+
 type InspectOffer = {
   id?: string;
   price?: number;
@@ -44,6 +47,8 @@ export async function POST(request: NextRequest) {
         { status: 403 }
       );
     }
+
+    if (!isMonitoringOpenTo(session.user.email)) return monitoringClosedResponse();
 
     const { flightNumber, date, origin, destination, offer } = (await request.json()) as {
       flightNumber?: string;

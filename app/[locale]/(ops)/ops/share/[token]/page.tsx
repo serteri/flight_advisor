@@ -3,6 +3,7 @@
 
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { FlightDataAttribution } from '@/components/FlightDataAttribution';
 import StatusBadge from '@/components/ops/StatusBadge';
 import LocalTime from '@/components/ops/LocalTime';
 import { prismaShareStore } from '@/lib/ops/store';
@@ -62,6 +63,7 @@ export default async function SharePage({ params }: { params: Promise<{ token: s
             <footer className="mt-auto text-sm text-slate-500">
                 {view.lastCheckedAt ? <>Last checked <LocalTime iso={view.lastCheckedAt} withDate /></> : 'Not verified with the airline schedule yet.'}
             </footer>
+            <FlightDataAttribution className="text-xs text-slate-500" />
         </main>
     );
 }

@@ -7,6 +7,8 @@
 // deploying this code cannot delete production data by itself.
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+// The free plan allows caching for at most 7 days (AeroDataBox terms 5.5.4).
+export const MAX_RETENTION_DAYS = 7;
 
 // Trips still being monitored keep their cache row: it supplies the airport-local
 // times shown on the trip page.
@@ -27,7 +29,7 @@ export function getCacheRetentionDays(env: Record<string, string | undefined> = 
     const raw = env.LOOKUP_CACHE_RETENTION_DAYS?.trim();
     if (!raw || !/^\d+$/.test(raw)) return null;
     const days = Number(raw);
-    return days >= 1 ? days : null;
+    return days >= 1 ? Math.min(days, MAX_RETENTION_DAYS) : null;
 }
 
 const keyOf = (k: CacheKey) => `${k.flightNumber.toUpperCase().replace(/\s/g, '')}|${k.flightDate}`;

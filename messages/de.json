@@ -119,6 +119,7 @@
     }
   },
   "Footer": {
+    "flightData": "Flugdaten:",
     "tagline": "Verspätungs- und Annullierungswarnungen mit Entschädigungshinweisen für gebuchte Flüge.",
     "links": {
       "home": "Startseite",
@@ -1584,6 +1585,7 @@
     "date": "Datum"
   },
   "Home": {
+    "monitoringClosed": {"title": "Die Flugüberwachung startet bald", "body": "Die Live-Überwachung ist vorerst internen Tests vorbehalten, daher können noch keine neuen Flüge hinzugefügt werden. Die Tools für Umstiege, Notfälle und Sitzpläne stehen allen offen.", "tools": "Umstieg prüfen", "signIn": "Bestehende Reisen"},
     "metaTitle": "FlightAgent — Ihr persönlicher Flugassistent",
     "metaDescription": "Anschlüsse und Sitze vor dem Flug prüfen, den Flug mit E-Mail-Meldungen verfolgen, Hilfe bei Störungen erhalten und EU261/UK261-Entschädigung prüfen.",
     "eyebrow": "Ihr persönlicher Flugassistent",

@@ -1,6 +1,7 @@
 import { Plane } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/routing';
+import { FlightDataAttribution } from '@/components/FlightDataAttribution';
 import { LegalDisclaimer } from '@/components/legal/LegalDisclaimer';
 
 export default async function Footer() {
@@ -47,6 +48,7 @@ export default async function Footer() {
             <div className="border-t border-slate-100">
                 <div className="container mx-auto px-4 md:px-6 py-4 text-center text-xs text-slate-400 space-y-2">
                     <LegalDisclaimer className="max-w-3xl mx-auto" />
+                    <FlightDataAttribution label={t('flightData')} className="text-slate-500" />
                     <div>{t('copyright', { year })}</div>
                 </div>
             </div>

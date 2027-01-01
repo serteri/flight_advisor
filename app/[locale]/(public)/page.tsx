@@ -1,6 +1,8 @@
 import { ArrowRight, Armchair, BellRing, CheckCircle2, CircleDollarSign, LifeBuoy, Route, Car } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { HeroSearchForm } from "@/components/home/HeroSearchForm";
+import { MonitoringClosedNotice } from "@/components/home/MonitoringClosedNotice";
+import { isMonitoringPublic } from "@/lib/flightData/monitoringAccess";
 import { MonitoringDemo } from "@/components/home/MonitoringDemo";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
@@ -43,7 +45,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                         <p className="max-w-xl text-lg leading-relaxed text-slate-600">{t("subtitle")}</p>
                         <p className="text-sm text-slate-600">{t("searchHint")}</p>
                     </div>
-                    <HeroSearchForm />
+                    {isMonitoringPublic() ? <HeroSearchForm /> : <MonitoringClosedNotice />}
                 </div>
 
                 <nav aria-label={t("toolsLabel")} className="container mx-auto mt-8 max-w-6xl px-4 md:px-6">

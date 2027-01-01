@@ -19,7 +19,8 @@ export type AddTripErrorCode =
     | 'RATE_LIMITED'
     | 'PROVIDER_UNAVAILABLE'
     | 'NETWORK_ERROR'
-    | 'SAVE_FAILED';
+    | 'SAVE_FAILED'
+    | 'MONITORING_CLOSED';
 
 export interface AddTripErrorCopy {
     title: string;
@@ -69,6 +70,10 @@ export const ADD_TRIP_ERRORS: Record<AddTripErrorCode, AddTripErrorCopy> = {
         title: "We couldn't add this trip",
         message: "Your flight was found, but we couldn't start monitoring it. Please try again.",
     },
+    MONITORING_CLOSED: {
+        title: 'Flight monitoring is not open yet',
+        message: 'Live monitoring is limited to internal testing for now. The connection, rescue and seat map tools work without it.',
+    },
 };
 
 export const FREE_PLAN_LIMIT_NOTE = 'Your Free plan includes one monitored flight at a time.';
@@ -96,6 +101,7 @@ const TRANSLATED = {
             PROVIDER_UNAVAILABLE: { title: 'Bu uçuşu şu anda doğrulayamıyoruz', message: 'Uçuş verisi sağlayıcımız geçici olarak yanıt vermiyor. Kısa süre sonra yeniden deneyin.' },
             NETWORK_ERROR: { title: 'Bağlantı sorunu', message: "FlightAgent'a ulaşamadık. Bağlantınızı kontrol edip yeniden deneyin." },
             SAVE_FAILED: { title: 'Bu seyahati ekleyemedik', message: 'Uçuşunuz bulundu ancak izlemeyi başlatamadık. Lütfen yeniden deneyin.' },
+            MONITORING_CLOSED: { title: 'Uçuş izleme henüz açık değil', message: 'Canlı izleme şimdilik yalnızca dahili testlere açık. Aktarma, kurtarma ve koltuk planı araçları izleme olmadan da çalışır.' },
         },
         limitNote: 'Ücretsiz plan aynı anda tek bir uçuşun izlenmesini kapsar.',
         success: { title: 'Uçuş izleme etkin', message: 'Bu uçuşu önemli aksaklıklar için izleyecek ve anlamlı bir değişiklik olduğunda size e-posta göndereceğiz.', primary: 'İzlenen uçuşu aç', secondary: 'Rezerve seyahatlere dön' },
@@ -114,6 +120,7 @@ const TRANSLATED = {
             PROVIDER_UNAVAILABLE: { title: 'Flug derzeit nicht prüfbar', message: 'Unser Flugdatenanbieter ist vorübergehend nicht erreichbar. Bitte versuchen Sie es gleich erneut.' },
             NETWORK_ERROR: { title: 'Verbindungsproblem', message: 'Wir konnten FlightAgent nicht erreichen. Prüfen Sie Ihre Verbindung.' },
             SAVE_FAILED: { title: 'Reise konnte nicht hinzugefügt werden', message: 'Ihr Flug wurde gefunden, aber die Überwachung konnte nicht gestartet werden. Bitte erneut versuchen.' },
+            MONITORING_CLOSED: { title: 'Flugüberwachung noch nicht verfügbar', message: 'Die Live-Überwachung ist vorerst internen Tests vorbehalten. Die Tools für Umstiege, Notfälle und Sitzpläne funktionieren auch ohne sie.' },
         },
         limitNote: 'Ihr kostenloser Tarif umfasst jeweils einen überwachten Flug.',
         success: { title: 'Flugüberwachung aktiv', message: 'Wir überwachen diesen Flug auf wichtige Störungen und schreiben Ihnen bei wesentlichen Änderungen.', primary: 'Überwachten Flug ansehen', secondary: 'Zurück zu den Buchungen' },
@@ -143,6 +150,7 @@ const asRecord = (value: unknown): Record<string, unknown> =>
 /** Response of POST /api/flights/lookup (the single lookup source) → card list or inline error. */
 export function classifyLookupResponse(httpStatus: number, data: unknown): LookupOutcome {
     const body = asRecord(data);
+    if (body.code === 'MONITORING_CLOSED') return { kind: 'ERROR', code: 'MONITORING_CLOSED' };
     if (httpStatus === 429 || body.status === 'RATE_LIMITED') return { kind: 'ERROR', code: 'RATE_LIMITED' };
     if (httpStatus === 400) {
         return { kind: 'ERROR', code: FIELD_CODES[String(body.code)] ?? 'PROVIDER_UNAVAILABLE' };
@@ -176,6 +184,7 @@ export function classifySaveResponse(httpStatus: number, data: unknown): SaveOut
     if (httpStatus >= 200 && httpStatus < 300) {
         return { kind: 'OK', tripId: typeof body.tripId === 'string' ? body.tripId : null };
     }
+    if (body.code === 'MONITORING_CLOSED') return { kind: 'ERROR', code: 'MONITORING_CLOSED' };
     if (httpStatus === 400) {
         if (body.code === 'FLIGHT_NOT_FOUND') return { kind: 'ERROR', code: 'FLIGHT_NOT_FOUND' };
         if (body.code === 'INVALID_SEGMENT') return { kind: 'ERROR', code: 'INVALID_SEGMENT' };

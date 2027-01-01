@@ -1,9 +1,9 @@
-// The five funnel events. Sent only after the visitor accepted analytics, with
+// The funnel events and free-tool use. Sent only after the visitor accepted analytics, with
 // no personal data: fixed names and short enumerated parameters only.
 
 import { getStoredConsent } from '@/lib/analytics/consent';
 
-export const CONVERSION_EVENTS = ['flight_lookup', 'trip_added', 'trip_confirmed', 'sign_up', 'pricing_interest'] as const;
+export const CONVERSION_EVENTS = ['flight_lookup', 'trip_added', 'trip_confirmed', 'sign_up', 'pricing_interest', 'tool_used'] as const;
 export type ConversionEvent = (typeof CONVERSION_EVENTS)[number];
 
 export interface ConversionParams {
@@ -12,6 +12,7 @@ export interface ConversionParams {
     trip_confirmed: Record<string, never>;
     sign_up: Record<string, never>;
     pricing_interest: { action: 'view' | 'upgrade_click' };
+    tool_used: { tool: 'connections' | 'rescue' | 'seats' };
 }
 
 // Events that happen on the server (sign-up, confirmation) wait in this cookie

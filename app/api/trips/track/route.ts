@@ -10,6 +10,8 @@ import { isEmailDeliveryReady } from '@/lib/featureFlags';
 import { trackGuardianEvent } from '@/lib/analytics/guardianEvents';
 import { resolveFlightSelection, type SelectionResult } from '@/lib/flightData/formLookup';
 import { getLookupCache } from '@/lib/flightData/formLookupStore';
+import { isMonitoringOpenTo } from '@/lib/flightData/monitoringAccess';
+import { monitoringClosedResponse } from '@/lib/flightData/monitoringAccessServer';
 import { verifiedSegmentData } from '@/lib/guardian/verifiedFlight';
 import {
     TRACK_RATE_WINDOW_MS,
@@ -68,6 +70,7 @@ export async function POST(req: Request) {
 
     if (!EMAIL_REGEX.test(email)) return fieldError('email', 'INVALID_EMAIL', 'Invalid email address');
     if (!consent) return fieldError('consent', 'CONSENT_REQUIRED', 'Consent is required to start tracking');
+    if (!isMonitoringOpenTo(email)) return monitoringClosedResponse();
 
     // The "find my flight" step: what the server cached for this number + date
     // decides — a definitive NOT_FOUND (≤7 days out) or an unchosen leg blocks;

@@ -560,7 +560,7 @@ function withLongFormEnhancement(locale: BlogLocale, post: BlogPost): BlogPost {
         return {
                 ...post,
                 readTime: LONG_FORM_READ_TIME[locale],
-                seoTitle: post.seoTitle || `${post.title} | Tactical Playbook 2026`,
+                seoTitle: post.seoTitle || `${post.title} | Tactical Playbook`,
                 seoDescription: post.seoDescription || post.excerpt,
                 keywordFocus: post.keywordFocus || LONG_FORM_KEYWORDS[locale],
                 faq: post.faq || LONG_FORM_FAQ[locale],
@@ -571,9 +571,9 @@ function withLongFormEnhancement(locale: BlogLocale, post: BlogPost): BlogPost {
 export const blogPosts: BlogPost[] = [
     {
         slug: 'australia-to-europe-cheap-flights-2026',
-                title: 'Australia to Europe Cheap Flights 2026: The Ultimate Tactical Guide',
+                title: 'Australia to Europe Cheap Flights: The Ultimate Tactical Guide',
                                 excerpt: 'Updated for 2026: a technical, actionable playbook for finding cheaper Australia-Europe flights without hidden connection, baggage, or disruption risk.',
-                seoTitle: 'Australia to Europe Cheap Flights 2026: Tactical Playbook',
+                seoTitle: 'Australia to Europe Cheap Flights: Tactical Playbook',
                 seoDescription: 'Updated for 2026. Learn booking windows, MCT rules at Doha Dubai Singapore, interline and split-ticket risks.',
                 keywordFocus: [
                         'australia to europe cheap flights 2026',
@@ -772,7 +772,7 @@ export const blogPosts: BlogPost[] = [
         },
         {
                 slug: 'best-time-to-visit-turkey-from-australia-2026',
-                title: 'Best Time to Visit Turkey from Australia in 2026',
+                title: 'Best Time to Visit Turkey from Australia',
                 excerpt: 'A month-by-month planner for weather, crowds, and flight prices so you can pick the right season for your Turkey trip.',
                 date: 'March 3, 2026',
                 readTime: '9 min read',
@@ -879,9 +879,9 @@ type BlogPostOverride = Partial<Pick<BlogPost, 'title' | 'excerpt' | 'content' |
 const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogPostOverride>> = {
         tr: {
                 'australia-to-europe-cheap-flights-2026': {
-                        title: "2026 Avustralya-Avrupa Ucuz Ucus Rehberi: Nihai Taktik El Kitabi",
+                        title: "Avustralya-Avrupa Ucuz Ucus Rehberi: Nihai Taktik El Kitabi",
                         excerpt: '2026 icin guncellendi: MCT, interline, bolunmus biletleme riski ve operasyonel kontrol listeleri ile uzun hat maliyetini guvenli sekilde azaltin.',
-                        seoTitle: 'Avustralya-Avrupa Ucuz Ucus 2026: Taktik Rehber',
+                        seoTitle: 'Avustralya-Avrupa Ucuz Ucus: Taktik Rehber',
                         seoDescription: '2026 guncel taktikleri: Doha Dubai Singapur MCT, interline bagaj kurallari, bolunmus bilet riskleri.',
                         keywordFocus: [
                                 'avustralya avrupa ucuz ucus 2026',
@@ -1078,7 +1078,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
         `,
                 },
                 'best-time-to-visit-turkey-from-australia-2026': {
-                        title: "Avustralya'dan Turkiye'ye Gitmek Icin En Iyi Donem (2026)",
+                        title: "Avustralya'dan Turkiye'ye Gitmek Icin En Iyi Donem",
                         excerpt: 'Hava, kalabalik ve fiyat dengesine gore ay-ay planlama rehberi.',
                         date: '3 Mart 2026',
                                                 readTime: '10 dk okuma',
@@ -1167,9 +1167,9 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
         },
         de: {
                 'australia-to-europe-cheap-flights-2026': {
-                        title: 'Australien nach Europa Guenstige Fluege 2026: Der Ultimative Taktik Guide',
+                        title: 'Australien nach Europa Guenstige Fluege: Der Ultimative Taktik Guide',
                         excerpt: 'Aktualisiert fuer 2026: Mit MCT-Logik, Interline-Regeln, Split-Ticket-Risikopruefung und operativen Checklisten sicher guenstiger buchen.',
-                        seoTitle: 'Australien Europa Fluege 2026: Tactical Playbook',
+                        seoTitle: 'Australien Europa Fluege: Tactical Playbook',
                         seoDescription: 'Updated for 2026. Lerne MCT in Doha Dubai Singapur, Interline Gepaeckregeln, Split-Ticket Risiken.',
                         keywordFocus: [
                                 'australien europa guenstige fluege 2026',
@@ -1334,7 +1334,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
         `,
                 },
                 'best-time-to-visit-turkey-from-australia-2026': {
-                        title: 'Beste Reisezeit fuer die Tuerkei ab Australien (2026)',
+                        title: 'Beste Reisezeit fuer die Tuerkei ab Australien',
                         excerpt: 'Monatslogik fuer Wetter, Andrang und Flugpreise.',
                         date: '3. Maerz 2026',
                         readTime: '9 Min. Lesezeit',
