@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { ConfirmLoginForm } from '@/components/auth/ConfirmLoginForm';
 
-// The page carries a one-time token: never indexed, never sent as a referrer.
-export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: 'no-referrer' };
+// The page carries a one-time token: never indexed, and 'strict-origin' keeps the
+// path and token out of every Referer. Do not use 'no-referrer': it makes the
+// browser post the confirm form with "Origin: null", which /api/auth/verify refuses.
+export const metadata: Metadata = { robots: { index: false, follow: false }, referrer: 'strict-origin' };
 export const dynamic = 'force-dynamic';
 
 export default async function ConfirmLoginPage({
