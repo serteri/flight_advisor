@@ -53,10 +53,11 @@ const toPlanLabel = (plan?: string): 'Free' | 'Basic' | 'Pro' => {
     return 'Free';
 };
 
-const toStatusLabel = (status?: string | null): 'Active' | 'Cancelled' | 'Trial' | 'TrialEnded' | 'Unknown' => {
+const toStatusLabel = (status?: string | null): 'Active' | 'Cancelled' | 'Trial' | 'TrialEnded' | 'PastDue' | 'Unknown' => {
     const normalized = (status || '').toLowerCase();
     if (normalized === 'active') return 'Active';
     if (normalized === 'trialing') return 'Trial';
+    if (normalized === 'past_due') return 'PastDue';
     if (normalized === 'trial_expired') return 'TrialEnded';
     if (normalized === 'canceled' || normalized === 'cancelled') return 'Cancelled';
     return 'Unknown';

@@ -1522,6 +1522,7 @@
       "Pro": "Pro"
     },
     "subscriptionStatus": {
+      "PastDue": "Ödeme alınamadı",
       "Active": "Etkin",
       "Cancelled": "İptal edildi",
       "Trial": "Deneme",
