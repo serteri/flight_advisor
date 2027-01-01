@@ -9,6 +9,7 @@ import { HubGrid } from '@/components/connections/HubGrid';
 import { Link } from '@/i18n/routing';
 import { AIRPORTS, AIRPORT_SOURCES, findAirport, type TransferType } from '@/lib/connections/airports';
 import { LINKS_CHECKED } from '@/lib/sources';
+import { HUB_CHECKED, HUB_FACTS, HUB_FACTS_CHECKED, HUB_HEADING, HUB_SOURCE, hubAnswer } from '@/lib/connections/hubGuides';
 import { toolDict } from '@/lib/i18n/toolText';
 import { translator } from '@/lib/i18n/toolText/translate';
 import { localizedMetadata } from '@/lib/seo/pageMetadata';
@@ -35,10 +36,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (!airport) return {};
     const tx = translator(toolDict(locale));
     const vars = { iata: airport.iata, name: tx(airport.name) };
+    const guide = HUB_FACTS[airport.iata] ? hubAnswer(airport.iata, tx(airport.name), locale) : null;
     return localizedMetadata(
         locale,
         `/connections/${airport.iata.toLowerCase()}`,
-        tx('{iata} connection time: {name} layover guide', vars),
+        guide ? `${airport.iata}: ${guide.question}` : tx('{iata} connection time: {name} layover guide', vars),
         tx('How long to allow for a connection at {name} ({iata}): estimated times by transfer type, terminal tips and a free layover risk checker.', vars),
     );
 }
@@ -50,6 +52,10 @@ export default async function AirportConnectionPage({ params }: Props) {
     if (!airport) notFound();
     const dict = toolDict(locale);
     const tx = translator(dict);
+
+    const facts = HUB_FACTS[airport.iata];
+    const guide = facts ? hubAnswer(airport.iata, tx(airport.name), locale) : null;
+    const lang = locale === 'tr' || locale === 'de' ? locale : 'en';
 
     const rows = ROWS.filter(([type]) => airport.hasDomestic || type === 'INT_TO_INT');
 
@@ -65,6 +71,19 @@ export default async function AirportConnectionPage({ params }: Props) {
                 <h1 className="mt-2 text-4xl font-extrabold text-slate-900">{tx('Connecting at {name} ({iata})', { name: tx(airport.name), iata: airport.iata })}</h1>
                 <p className="mt-2 text-slate-600">{tx(airport.city)}, {tx(airport.country)} · {tx(airport.terminals)}</p>
             </header>
+
+            {guide && (
+                <section className="rounded-2xl border border-sky-200 bg-sky-50 p-5">
+                    <JsonLd data={{
+                        '@context': 'https://schema.org',
+                        '@type': 'FAQPage',
+                        inLanguage: lang,
+                        mainEntity: [{ '@type': 'Question', name: guide.question, acceptedAnswer: { '@type': 'Answer', text: guide.answer } }],
+                    }} />
+                    <h2 className="text-xl font-bold text-slate-900">{guide.question}</h2>
+                    <p className="mt-2 text-slate-700">{guide.answer}</p>
+                </section>
+            )}
 
             <section className="grid gap-6 lg:grid-cols-2">
                 <div className="rounded-2xl border border-slate-200 bg-white p-5">
@@ -105,6 +124,21 @@ export default async function AirportConnectionPage({ params }: Props) {
                     )}
                 </div>
             </section>
+
+            {facts && (
+                <section className="rounded-2xl border border-slate-200 bg-white p-5">
+                    <h2 className="text-xl font-bold text-slate-900">{HUB_HEADING[lang]}</h2>
+                    <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-700">
+                        {facts.map((fact) => (
+                            <li key={fact.text.en}>
+                                {fact.text[lang]}{' '}
+                                <a href={fact.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-sky-800 underline underline-offset-4">{HUB_SOURCE[lang]} ↗</a>
+                            </li>
+                        ))}
+                    </ul>
+                    <p className="mt-3 text-xs text-slate-500">{HUB_CHECKED[lang].replace('{date}', HUB_FACTS_CHECKED)}</p>
+                </section>
+            )}
 
             <section>
                 <h2 className="mb-4 text-2xl font-bold text-slate-900">{tx('Check your {iata} layover', { iata: airport.iata })}</h2>
