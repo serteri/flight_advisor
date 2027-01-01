@@ -15,7 +15,7 @@ test('driver link paths are recognised in every locale form', () => {
 
 test('the root layout sends no analytics from a driver link', () => {
     const layout = readFileSync('app/[locale]/layout.tsx', 'utf8');
-    assert.match(layout, /indexOf\('\/ops\/share\/'\) === -1 && location\.pathname\.indexOf\('\/confirm-login'\) === -1 && location\.pathname\.indexOf\('\/share\/'\) === -1\) \{\s+gtag\('config'/);
+    assert.match(layout, /indexOf\('\/ops\/share\/'\) === -1 && location\.pathname\.indexOf\('\/confirm-login'\) === -1 && location\.pathname\.indexOf\('\/share'\) === -1\) \{\s+gtag\('config'/);
     assert.equal(layout.match(/gtag\('config'/g)?.length, 1);
     assert.match(layout, /<HideOnSecretUrls><AnalyticsProvider \/><\/HideOnSecretUrls>/);
 });

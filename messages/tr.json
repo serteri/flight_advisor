@@ -1790,6 +1790,7 @@
   },
   "TripShare": {
     "owner": {
+      "laterFlights": "Bu seyahate sonradan eklediğiniz uçuşlar, daha önce paylaştığınız bağlantılarda da görünür.",
       "title": "Bu güzergâhı paylaş",
       "intro": "Bağlantıya sahip herkes bu uçuşları ve durumlarını görebilir. İsim, iletişim bilgisi, rezervasyon kodu veya koltuk gösterilmez.",
       "expiresLabel": "Bağlantı bitişi",
@@ -1811,6 +1812,10 @@
       }
     },
     "page": {
+      "utcOnly": "UTC: yerel saat bilinmiyor",
+      "loading": "Güzergâh yükleniyor…",
+      "gone": "Bu bağlantı kullanılamıyor. Süresi dolmuş veya kapatılmış olabilir.",
+      "error": "Güzergâh yüklenemedi. Lütfen tekrar deneyin.",
       "title": "Paylaşılan güzergâh",
       "readOnly": "Salt okunur görünüm. Bu bağlantı {date} tarihinde sona erer.",
       "departure": "Kalkış",

@@ -1790,6 +1790,7 @@
   },
   "TripShare": {
     "owner": {
+      "laterFlights": "Flights you add to this trip later will also appear on links you have already shared.",
       "title": "Share this itinerary",
       "intro": "Anyone with the link can view these flights and their status. It shows no names, contact details, booking reference or seats.",
       "expiresLabel": "Link ends",
@@ -1811,6 +1812,10 @@
       }
     },
     "page": {
+      "utcOnly": "UTC: local time not available",
+      "loading": "Loading the itinerary…",
+      "gone": "This link is not available. It may have expired or been turned off.",
+      "error": "The itinerary could not be loaded. Please try again.",
       "title": "Shared itinerary",
       "readOnly": "Read-only view. This link ends on {date}.",
       "departure": "Departure",

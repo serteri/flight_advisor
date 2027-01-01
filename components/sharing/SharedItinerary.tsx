@@ -1,25 +1,16 @@
-// /share/[token] - an itinerary shared by its owner. Public on purpose: the
-// unguessable token is the access. Shows only what lib/sharing/view.ts lists.
+'use client';
 
-import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { prisma } from '@/lib/prisma';
-import { getAirlineName } from '@/lib/airline-names';
+// The itinerary behind a share link. The token is the URL fragment (/share#...),
+// which browsers never send to a server; it is posted in the request body.
+
+import { useEffect, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { FlightDataAttribution } from '@/components/FlightDataAttribution';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
-import { withLocalSchedules } from '@/lib/guardian/segmentSchedules';
 import { intlLocaleFor } from '@/lib/i18n/appLocale';
-import { findPassportAirport } from '@/lib/passport/load';
-import { readSharedTrip, toSharedFlights, type ShareReadDb, type SharedFlight } from '@/lib/sharing/view';
+import type { SharedFlight } from '@/lib/sharing/view';
 
-export const dynamic = 'force-dynamic';
-export const metadata: Metadata = {
-    title: 'Shared itinerary',
-    // The link is the secret: keep it out of search results and Referer headers.
-    robots: { index: false, follow: false },
-    referrer: 'no-referrer',
-};
+type Data = { expiresAt: string; flights: SharedFlight[] };
 
 const STATUS_STYLE: Record<SharedFlight['status'], string> = {
     ON_TIME: 'bg-emerald-100 text-emerald-800',
@@ -29,18 +20,38 @@ const STATUS_STYLE: Record<SharedFlight['status'], string> = {
     NOT_VERIFIED: 'bg-slate-100 text-slate-700',
 };
 
-export default async function SharedTripPage({ params }: { params: Promise<{ locale: string; token: string }> }) {
-    const { locale, token } = await params;
-    setRequestLocale(locale);
-    const found = await readSharedTrip(prisma as unknown as ShareReadDb, token).catch((error) => {
-        console.error('[TripShare] lookup failed:', error instanceof Error ? error.message.split('\n').pop() : error);
-        return null;
-    });
-    if (!found) notFound();
+export function SharedItinerary() {
+    const t = useTranslations('TripShare.page');
+    const locale = useLocale();
+    const [data, setData] = useState<Data | 'loading' | 'gone' | 'error'>('loading');
 
-    const t = await getTranslations('TripShare.page');
-    const segments = await withLocalSchedules(found.trip.segments);
-    const flights = toSharedFlights({ ...found.trip, segments }, findPassportAirport, getAirlineName);
+    useEffect(() => {
+        let latest = 0;
+        const load = () => {
+            const request = ++latest;
+            fetch('/api/share', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ token: window.location.hash.slice(1) }),
+                cache: 'no-store',
+                referrerPolicy: 'no-referrer',
+            })
+                .then(async (r) => (r.ok ? ((await r.json()) as Data) : r.status === 404 ? 'gone' : 'error'))
+                .catch(() => 'error' as const)
+                .then((next) => { if (request === latest) setData(next); });
+        };
+        load();
+        window.addEventListener('hashchange', load);
+        return () => { latest++; window.removeEventListener('hashchange', load); };
+    }, []);
+
+    if (typeof data === 'string') {
+        return (
+            <main className="mx-auto max-w-md px-4 py-16 text-center">
+                <p role="status" className="text-slate-700">{t(data)}</p>
+            </main>
+        );
+    }
 
     const intl = intlLocaleFor(locale);
     const day = (iso: string) => new Intl.DateTimeFormat(intl, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(iso));
@@ -48,8 +59,8 @@ export default async function SharedTripPage({ params }: { params: Promise<{ loc
     const duration = (minutes: number) => t('hoursMinutes', { h: Math.floor(minutes / 60), m: minutes % 60 });
     // Airport-local when stored; otherwise the instant, clearly marked UTC.
     const time = ({ local, utc }: SharedFlight['departure']) => {
-        if (local) return { clock: local.slice(11, 16), day: day(`${local.slice(0, 10)}T00:00:00Z`), zone: t('localTime') };
-        if (utc) return { clock: clock(utc), day: day(utc), zone: 'UTC' };
+        if (local) return { clock: local.slice(11, 16), day: day(`${local.slice(0, 10)}T00:00:00Z`), zone: t('localTime'), suffix: '' };
+        if (utc) return { clock: clock(utc), day: day(utc), zone: t('utcOnly'), suffix: 'UTC' };
         return null;
     };
 
@@ -58,7 +69,7 @@ export default async function SharedTripPage({ params }: { params: Promise<{ loc
         return (
             <div className="min-w-0">
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">{label}</p>
-                <p className="text-3xl font-black tabular-nums text-slate-900">{shown?.clock ?? '—'}</p>
+                <p className="text-3xl font-black tabular-nums text-slate-900">{shown?.clock ?? '—'}{shown?.suffix && <span className="ml-1.5 text-lg font-bold">{shown.suffix}</span>}</p>
                 <p className="text-sm text-slate-600">{shown ? `${shown.day} · ${shown.zone}` : t('timeUnknown')}</p>
                 <p className="mt-2 font-bold text-slate-900">{place.code ? `${place.city} (${place.code})` : t('airportUnknown')}</p>
                 {place.airport && <p className="text-sm text-slate-600">{place.airport}</p>}
@@ -75,13 +86,13 @@ export default async function SharedTripPage({ params }: { params: Promise<{ loc
                 <div>
                     <p lang="en" className="text-sm font-bold text-slate-900">Flight<span className="text-sky-600">Agent</span></p>
                     <h1 className="mt-1 text-2xl font-black text-slate-900 md:text-3xl">{t('title')}</h1>
-                    <p className="text-sm text-slate-600">{t('readOnly', { date: day(found.expiresAt.toISOString()) })}</p>
+                    <p className="text-sm text-slate-600">{t('readOnly', { date: day(data.expiresAt) })}</p>
                 </div>
                 <LanguageSwitcher />
             </header>
 
             <ol className="space-y-3">
-                {flights.map((flight, index) => (
+                {data.flights.map((flight, index) => (
                     <li key={index}>
                         {flight.connectionMinutes !== null && (
                             <p className="mb-3 rounded-xl border border-dashed border-slate-300 px-4 py-2 text-center text-sm font-semibold text-slate-700">

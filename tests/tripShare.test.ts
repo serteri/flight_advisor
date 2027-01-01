@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createShare, expiryDate, hashToken, isTokenShape, listShares, MAX_ACTIVE_LINKS, newToken, revokeShare, setShareExpiry, type ShareDb } from '@/lib/sharing/shares';
 import { readSharedTrip, toSharedFlights, type ShareReadDb, type SharedSource } from '@/lib/sharing/view';
 import { isSecretUrlPath } from '@/components/ops/HideOnOpsRoutes';
+import { isSharingOpenTo } from '@/lib/sharing/access';
 
 const NOW = new Date('2027-01-02T00:00:00Z');
 const HOUR = 3600000;
@@ -34,11 +35,13 @@ function fakeDb() {
             count: async ({ where }: any) => rows.filter((r) => matches(r, where)).length,
             create: async ({ data }: any) => { const row = { id: `sh${rows.length + 1}`, revokedAt: null, createdAt: NOW, ...data }; rows.push(row); return row; },
             updateMany: async ({ where, data }: any) => { const hit = rows.filter((r) => matches(r, where)); hit.forEach((r) => Object.assign(r, data)); return { count: hit.length }; },
-            findFirst: async ({ where }: any) => { const row = rows.find((r) => matches(r, where)); return row ? { expiresAt: row.expiresAt, trip } : null; },
+            findFirst: async ({ where }: any) => { const row = rows.find((r) => matches(r, where)); return row ? { expiresAt: row.expiresAt, trip: { ...trip, user: { email: 'owner@test' } } } : null; },
         },
     };
     return { rows, db: db as unknown as ShareDb & ShareReadDb };
 }
+
+const anyone = () => true;
 
 async function made(db: ShareDb, choice = '7d') {
     const result = await createShare(db, 't1', 'owner', choice, NOW);
@@ -57,10 +60,10 @@ test('tokens are long, random and stored only as a hash', async () => {
 test('a link works until it expires or is revoked', async () => {
     const { db, rows } = fakeDb();
     const { token } = await made(db, '24h');
-    assert.ok(await readSharedTrip(db, token, NOW));
-    assert.equal(await readSharedTrip(db, token, new Date(NOW.getTime() + 25 * HOUR)), null, 'expired');
+    assert.ok(await readSharedTrip(db, token, anyone, NOW));
+    assert.equal(await readSharedTrip(db, token, anyone, new Date(NOW.getTime() + 25 * HOUR)), null, 'expired');
     assert.ok((await revokeShare(db, 't1', 'owner', rows[0].id, NOW)).ok);
-    assert.equal(await readSharedTrip(db, token, NOW), null, 'revoked');
+    assert.equal(await readSharedTrip(db, token, anyone, NOW), null, 'revoked');
     const revived = await setShareExpiry(db, 't1', 'owner', rows[0].id, '30d', NOW);
     assert.equal(revived.ok, false, 'a revoked link cannot be revived');
 });
@@ -69,7 +72,7 @@ test('wrong, malformed and hashed tokens open nothing', async () => {
     const { db, rows } = fakeDb();
     await made(db);
     for (const guess of [newToken(), rows[0].tokenHash, '', 'x', undefined, '../../etc', `${newToken()}a`]) {
-        assert.equal(await readSharedTrip(db, guess, NOW), null);
+        assert.equal(await readSharedTrip(db, guess, anyone, NOW), null);
     }
 });
 
@@ -121,10 +124,31 @@ test('the shared view lists only itinerary fields', () => {
 });
 
 test('share pages are kept out of analytics and search engines', () => {
-    for (const path of ['/share/abc', '/en/share/abc', '/tr/share/abc', '/de/share/abc']) assert.equal(isSecretUrlPath(path), true, path);
+    for (const path of ['/share', '/en/share', '/tr/share', '/de/share']) assert.equal(isSecretUrlPath(path), true, path);
     assert.equal(isSecretUrlPath('/shared-things'), false);
-    assert.match(readFileSync('app/[locale]/layout.tsx', 'utf8'), /indexOf\('\/share\/'\) === -1/);
+    assert.match(readFileSync('app/[locale]/layout.tsx', 'utf8'), /indexOf\('\/share'\) === -1/);
     assert.match(readFileSync('next.config.mjs', 'utf8'), /X-Robots-Tag/);
-    assert.match(readFileSync('app/[locale]/share/[token]/page.tsx', 'utf8'), /index: false[\s\S]*no-referrer/);
+    assert.match(readFileSync('app/[locale]/share/page.tsx', 'utf8'), /index: false[\s\S]*no-referrer/);
     assert.doesNotMatch(readFileSync('app/sitemap.ts', 'utf8'), /share\//);
+});
+
+test('on live data only internal testers can share, and their removal closes the link', async () => {
+    const live = { NODE_ENV: 'production', VERCEL_ENV: 'production', AERODATABOX_API_KEY: 'x', INTERNAL_MONITORING_EMAILS: 'owner@test' };
+    assert.equal(isSharingOpenTo('owner@test', live), true);
+    assert.equal(isSharingOpenTo('someone@test', live), false);
+    assert.equal(isSharingOpenTo(null, live), false);
+    assert.equal(isSharingOpenTo('someone@test', { ...live, FLIGHT_MONITORING_PUBLIC: 'true' }), false, 'opening monitoring does not open sharing');
+    assert.equal(isSharingOpenTo('someone@test', { ...live, TRIP_SHARING_PUBLIC: 'true' }), true);
+    const { db } = fakeDb();
+    const { token } = await made(db);
+    assert.equal(await readSharedTrip(db, token, () => false, NOW), null);
+});
+
+test('the token travels only in the fragment and the request body', () => {
+    const owner = readFileSync('components/guardian/ShareTrip.tsx', 'utf8');
+    assert.match(owner, /\/share#\$\{data\.token\}/);
+    const visitor = readFileSync('components/sharing/SharedItinerary.tsx', 'utf8');
+    assert.match(visitor, /fetch\('\/api\/share', \{\s+method: 'POST'/);
+    assert.match(visitor, /body: JSON\.stringify\(\{ token: window\.location\.hash/);
+    assert.match(readFileSync('app/api/share/route.ts', 'utf8'), /private, no-store/);
 });

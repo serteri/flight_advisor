@@ -20,13 +20,17 @@ export function ShareTrip({ tripId }: { tripId: string }) {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState(false);
     const [version, setVersion] = useState(0);
+    const [closed, setClosed] = useState(false);
     const url = `/api/trips/${tripId}/shares`;
 
     useEffect(() => {
         let current = true;
         fetch(url)
-            .then(async (r) => (r.ok ? (await r.json()).shares as Share[] : Promise.reject()))
-            .then((list) => { if (current) setShares(list); })
+            .then(async (r) => {
+                if (r.status === 403) return null;
+                return r.ok ? (await r.json()).shares as Share[] : Promise.reject();
+            })
+            .then((list) => { if (!current) return; if (list) setShares(list); else setClosed(true); })
             .catch(() => { if (current) setError(true); });
         return () => { current = false; };
     }, [url, version]);
@@ -51,7 +55,7 @@ export function ShareTrip({ tripId }: { tripId: string }) {
     async function create() {
         setCopied(false);
         const data = await send(url, body('POST', { expiry }));
-        if (data?.token) setLink(`${window.location.origin}${locale === 'en' ? '' : `/${locale}`}/share/${data.token}`);
+        if (data?.token) setLink(`${window.location.origin}${locale === 'en' ? '' : `/${locale}`}/share#${data.token}`);
     }
 
     const when = (value: string) => new Intl.DateTimeFormat(intlLocaleFor(locale), { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(value));
@@ -62,10 +66,14 @@ export function ShareTrip({ tripId }: { tripId: string }) {
         </select>
     );
 
+    // Hidden until the list confirms sharing is open to this account.
+    if (closed || (shares === null && !error)) return null;
+
     return (
         <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
             <h3 className="font-semibold text-slate-900">{t('title')}</h3>
             <p className="text-sm text-slate-600">{t('intro')}</p>
+            <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900">{t('laterFlights')}</p>
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                 {select(expiry, setExpiry, t('expiresLabel'))}
                 <Button type="button" disabled={busy} onClick={create}>{t('create')}</Button>

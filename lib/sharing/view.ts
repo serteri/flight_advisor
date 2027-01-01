@@ -104,7 +104,7 @@ export interface ShareReadDb {
 }
 
 /** null for a malformed, unknown, expired or revoked link: the caller cannot tell which. */
-export async function readSharedTrip(db: ShareReadDb, token: unknown, now: Date = new Date()): Promise<{ trip: SharedSource; expiresAt: Date } | null> {
+export async function readSharedTrip(db: ShareReadDb, token: unknown, ownerAllowed: (email: string | null) => boolean, now: Date = new Date()): Promise<{ trip: SharedSource; expiresAt: Date } | null> {
     if (!isTokenShape(token)) return null;
     const share = (await db.tripShare.findFirst({
         where: { tokenHash: hashToken(token), revokedAt: null, expiresAt: { gt: now } },
@@ -114,6 +114,7 @@ export async function readSharedTrip(db: ShareReadDb, token: unknown, now: Date 
                 select: {
                     status: true,
                     lastCheckedAt: true,
+                    user: { select: { email: true } }, // access check only, never shown
                     snapshot: {
                         select: {
                             status: true, delayMinutes: true, dataQuality: true, departureGate: true, departureTerminal: true,
@@ -130,6 +131,6 @@ export async function readSharedTrip(db: ShareReadDb, token: unknown, now: Date 
                 },
             },
         },
-    })) as { expiresAt: Date; trip: SharedSource } | null;
-    return share ? { trip: share.trip, expiresAt: share.expiresAt } : null;
+    })) as { expiresAt: Date; trip: SharedSource & { user: { email: string | null } } } | null;
+    return share && ownerAllowed(share.trip.user.email) ? { trip: share.trip, expiresAt: share.expiresAt } : null;
 }

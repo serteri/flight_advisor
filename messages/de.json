@@ -1790,6 +1790,7 @@
   },
   "TripShare": {
     "owner": {
+      "laterFlights": "Flüge, die Sie dieser Reise später hinzufügen, erscheinen auch bei bereits geteilten Links.",
       "title": "Diesen Reiseplan teilen",
       "intro": "Wer den Link hat, sieht diese Flüge und ihren Status. Keine Namen, Kontaktdaten, Buchungscodes oder Sitzplätze.",
       "expiresLabel": "Link endet",
@@ -1811,6 +1812,10 @@
       }
     },
     "page": {
+      "utcOnly": "UTC: Ortszeit nicht verfügbar",
+      "loading": "Reiseplan wird geladen…",
+      "gone": "Dieser Link ist nicht verfügbar. Er ist möglicherweise abgelaufen oder deaktiviert.",
+      "error": "Der Reiseplan konnte nicht geladen werden. Bitte erneut versuchen.",
       "title": "Geteilter Reiseplan",
       "readOnly": "Nur-Lese-Ansicht. Dieser Link endet am {date}.",
       "departure": "Abflug",

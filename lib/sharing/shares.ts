@@ -45,7 +45,7 @@ export interface ShareDb {
     };
 }
 
-type Failure = { ok: false; status: 400 | 404 | 409; error: string };
+type Failure = { ok: false; status: 400 | 403 | 404 | 409; error: string };
 const notFound: Failure = { ok: false, status: 404, error: 'Not found' };
 
 /** The trip's arrivals if it belongs to this user, else null. */
