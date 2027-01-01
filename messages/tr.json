@@ -1840,5 +1840,36 @@
         "NOT_VERIFIED": "Kontrol edilmedi"
       }
     }
+  },
+  "Reminders": {
+    "settings": {
+      "unavailable": "E-posta hatırlatıcıları hesabınızda henüz kullanılamıyor.",
+      "intro": "Tüm seyahatleriniz için e-posta hatırlatıcıları. Siz açana kadar hepsi kapalıdır.",
+      "tripDaysBefore": "Yaklaşan seyahat",
+      "checkInHoursBefore": "Check-in",
+      "airportHoursBefore": "Havalimanına çıkış",
+      "off": "Kapalı",
+      "daysBefore": "Kalkıştan {count} gün önce",
+      "hoursBefore": "Kalkıştan {count} saat önce",
+      "saved": "Kaydedildi.",
+      "failed": "İşlem başarısız oldu. Lütfen tekrar deneyin.",
+      "title": "Seyahat hatırlatıcıları"
+    },
+    "trip": {
+      "countdown": "{flight} kalkışına kalan",
+      "remaining": "{days} g {hours} sa {minutes} dk",
+      "localAt": "{airport} yerel saati",
+      "utcOnly": "yerel saat bilinmiyor",
+      "title": "Bu seyahatin hatırlatıcıları",
+      "none": "Planlanmış hatırlatıcı yok.",
+      "sent": "Gönderildi",
+      "yourTime": "{time} (sizin saatiniz)",
+      "failed": "Hatırlatıcılar yüklenemedi.",
+      "kind": {
+        "TRIP": "Yaklaşan seyahat",
+        "CHECK_IN": "Check-in",
+        "AIRPORT": "Havalimanı"
+      }
+    }
   }
 }

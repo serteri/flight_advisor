@@ -1840,5 +1840,36 @@
         "NOT_VERIFIED": "Nicht geprüft"
       }
     }
+  },
+  "Reminders": {
+    "settings": {
+      "unavailable": "E-Mail-Erinnerungen sind für Ihr Konto noch nicht verfügbar.",
+      "intro": "E-Mail-Erinnerungen für alle Ihre Reisen. Alle sind aus, bis Sie sie einschalten.",
+      "tripDaysBefore": "Reise steht bevor",
+      "checkInHoursBefore": "Check-in",
+      "airportHoursBefore": "Zum Flughafen aufbrechen",
+      "off": "Aus",
+      "daysBefore": "{count} Tage vor Abflug",
+      "hoursBefore": "{count} Stunden vor Abflug",
+      "saved": "Gespeichert.",
+      "failed": "Das hat nicht geklappt. Bitte erneut versuchen.",
+      "title": "Reiseerinnerungen"
+    },
+    "trip": {
+      "countdown": "{flight} startet in",
+      "remaining": "{days} T. {hours} Std. {minutes} Min.",
+      "localAt": "Ortszeit {airport}",
+      "utcOnly": "Ortszeit nicht verfügbar",
+      "title": "Erinnerungen für diese Reise",
+      "none": "Keine Erinnerungen geplant.",
+      "sent": "Gesendet",
+      "yourTime": "{time} (Ihre Zeit)",
+      "failed": "Erinnerungen konnten nicht geladen werden.",
+      "kind": {
+        "TRIP": "Reise steht bevor",
+        "CHECK_IN": "Check-in",
+        "AIRPORT": "Flughafen"
+      }
+    }
   }
 }

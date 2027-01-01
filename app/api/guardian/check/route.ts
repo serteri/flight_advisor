@@ -14,6 +14,7 @@
 import { NextResponse } from 'next/server';
 import { isQStashAuthorized } from '@/lib/guardian/qstashAuth';
 import { processTripCheck } from '@/workers/guardianWorker';
+import { syncReminders } from '@/lib/reminders/server';
 import { processPendingAlertRetries } from '@/services/notifications/alertRetryWorker';
 import { expireDueAlertEvents } from '@/lib/alertLifecycle';
 import { retriedFromHeader } from '@/lib/guardian/failureClass';
@@ -52,6 +53,10 @@ export async function POST(request: Request) {
             processPendingAlertRetries(),
             expireDueAlertEvents(),
         ]);
+
+        // The check may have moved a departure or recorded a cancellation: bring the
+        // trip's reminders in line. Never allowed to fail the check.
+        await syncReminders(tripId).catch((error) => console.error(`[GuardianCheck] reminder sync failed for ${tripId}:`, error));
 
         const status = outcome.status === 'RETRY' ? 503 : 200;
         return NextResponse.json({ tripId, checkId, outcome, retries, expired: expired.count }, { status });
