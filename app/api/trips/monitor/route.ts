@@ -123,6 +123,8 @@ export async function POST(req: Request) {
                             arrivalDate: verified.arrivalDate,
                             scheduledDepartureUtc: verified.scheduledDepartureUtc,
                             scheduledArrivalUtc: verified.scheduledArrivalUtc,
+                            scheduledDepartureLocal: verified.scheduledDepartureLocal,
+                            scheduledArrivalLocal: verified.scheduledArrivalLocal,
                         }],
                     },
                 },
