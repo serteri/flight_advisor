@@ -54,6 +54,7 @@
     "linkFailed": "We couldn't finish signing you in from that link. It has been used up, so please request a new one below. If this keeps happening, contact support."
   },
   "MyTrips": {
+    "deleteAccount": {"start": "Delete my account", "warning": "This permanently deletes your account, trips, alert history and claim requests. Any subscription is cancelled. It cannot be undone.", "confirm": "Delete permanently", "cancel": "Keep my account", "failed": "We could not delete the account. Please try again."},
     "title": "Your tracked trips",
     "empty": "You don't have any tracked trips yet."
   },
@@ -614,6 +615,7 @@
       "save": "Save profile"
     },
     "subscription": {
+      "paymentFailed": "Your last payment did not go through. Update your card under “Manage billing” to keep your plan.",
       "title": "Subscription",
       "desc": "Review your current plan and billing status.",
       "plan": "Plan",

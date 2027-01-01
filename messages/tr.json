@@ -54,6 +54,7 @@
     "linkFailed": "Bu bağlantıdan girişinizi tamamlayamadık. Bağlantı kullanıldığı için lütfen aşağıdan yenisini isteyin. Sorun sürerse destekle iletişime geçin."
   },
   "MyTrips": {
+    "deleteAccount": {"start": "Hesabımı sil", "warning": "Hesabınız, seyahatleriniz, uyarı geçmişiniz ve talep kayıtlarınız kalıcı olarak silinir. Varsa aboneliğiniz iptal edilir. Bu işlem geri alınamaz.", "confirm": "Kalıcı olarak sil", "cancel": "Hesabımı koru", "failed": "Hesap silinemedi. Lütfen tekrar deneyin."},
     "title": "Takip ettiğiniz yolculuklar",
     "empty": "Henüz takip ettiğiniz bir yolculuk yok."
   },
@@ -614,6 +615,7 @@
       "save": "Profili kaydet"
     },
     "subscription": {
+      "paymentFailed": "Son ödemeniz alınamadı. Planınızın devam etmesi için “Faturalandırmayı yönet” bölümünden kartınızı güncelleyin.",
       "title": "Üyelik",
       "desc": "Mevcut planını ve fatura durumunu gözden geçir.",
       "plan": "Plan",

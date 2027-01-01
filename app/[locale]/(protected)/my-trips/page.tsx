@@ -1,10 +1,11 @@
 import { cookies } from 'next/headers';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getFormatter, getTranslations, setRequestLocale } from 'next-intl/server';
 import { Plane, Calendar } from 'lucide-react';
 import { Link, redirect } from '@/i18n/routing';
 import { prisma } from '@/lib/prisma';
 import { AUTH_SESSION_COOKIE, verifySessionCookieValue } from '@/lib/auth/magicLinkSession';
 import { ClaimProgress } from '@/components/claims/ClaimProgress';
+import { DeleteEmailLinkAccount } from '@/components/account/DeleteEmailLinkAccount';
 import { tripStatusLabelKey } from '@/lib/guardian/tripDisplay';
 
 type ClaimStatus = 'PENDING' | 'SUBMITTED' | 'LEGAL_REVIEW' | 'AIRLINE_CONTACTED' | 'SETTLED' | 'REJECTED';
@@ -13,6 +14,7 @@ export default async function MyTripsPage({ params }: { params: Promise<{ locale
     const { locale } = await params;
     setRequestLocale(locale);
     const t = await getTranslations('MyTrips');
+    const formatter = await getFormatter();
     const tDisplay = await getTranslations('TripDisplay');
     const claimT = await getTranslations('ClaimProgress');
 
@@ -74,7 +76,7 @@ export default async function MyTripsPage({ params }: { params: Promise<{ locale
                                 {segment && (
                                     <div className="mt-2 flex items-center gap-2 text-sm text-slate-500">
                                         <Calendar className="w-4 h-4" />
-                                        {new Date(segment.departureDate).toLocaleDateString()}
+                                        {formatter.dateTime(segment.departureDate, { dateStyle: 'medium', timeZone: 'UTC' })}
                                     </div>
                                 )}
                                 <div className="mt-3 inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
@@ -85,6 +87,7 @@ export default async function MyTripsPage({ params }: { params: Promise<{ locale
                     })}
                 </div>
             )}
+            <DeleteEmailLinkAccount />
         </div>
     );
 }

@@ -54,6 +54,7 @@
     "linkFailed": "Wir konnten die Anmeldung über diesen Link nicht abschließen. Er ist verbraucht, bitte fordere unten einen neuen an. Falls das öfter passiert, wende dich an den Support."
   },
   "MyTrips": {
+    "deleteAccount": {"start": "Mein Konto löschen", "warning": "Ihr Konto, Ihre Reisen, der Benachrichtigungsverlauf und Ihre Anträge werden dauerhaft gelöscht. Ein Abonnement wird gekündigt. Dies kann nicht rückgängig gemacht werden.", "confirm": "Dauerhaft löschen", "cancel": "Konto behalten", "failed": "Das Konto konnte nicht gelöscht werden. Bitte versuchen Sie es erneut."},
     "title": "Deine verfolgten Reisen",
     "empty": "Du hast noch keine verfolgten Reisen."
   },

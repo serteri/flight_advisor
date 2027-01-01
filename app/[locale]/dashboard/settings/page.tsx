@@ -326,6 +326,12 @@ export default function SettingsPage() {
                                     </div>
                                 </div>
 
+                                {subscriptionStatus === 'past_due' && (
+                                    <p role="alert" className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                                        {ts('subscription.paymentFailed')}
+                                    </p>
+                                )}
+
                                 <div className="flex flex-wrap gap-3">
                                     <Button onClick={onManageBilling} disabled={managingBilling} variant="outline">
                                         {managingBilling && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
