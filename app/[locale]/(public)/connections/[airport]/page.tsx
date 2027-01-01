@@ -1,3 +1,4 @@
+import { ToolUsage } from '@/components/analytics/ToolUsage';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { setRequestLocale } from 'next-intl/server';
@@ -100,7 +101,7 @@ export default async function AirportConnectionPage({ params }: Props) {
 
             <section>
                 <h2 className="mb-4 text-2xl font-bold text-slate-900">{tx('Check your {iata} layover', { iata: airport.iata })}</h2>
-                <ConnectionCalculator key={airport.iata} initialAirport={airport.iata} dict={dict} />
+                <ToolUsage tool="connections"><ConnectionCalculator key={airport.iata} initialAirport={airport.iata} dict={dict} /></ToolUsage>
             </section>
 
             <section>

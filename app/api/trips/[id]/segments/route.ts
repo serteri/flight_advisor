@@ -4,6 +4,7 @@
 
 import { NextResponse } from 'next/server';
 import { getCurrentUserId } from '@/lib/auth/currentUser';
+import { callerMayStartMonitoring, monitoringClosedResponse } from '@/lib/flightData/monitoringAccessServer';
 import { addTripLeg, removeTripLeg, type LegResult } from '@/lib/guardian/tripLegs';
 
 type Context = { params: Promise<{ id: string }> };
@@ -14,6 +15,7 @@ const respond = (result: LegResult) =>
 export async function POST(request: Request, context: Context) {
     const userId = await getCurrentUserId();
     if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!(await callerMayStartMonitoring())) return monitoringClosedResponse();
     const body = await request.json().catch(() => null);
     if (!body) return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
     try {

@@ -119,6 +119,7 @@
     }
   },
   "Footer": {
+    "flightData": "Flight data:",
     "tagline": "Delay and cancellation alerts with compensation guidance for booked flights.",
     "links": {
       "home": "Home",
@@ -1584,6 +1585,7 @@
     "date": "Date"
   },
   "Home": {
+    "monitoringClosed": {"title": "Flight monitoring opens soon", "body": "Live monitoring is limited to internal testing for now, so new flights cannot be added yet. The connection, rescue and seat map tools are open to everyone.", "tools": "Check a connection", "signIn": "Existing trips"},
     "metaTitle": "FlightAgent — your personal flight assistant",
     "metaDescription": "Check connections and seats before you fly, track your flight with email alerts, get help with disruptions and check EU261 and UK261 compensation.",
     "eyebrow": "Your personal flight assistant",

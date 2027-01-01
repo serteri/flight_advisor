@@ -1,5 +1,6 @@
 'use client';
 
+import { FlightDataAttribution } from '@/components/FlightDataAttribution';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import StatusBadge from '@/components/ops/StatusBadge';
 import AddFlightModal, { type AddResult } from '@/components/ops/AddFlightModal';
@@ -158,6 +159,7 @@ export default function ArrivalsBoard() {
                     )}
                 </section>
             ))}
+            <FlightDataAttribution className="mt-6 text-xs text-slate-500" />
             {adding && <AddFlightModal onClose={() => setAdding(false)} onAdded={added} />}
         </div>
     );

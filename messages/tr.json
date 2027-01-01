@@ -119,6 +119,7 @@
     }
   },
   "Footer": {
+    "flightData": "Uçuş verisi:",
     "tagline": "Rezervasyonlu uçuşlar için rötar ve iptal uyarıları, tazminat rehberliği.",
     "links": {
       "home": "Ana Sayfa",
@@ -1584,6 +1585,7 @@
     "date": "Tarih"
   },
   "Home": {
+    "monitoringClosed": {"title": "Uçuş izleme yakında açılacak", "body": "Canlı izleme şimdilik yalnızca dahili testlere açık, bu yüzden henüz yeni uçuş eklenemiyor. Aktarma, kurtarma ve koltuk planı araçları herkese açık.", "tools": "Aktarmanızı kontrol edin", "signIn": "Mevcut seyahatler"},
     "metaTitle": "FlightAgent — kişisel uçuş asistanınız",
     "metaDescription": "Uçmadan önce aktarma ve koltukları kontrol edin, uçuşunuzu e-posta bildirimleriyle takip edin, aksaklıklarda yardım alın ve EU261/UK261 tazminatını öğrenin.",
     "eyebrow": "Kişisel uçuş asistanınız",

@@ -11,6 +11,7 @@ import { prisma } from '@/lib/prisma';
 import { getUserPlan } from '@/lib/freemium/usage';
 import { countHoldingTrips, planActivation } from '@/lib/guardian/freeLimit';
 import { trackGuardianEvent } from '@/lib/analytics/guardianEvents';
+import { isMonitoringOpenTo } from '@/lib/flightData/monitoringAccess';
 import { initializeTripMonitoring } from '@/lib/guardian/tripLifecycle';
 
 export async function confirmPendingTrips(userId: string, now = new Date()): Promise<string[]> {
@@ -20,6 +21,10 @@ export async function confirmPendingTrips(userId: string, now = new Date()): Pro
         select: { id: true },
     });
     if (pending.length === 0) return [];
+
+    // While monitoring is internal-only, other addresses stay pending: no provider calls.
+    const owner = await prisma.user.findUnique({ where: { id: userId }, select: { email: true } });
+    if (!isMonitoringOpenTo(owner?.email)) return [];
 
     const plan = await getUserPlan(userId);
     const { activate: ids, rejected } = planActivation({

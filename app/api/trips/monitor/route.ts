@@ -19,6 +19,8 @@ import { getLookupCache } from '@/lib/flightData/formLookupStore';
 import type { LookupCacheEntry } from '@/lib/flightData/formLookup';
 import { normalizePnr, resolveMonitorSelection } from '@/lib/guardian/monitorSelection';
 
+import { callerMayStartMonitoring, monitoringClosedResponse } from '@/lib/flightData/monitoringAccessServer';
+
 type MonitorPayload = {
     flightNumber?: string;
     date?: string;
@@ -39,6 +41,8 @@ export async function POST(req: Request) {
         plan?: string;
         subscriptionPlan?: string;
     };
+
+    if (!(await callerMayStartMonitoring())) return monitoringClosedResponse();
 
     let body: MonitorPayload;
     try {

@@ -1,3 +1,4 @@
+import { ToolUsage } from '@/components/analytics/ToolUsage';
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { toolDict } from '@/lib/i18n/toolText';
@@ -22,7 +23,7 @@ export default async function RescuePage({ params }: { params: Promise<{ locale:
                 <h1 className="text-3xl font-extrabold text-slate-900">{tx('Delayed or cancelled? Start here.')}</h1>
                 <p className="mt-2 text-lg text-slate-700">{tx('Take a breath. Pick what happened and follow the steps. Free, no sign-in.')}</p>
             </header>
-            <RescueAssistant dict={dict} />
+            <ToolUsage tool="rescue"><RescueAssistant dict={dict} /></ToolUsage>
         </div>
     );
 }

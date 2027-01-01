@@ -1,3 +1,4 @@
+import { ToolUsage } from '@/components/analytics/ToolUsage';
 import { RelatedTools } from '@/components/RelatedTools';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -69,7 +70,7 @@ export default async function SeatMapPage({ params }: Props) {
             ) : (
                 <p className="text-xs font-semibold text-amber-800">{tx('This map has not yet been checked against {airline}.', { airline: map.airline })}</p>
             )}
-            <SeatMapView key={map.slug} slug={map.slug} dict={dict} />
+            <ToolUsage tool="seats"><SeatMapView key={map.slug} slug={map.slug} dict={dict} /></ToolUsage>
             <p className="text-xs text-slate-500">
                 {tx(SEAT_MAP_NOTE)} {tx('FlightAgent is not affiliated with {airline}.', { airline: map.airline })}
             </p>

@@ -19,6 +19,8 @@ assertRequiredRuntimeEnv('layout');
 
 export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
+    // Search Console "HTML tag" ownership check; absent until the value is set.
+    verification: { google: process.env.GOOGLE_SITE_VERIFICATION || undefined },
     title: {
         default: "FlightAgent — Flight Monitoring & EU261 Compensation",
         template: "%s | FlightAgent",
