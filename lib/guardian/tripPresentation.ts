@@ -126,6 +126,12 @@ export type CheckSummary =
     | { kind: 'ATTEMPTED'; at: Date }         // a check ran but produced no verified result
     | { kind: 'VERIFIED'; at: Date };
 
+/** When a check last produced a verified result. An attempt does not count. */
+export function lastSuccessfulCheck(trip: TripStateLike): Date | null {
+    const summary = lastCheckSummary(trip);
+    return summary.kind === 'VERIFIED' ? summary.at : null;
+}
+
 export function lastCheckSummary(trip: TripStateLike): CheckSummary {
     if (!trip.lastCheckedAt) return { kind: 'NEVER' };
     const at = new Date(trip.lastCheckedAt);
@@ -206,12 +212,14 @@ export function legView(
     };
 }
 
-export type ScheduleState = 'WAITING' | 'CHANGED' | 'NO_CHANGE';
+export type ScheduleState = 'WAITING' | 'CHANGED' | 'NO_CHANGE' | 'NOT_COMPARED';
 
 /** "No changes" only after at least one verified observation was compared with the baseline. */
-export function scheduleState(trip: TripStateLike, hasScheduleChangeEvent: boolean): ScheduleState {
+export function scheduleState(trip: TripStateLike, hasScheduleChangeEvent: boolean, ended = false): ScheduleState {
     if (hasScheduleChangeEvent) return 'CHANGED';
-    return hasVerifiedObservation(trip) ? 'NO_CHANGE' : 'WAITING';
+    if (hasVerifiedObservation(trip)) return 'NO_CHANGE';
+    // Once monitoring has ended there is nothing left to wait for.
+    return ended ? 'NOT_COMPARED' : 'WAITING';
 }
 
 // ── Event priority (presentation only) ──────────────────────────────────────

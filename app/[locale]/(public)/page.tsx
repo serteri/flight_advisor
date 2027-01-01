@@ -4,11 +4,12 @@ import { HeroSearchForm } from "@/components/home/HeroSearchForm";
 import { MonitoringDemo } from "@/components/home/MonitoringDemo";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
+import { localizedMetadata } from "@/lib/seo/pageMetadata";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale, namespace: "Home" });
-    return { title: t("metaTitle"), description: t("metaDescription") };
+    return localizedMetadata(locale, "/", t("metaTitle"), t("metaDescription"));
 }
 
 const TOOLS = [

@@ -1,4 +1,7 @@
 import Navbar from "@/components/Navbar";
+import { NO_INDEX } from '@/lib/seo/pageMetadata';
+
+export const metadata = NO_INDEX;
 
 export default function ProtectedLayout({
     children,

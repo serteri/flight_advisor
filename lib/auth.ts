@@ -12,6 +12,7 @@ import { z } from "zod"
 import { loginEmailCandidates } from "@/lib/auth/normalizeEmail"
 import { isAdminEmail } from "@/lib/auth/adminAccess"
 import { isListedAdminEmail } from "@/lib/auth/adminEmails"
+import { queueConversion } from "@/lib/analytics/queueConversion"
 
 const LoginSchema = z.object({
     email: z.string().trim().email(),
@@ -105,6 +106,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     ],
     pages: {
         signIn: "/login",
+    },
+    events: {
+        // Fires once, when a provider sign-in creates the account.
+        createUser: () => queueConversion('sign_up'),
     },
     callbacks: {
         // Only a verified Google address may sign in.

@@ -1,3 +1,6 @@
+import { NO_INDEX } from '@/lib/seo/pageMetadata';
+
+export const metadata = NO_INDEX;
 export default function AuthLayout({
     children,
 }: {

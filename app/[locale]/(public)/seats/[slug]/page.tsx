@@ -54,10 +54,12 @@ export default async function SeatMapPage({ params }: Props) {
                     </tbody>
                 </table>
             </div>
-            {map.widthSource && (
+            {map.widthSource ? (
                 <p className="text-xs text-slate-500">
-                    Seat widths from <a className="underline" href={map.widthSource.url} rel="noopener noreferrer" target="_blank">{map.airline}&apos;s official page</a>, checked {map.widthSource.verified}.
+                    Seat widths from <a className="underline" href={map.widthSource.url} rel="noopener noreferrer" target="_blank">{map.airline}&apos;s official page</a>, checked {map.widthSource.verified}. Layout and pitch are not yet checked against the airline.
                 </p>
+            ) : (
+                <p className="text-xs font-semibold text-amber-800">This map has not yet been checked against {map.airline}.</p>
             )}
             <SeatMapView key={map.slug} slug={map.slug} />
             <p className="text-xs text-slate-500">

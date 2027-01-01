@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { MAX_SEGMENTS_PER_TRIP } from '@/lib/guardian/segments';
 import { formatCheckTime } from '@/lib/guardian/checkTimeFormat';
-import { legView, type LegCheckLike, type MonitoringState, type TripStateLike } from '@/lib/guardian/tripPresentation';
+import { legView, monitoringEnded, type LegCheckLike, type MonitoringState, type TripStateLike } from '@/lib/guardian/tripPresentation';
 import { intlLocaleFor } from '@/lib/i18n/appLocale';
 
 export type TripLeg = {
@@ -115,10 +115,12 @@ export function TripLegs({ tripId, legs, trip, checks, canEdit }: { tripId: stri
                                     <dt className="text-xs text-slate-500">{tv('check.last')}</dt>
                                     <dd className="text-slate-900">{view.lastSuccessful ? checkTime(view.lastSuccessful) : tv('check.none')}</dd>
                                 </div>
+                                {!monitoringEnded(view.monitoring) && (
                                 <div>
                                     <dt className="text-xs text-slate-500">{tv('check.next')}</dt>
                                     <dd className="text-slate-900">{view.next ? checkTime(view.next.runAt) : tv('check.notScheduled')}</dd>
                                 </div>
+                                )}
                             </dl>
                             {canEdit && index > 0 && (
                                 <button type="button" disabled={busy} onClick={() => remove(leg.id)} className="mt-2 text-red-700 underline disabled:opacity-50">{t('remove')}</button>

@@ -3,15 +3,7 @@ import { auth } from '@/lib/auth';
 import { stripe } from '@/lib/stripe';
 import { prisma } from '@/lib/prisma';
 import { isEntitlingStatus, planForPriceId } from '@/lib/billing/entitlements';
-
-const toDateFromUnixSeconds = (value: unknown): Date | null => {
-    if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
-        return null;
-    }
-
-    const parsed = new Date(value * 1000);
-    return Number.isNaN(parsed.getTime()) ? null : parsed;
-};
+import { dateFromStripe, subscriptionPeriodEnd } from '@/lib/billing/stripeFields';
 
 /**
  * Manual subscription sync endpoint
@@ -77,6 +69,7 @@ export async function GET() {
                 where: { id: dbUser.id },
                 data: {
                     isPremium: false,
+                    plan: 'FREE',
                     subscriptionPlan: 'FREE',
                     subscriptionStatus: 'canceled',
                     stripeCurrentPeriodEnd: null,
@@ -116,13 +109,12 @@ export async function GET() {
                 stripeSubscriptionId: activeSubscription.id,
                 stripeCustomerId: dbUser.stripeCustomerId,
                 stripePriceId: priceId,
-                stripeCurrentPeriodEnd:
-                    toDateFromUnixSeconds((activeSubscription as any).current_period_end) ||
-                    new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+                stripeCurrentPeriodEnd: subscriptionPeriodEnd(activeSubscription),
                 isPremium: true,
+                plan,
                 subscriptionPlan: plan,
                 subscriptionStatus: activeSubscription.status,
-                trialEndsAt: toDateFromUnixSeconds((activeSubscription as any).trial_end),
+                trialEndsAt: dateFromStripe(activeSubscription.trial_end),
             },
         });
 
@@ -138,7 +130,7 @@ export async function GET() {
     } catch (error: any) {
         console.error('[MANUAL_SYNC] ❌ Error:', error.message);
         return NextResponse.json(
-            { error: 'Sync failed', details: error.message },
+            { error: 'Sync failed' },
             { status: 500 }
         );
     }

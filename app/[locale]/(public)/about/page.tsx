@@ -1,4 +1,13 @@
+import type { Metadata } from 'next';
 import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
+import { localizedMetadata } from '@/lib/seo/pageMetadata';
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+    const { locale } = await params;
+    const t = await getTranslations({ locale, namespace: 'AboutPage' });
+    return localizedMetadata(locale, '/about', t('title'), t('subtitle'));
+}
 
 export default function AboutPage() {
     const t = useTranslations('AboutPage');

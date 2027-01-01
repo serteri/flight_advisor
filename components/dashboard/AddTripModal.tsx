@@ -1,4 +1,5 @@
 'use client';
+import { trackConversion } from '@/lib/analytics/conversions';
 import { useEffect, useState } from 'react';
 import { AlertCircle, CheckCircle, Loader2, Plane, Search, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -84,6 +85,7 @@ export function AddTripModal({ onClose, onSuccess }: AddTripModalProps) {
             const data = await res.json().catch(() => null);
             const outcome = classifyLookupResponse(res.status, data);
             if (outcome.kind === 'ERROR') return fail(outcome.code);
+            trackConversion('flight_lookup', { result: 'found', source: 'dashboard' });
             setOptions(outcome.options);
             // One leg: it is the flight. Several: the user must choose, never a silent pick.
             setSelectedKey(outcome.options.length === 1 ? outcome.options[0].key : null);
@@ -137,6 +139,7 @@ export function AddTripModal({ onClose, onSuccess }: AddTripModalProps) {
                 destination: leg?.destination.iata ?? '',
                 date,
             };
+            trackConversion('trip_added', { source: 'dashboard' });
             setSaved({ tripId: outcome.tripId, flight });
             setStep('done');
             onSuccess?.();

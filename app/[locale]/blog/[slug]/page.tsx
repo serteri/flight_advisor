@@ -1,5 +1,6 @@
 
 import type { Metadata } from 'next';
+import { languageAlternates, localeUrl } from '@/lib/seo/pageMetadata';
 import { getBlogPostBySlug, type BlogLocale } from '@/app/lib/blog-data';
 import { Link } from '@/i18n/routing';
 import { ChevronRight, Clock, Calendar, Share2, Facebook, Twitter, Linkedin } from 'lucide-react';
@@ -27,13 +28,8 @@ export async function generateMetadata({
         title: post.seoTitle || post.title,
         description: post.seoDescription || post.excerpt,
         alternates: {
-            canonical: `/${currentLocale}/blog/${slug}`,
-            languages: {
-                en: `/en/blog/${slug}`,
-                tr: `/tr/blog/${slug}`,
-                de: `/de/blog/${slug}`,
-                'x-default': `/en/blog/${slug}`,
-            },
+            canonical: localeUrl(currentLocale, `/blog/${slug}`),
+            languages: languageAlternates(`/blog/${slug}`),
         },
         keywords: post.keywordFocus,
         openGraph: {
@@ -92,8 +88,8 @@ export default async function BlogPost({
         inLanguage: currentLocale,
         datePublished: post.date,
         author: {
-            '@type': 'Person',
-            name: post.author.name,
+            '@type': 'Organization',
+            name: 'FlightAgent',
         },
         publisher: {
             '@type': 'Organization',
@@ -126,13 +122,7 @@ export default async function BlogPost({
                         </h1>
 
                         <div className="flex items-center gap-6 text-white/90">
-                            <div className="flex items-center gap-3">
-                                <img src={post.author.avatar} alt={post.author.name} className="w-10 h-10 rounded-full border-2 border-white/30" />
-                                <div>
-                                    <p className="font-bold text-sm">{post.author.name}</p>
-                                    <p className="text-xs opacity-70">{post.author.role}</p>
-                                </div>
-                            </div>
+                            <p className="text-sm font-bold">FlightAgent</p>
                             <div className="h-8 w-px bg-white/20"></div>
                             <div className="flex items-center gap-2 text-sm">
                                 <Calendar className="w-4 h-4" />

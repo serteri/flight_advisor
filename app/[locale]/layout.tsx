@@ -11,12 +11,14 @@ import HideOnOpsRoutes, { HideOnSecretUrls } from "@/components/ops/HideOnOpsRou
 import { assertRequiredRuntimeEnv } from "@/lib/config/runtimeEnv";
 import "../globals.css";
 import { GA_MEASUREMENT_ID } from "@/lib/analytics/ga";
+import { SITE_URL } from "@/lib/config/site";
 
 const GA_ID = GA_MEASUREMENT_ID;
 
 assertRequiredRuntimeEnv('layout');
 
 export const metadata: Metadata = {
+    metadataBase: new URL(SITE_URL),
     title: {
         default: "FlightAgent — Flight Monitoring & EU261 Compensation",
         template: "%s | FlightAgent",
@@ -56,8 +58,11 @@ export default async function RootLayout({
                   function gtag(){dataLayer.push(arguments);}
                   gtag('js', new Date());
 
+                  var choice = null;
+                  try { choice = localStorage.getItem('fa_consent_analytics'); } catch (e) {}
+
                   gtag('consent', 'default', {
-                    analytics_storage:    'denied',
+                    analytics_storage:    choice === 'granted' ? 'granted' : 'denied',
                     ad_storage:           'denied',
                     ad_user_data:         'denied',
                     ad_personalization:   'denied',

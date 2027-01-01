@@ -3,6 +3,8 @@
 // when a right depends on facts we do not collect (distance, cause, carrier),
 // the wording says so instead of promising it.
 
+import type { SourceLink } from '@/lib/sources';
+
 export const DISRUPTION_TYPES = ['DELAY_2H', 'DELAY_3H_PLUS', 'OVERNIGHT_DELAY', 'CANCELLED', 'MISSED_CONNECTION', 'DENIED_BOARDING'] as const;
 export const JURISDICTIONS = ['EU_UK', 'TURKEY', 'US', 'OTHER'] as const;
 export const TICKET_TYPES = ['SINGLE_TICKET', 'SELF_TRANSFER'] as const;
@@ -29,7 +31,7 @@ export type RescueLink = { id: string; label: string; href: string };
 export type RescueCta = { href: '/dashboard/guardian' | '/connections'; label: string; note: string };
 
 export type RescuePlaybook = {
-    rights: { regime: string; summary: string; scope: string; items: CareItem[] };
+    rights: { regime: string; summary: string; scope: string; items: CareItem[]; sources: SourceLink[] };
     traps: string[];
     script: string;
     checklist: ChecklistItem[];
@@ -50,21 +52,32 @@ function parseDate(value: unknown): Date | null {
     return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value) ? date : null;
 }
 
-const REGIME: Record<Jurisdiction, { regime: string; scope: string }> = {
+const REGIME: Record<Jurisdiction, { regime: string; scope: string; sources: SourceLink[] }> = {
     EU_UK: {
         regime: 'EU261 / UK261',
+        sources: [
+            { label: 'EU: Your Europe, air passenger rights', href: 'https://europa.eu/youreurope/citizens/travel/passenger-rights/air/index_en.htm' },
+            { label: 'EU: text of Regulation 261/2004', href: 'https://eur-lex.europa.eu/eli/reg/2004/261/oj' },
+            { label: 'UK Civil Aviation Authority: delays and cancellations', href: 'https://www.caa.co.uk/air-passengers/travel-problems-and-rights/flight-delays-and-cancellations/' },
+        ],
         scope: 'Generally covers flights leaving the EU/EEA, Switzerland or the UK on any airline, and flights arriving there on an EU or UK airline (which one depends on the route). You need a confirmed booking and must have checked in on time.',
     },
     TURKEY: {
         regime: 'SHY-Passenger (Turkey)',
+        sources: [{ label: 'SHGM (Turkish Civil Aviation): passenger rights, in Turkish', href: 'https://web.shgm.gov.tr/tr/yolcu-haklari/7005-index' }],
         scope: 'Generally covers flights leaving Turkish airports, and flights into Turkey operated by Turkish airlines. Check the current text published by the Turkish civil aviation authority (SHGM).',
     },
     US: {
         regime: 'US Department of Transportation rules',
+        sources: [
+            { label: 'US DOT: Fly Rights', href: 'https://www.transportation.gov/airconsumer/fly-rights' },
+            { label: 'US DOT: airline customer service commitments', href: 'https://www.transportation.gov/airconsumer/airline-customer-service-dashboard' },
+        ],
         scope: 'Covers flights to, from and within the United States. Much of what you get beyond a refund depends on the airline’s own written commitments.',
     },
     OTHER: {
         regime: 'Montreal Convention and the airline’s conditions of carriage',
+        sources: [{ label: 'IATA: about the Montreal Convention 1999 (industry body, not a regulator)', href: 'https://www.iata.org/en/programs/passenger/mc99/' }],
         scope: 'The Montreal Convention covers international travel between participating states. Domestic flights follow local law, which may give more or less than this page shows.',
     },
 };

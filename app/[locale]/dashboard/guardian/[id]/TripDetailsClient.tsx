@@ -18,6 +18,7 @@ import {
     latestMeaningfulChange,
     isSystemEventType,
     lastCheckSummary,
+    lastSuccessfulCheck,
     monitoringDelayState,
     monitoringEnded,
     monitoringState,
@@ -200,6 +201,7 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
     // A finished trip has no next check, whatever rows are left behind.
     const nextCheck = ended ? null : scheduled;
     const lastCheck = lastCheckSummary(trip);
+    const lastSuccess = lastSuccessfulCheck(trip);
     const lastSegment = trip.segments[trip.segments.length - 1] || null;
     const checkTime = (value: Date | string) => formatCheckTime(value, intlLocale, firstSegment);
 
@@ -243,7 +245,7 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
     const airlineLink = airlineActions(firstSegment?.airlineCode, null, lang).link;
     const scheduleHistory = scheduleHistoryFromEvents(trip.alertEvents);
     const scheduleChangeSeen = scheduleFlag || trip.alertEvents.some((event) => isScheduleChangeEventType(event.eventType));
-    const scheduleSt = scheduleState(trip, scheduleChangeSeen);
+    const scheduleSt = scheduleState(trip, scheduleChangeSeen, ended);
     const delayStateNow = monitoringDelayState(trip.alertEvents);
     const hasDisruptionDetected = state === 'CANCELLED' || state === 'DELAYED' || cancellationFlag || delayFlag || scheduleFlag;
     // No claim panel where the page says no fixed compensation applies, or nothing happened.
@@ -503,11 +505,11 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                             <div>
                                 <div className="text-xs uppercase tracking-wider font-bold text-slate-500">{tv('check.last')}</div>
                                 <div className="text-sm text-slate-800">
-                                    {lastCheck.kind === 'VERIFIED' && checkTime(lastCheck.at)}
-                                    {lastCheck.kind === 'ATTEMPTED' && tv('check.attempted', { time: checkTime(lastCheck.at) })}
-                                    {lastCheck.kind === 'NEVER' && tv('check.none')}
+                                    {lastSuccess ? checkTime(lastSuccess) : tv('check.none')}
                                 </div>
+                                {lastCheck.kind === 'ATTEMPTED' && <div className="text-xs text-slate-500">{tv('check.attempted', { time: checkTime(lastCheck.at) })}</div>}
                             </div>
+                            {!ended && (
                             <div>
                                 <div className="text-xs uppercase tracking-wider font-bold text-slate-500">
                                     {lastCheck.kind === 'NEVER' ? tv('check.first') : tv('check.next')}
@@ -515,6 +517,7 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                                 <div className="text-sm text-slate-800">{nextCheck ? checkTime(nextCheck.runAt) : tv('check.notScheduled')}</div>
                                 {nextCheck?.labelKey && <div className="text-xs text-slate-500">{tv(`checkKind.${nextCheck.labelKey}`)}</div>}
                             </div>
+                            )}
                                                     </div>
                     </div>
 
@@ -836,7 +839,7 @@ export function TripDetailsClient({ trip, locale, compensation }: TripDetailsCli
                             <ul className="space-y-3 text-sm text-slate-700">
                                 <li className="flex items-start gap-2">
                                     <Clock className="w-4 h-4 mt-0.5 text-slate-400" />
-                                    <span>{tv('check.last')}: {lastCheck.kind === 'NEVER' ? tv('check.notChecked') : checkTime(lastCheck.at)}</span>
+                                    <span>{tv('check.last')}: {lastSuccess ? checkTime(lastSuccess) : tv('check.none')}</span>
                                 </li>
                                 {!ended && (
                                 <li className="flex items-start gap-2">

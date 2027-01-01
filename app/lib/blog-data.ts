@@ -14,11 +14,6 @@ export interface BlogPost {
     date: string;
     readTime: string;
     coverImage: string;
-    author: {
-        name: string;
-        role: string;
-        avatar: string;
-    };
 }
 
 export type BlogLocale = 'en' | 'tr' | 'de';
@@ -578,7 +573,7 @@ export const blogPosts: BlogPost[] = [
         slug: 'australia-to-europe-cheap-flights-2026',
                 title: 'Australia to Europe Cheap Flights 2026: The Ultimate Tactical Guide',
                                 excerpt: 'Updated for 2026: a technical, actionable playbook for finding cheaper Australia-Europe flights without hidden connection, baggage, or disruption risk.',
-                seoTitle: 'Australia to Europe Cheap Flights 2026: 100% Proven Tactical Playbook',
+                seoTitle: 'Australia to Europe Cheap Flights 2026: Tactical Playbook',
                 seoDescription: 'Updated for 2026. Learn booking windows, MCT rules at Doha Dubai Singapore, interline and split-ticket risks.',
                 keywordFocus: [
                         'australia to europe cheap flights 2026',
@@ -590,7 +585,7 @@ export const blogPosts: BlogPost[] = [
                 faq: [
                         {
                                 question: 'What is the best booking window for cheap Australia to Europe flights in 2026?',
-                                answer: 'For most economy itineraries, the strongest value appears around 4.5 to 7 months before departure. The exact timing depends on route competition, school holiday demand, and whether your preferred arrival airport is capacity constrained.'
+                                answer: 'For most economy itineraries, fares are often reasonable several months before departure, but we have not measured a best window. The timing depends on route competition, school holiday demand, and whether your preferred arrival airport is capacity constrained.'
                         },
                         {
                                 question: 'Is split-ticketing safe for Australia to Europe trips?',
@@ -612,11 +607,6 @@ export const blogPosts: BlogPost[] = [
         date: 'February 10, 2026',
                                 readTime: '8 min read',
         coverImage: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?q=80&w=2074&auto=format&fit=crop',
-        author: {
-            name: 'Sarah Jenkins',
-            role: 'Senior Travel Analyst',
-            avatar: 'https://randomuser.me/api/portraits/women/44.jpg'
-        },
         content: `
                         <p>Searching for <strong>cheap flights from Australia to Europe in 2026</strong> looks simple until hidden variables destroy the deal: weak connection windows, separate-ticket baggage traps, terminal transfers, and schedule change risk. This guide is built as a tactical playbook, not a generic listicle. You will learn how to model price and operational risk together.</p>
 
@@ -701,11 +691,6 @@ export const blogPosts: BlogPost[] = [
         date: 'January 28, 2026',
                 readTime: '9 min read',
         coverImage: 'https://images.unsplash.com/photo-1474302770737-173ee21bab63?q=80&w=2070&auto=format&fit=crop',
-        author: {
-            name: 'James Mitchell',
-            role: 'Route Specialist',
-            avatar: 'https://randomuser.me/api/portraits/men/32.jpg'
-        },
         content: `
             <h2>The stopover decision that changes your whole trip</h2>
             <p>Most Australia to Europe itineraries are long enough to justify a break. A smart stopover reduces fatigue, lowers jet lag impact, and can even improve total trip value if fare classes are better on specific hub combinations.</p>
@@ -719,7 +704,7 @@ export const blogPosts: BlogPost[] = [
             <p><strong>Watch out for:</strong> summer heat and potential terminal transfer complexity on some itineraries.</p>
 
             <h2>Doha (DOH): calm premium experience</h2>
-            <p><strong>Why it works:</strong> modern terminal design, strong on-time performance patterns, and a quieter feel compared with larger mega-hubs. Great for travelers who value a smooth premium transit rhythm.</p>
+            <p><strong>Why it works:</strong> modern terminal design and a quieter feel compared with larger mega-hubs. Great for travelers who value a smooth premium transit rhythm.</p>
             <p><strong>Best use case:</strong> business travelers or anyone prioritizing consistency and lounge quality.</p>
 
             <h2>How to choose in practice</h2>
@@ -745,11 +730,6 @@ export const blogPosts: BlogPost[] = [
         date: 'February 2, 2026',
                 readTime: '11 min read',
         coverImage: 'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?q=80&w=2071&auto=format&fit=crop',
-        author: {
-            name: 'Elif Yilmaz',
-            role: 'Europe Correspondent',
-            avatar: 'https://randomuser.me/api/portraits/women/65.jpg'
-        },
         content: `
       <h2>Beyond the Tourist Trail</h2>
             <p>Australians often pair Gallipoli and Cappadocia, then miss the coast and mountain destinations locals quietly recommend. If you want slower mornings, better food-to-price value, and less crowd pressure, these five places should be on your radar.</p>
@@ -797,11 +777,6 @@ export const blogPosts: BlogPost[] = [
                 date: 'March 3, 2026',
                 readTime: '9 min read',
                 coverImage: 'https://images.unsplash.com/photo-1505764706515-aa95265c5abc?q=80&w=2070&auto=format&fit=crop',
-                author: {
-                        name: 'Elif Yilmaz',
-                        role: 'Europe Correspondent',
-                        avatar: 'https://randomuser.me/api/portraits/women/65.jpg'
-                },
                 content: `
             <h2>Choose your season before you choose your flights</h2>
             <p>Turkey is not one weather pattern. Istanbul, Cappadocia, and the southwest coast can feel like different countries depending on month. The right season can save money and improve comfort dramatically.</p>
@@ -836,11 +811,6 @@ export const blogPosts: BlogPost[] = [
                 date: 'March 16, 2026',
                 readTime: '8 min read',
                 coverImage: 'https://images.unsplash.com/photo-1488085061387-422e29b40080?q=80&w=1974&auto=format&fit=crop',
-                author: {
-                        name: 'James Mitchell',
-                        role: 'Route Specialist',
-                        avatar: 'https://randomuser.me/api/portraits/men/32.jpg'
-                },
                 content: `
             <h2>The gateway choice that can save hours</h2>
             <p>Many travelers compare fares but ignore transfer time. For Turkey's coast, airport choice can be the difference between a smooth arrival day and a long, exhausting transit.</p>
@@ -878,11 +848,6 @@ export const blogPosts: BlogPost[] = [
                 date: 'March 28, 2026',
                 readTime: '12 min read',
                 coverImage: 'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?q=80&w=2070&auto=format&fit=crop',
-                author: {
-                        name: 'Sarah Jenkins',
-                        role: 'Senior Travel Analyst',
-                        avatar: 'https://randomuser.me/api/portraits/women/44.jpg'
-                },
                 content: `
             <h2>Australia to Turkey: build around energy, not just sights</h2>
             <p>A common mistake is trying to do everything at high speed. A better plan is to combine one major city, one coastal base, and one history-focused destination with clean transfer logic.</p>
@@ -916,7 +881,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                 'australia-to-europe-cheap-flights-2026': {
                         title: "2026 Avustralya-Avrupa Ucuz Ucus Rehberi: Nihai Taktik El Kitabi",
                         excerpt: '2026 icin guncellendi: MCT, interline, bolunmus biletleme riski ve operasyonel kontrol listeleri ile uzun hat maliyetini guvenli sekilde azaltin.',
-                        seoTitle: 'Avustralya-Avrupa Ucuz Ucus 2026: %100 Kanitlanmis Taktik Rehber',
+                        seoTitle: 'Avustralya-Avrupa Ucuz Ucus 2026: Taktik Rehber',
                         seoDescription: '2026 guncel taktikleri: Doha Dubai Singapur MCT, interline bagaj kurallari, bolunmus bilet riskleri.',
                         keywordFocus: [
                                 'avustralya avrupa ucuz ucus 2026',
@@ -1204,7 +1169,7 @@ const localizedOverrides: Record<Exclude<BlogLocale, 'en'>, Record<string, BlogP
                 'australia-to-europe-cheap-flights-2026': {
                         title: 'Australien nach Europa Guenstige Fluege 2026: Der Ultimative Taktik Guide',
                         excerpt: 'Aktualisiert fuer 2026: Mit MCT-Logik, Interline-Regeln, Split-Ticket-Risikopruefung und operativen Checklisten sicher guenstiger buchen.',
-                        seoTitle: 'Australien Europa Fluege 2026: 100% Bewaehrtes Tactical Playbook',
+                        seoTitle: 'Australien Europa Fluege 2026: Tactical Playbook',
                         seoDescription: 'Updated for 2026. Lerne MCT in Doha Dubai Singapur, Interline Gepaeckregeln, Split-Ticket Risiken.',
                         keywordFocus: [
                                 'australien europa guenstige fluege 2026',

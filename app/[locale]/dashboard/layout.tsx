@@ -3,6 +3,9 @@ import { useTranslations } from "next-intl";
 import { DashboardNav } from "@/components/dashboard/DashboardNav";
 import { DashboardUserMenu } from "@/components/dashboard/DashboardUserMenu";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { NO_INDEX } from '@/lib/seo/pageMetadata';
+
+export const metadata = NO_INDEX;
 
 export default function DashboardLayout({
     children,

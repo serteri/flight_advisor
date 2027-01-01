@@ -4,7 +4,8 @@ import { setRequestLocale } from 'next-intl/server';
 import { ConnectionCalculator } from '@/components/connections/ConnectionCalculator';
 import { HubGrid } from '@/components/connections/HubGrid';
 import { Link } from '@/i18n/routing';
-import { AIRPORTS, findAirport, type TransferType } from '@/lib/connections/airports';
+import { AIRPORTS, AIRPORT_SOURCES, findAirport, type TransferType } from '@/lib/connections/airports';
+import { LINKS_CHECKED } from '@/lib/sources';
 import { connectionsMetadata } from '@/lib/connections/seo';
 
 type Props = { params: Promise<{ locale: string; airport: string }> };
@@ -78,6 +79,14 @@ export default async function AirportConnectionPage({ params }: Props) {
                     <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm text-slate-700">
                         {airport.tips.map((tip) => <li key={tip}>{tip}</li>)}
                     </ul>
+                    {AIRPORT_SOURCES[airport.iata] ? (
+                        <p className="mt-4 border-t border-slate-100 pt-3 text-sm">
+                            <a href={AIRPORT_SOURCES[airport.iata].href} target="_blank" rel="noopener noreferrer" className="font-semibold text-sky-800 underline underline-offset-4">{AIRPORT_SOURCES[airport.iata].label} ↗</a>
+                            <span className="block text-xs text-slate-500">Link checked {LINKS_CHECKED}. Our times and tips are not the airport’s: check there before you travel.</span>
+                        </p>
+                    ) : (
+                        <p className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500">No official source checked for this airport yet. Confirm with the airport or your airline.</p>
+                    )}
                 </div>
             </section>
 

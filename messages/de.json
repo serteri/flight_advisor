@@ -171,13 +171,13 @@
   },
   "BlogPage": {
     "title": "Reiseführer & Tipps",
-    "subtitle": "Guides zu Itinerary-Entscheidungen, Disruption-Risiko, Fare Context und Monitoring Transparency vom FlightAgent Team.",
+    "subtitle": "Ratgeber des FlightAgent-Teams zu Anschlüssen, Sitzplätzen, Flugstörungen und Reisezielen.",
     "backToHome": "Zur Startseite",
     "backToGuides": "Zurück zu den Guides",
     "tag": "Reisetipps",
     "ctaTitle": "Bereit zum Entdecken?",
-    "ctaDesc": "Bewerten Sie Ihr Itinerary mit FlightAgent und treffen Sie eine klarere Buchungsentscheidung.",
-    "ctaButton": "Itinerary bewerten"
+    "ctaDesc": "Flug gebucht? Erhalten Sie eine E-Mail bei Verspätung oder Ausfall.",
+    "ctaButton": "Flug verfolgen"
   },
   "DatePicker": {
     "placeholder": "Datum wählen",
@@ -585,22 +585,22 @@
     "scoreItinerary": "Itinerary bewerten",
     "trackedItineraries": "Beobachtete Itineraries",
     "myTrips": "Gebuchte Reisen",
-    "myTripsDesc": "Reisen mit periodischen Disruption-Checks.",
-    "addTrip": "Gebuchte Reise hinzufuegen",
+    "myTripsDesc": "Reisen mit regelmäßigen Prüfungen auf Störungen.",
+    "addTrip": "Gebuchte Reise hinzufügen",
     "emptyTitle": "Noch keine gebuchten Reisen",
-    "emptyDesc": "Fuegen Sie eine gebuchte Reise hinzu, um periodisches Monitoring und Alert-Historie zu aktivieren.",
-    "addTripShort": "Gebuchte Reise hinzufuegen",
+    "emptyDesc": "Fügen Sie eine gebuchte Reise hinzu, um die regelmäßige Überwachung und den Benachrichtigungsverlauf zu aktivieren.",
+    "addTripShort": "Gebuchte Reise hinzufügen",
     "openGuardianDashboard": "Guardian-Dashboard öffnen",
     "protected": "MONITORED",
     "monitored": "MONITORED",
     "trackedFlights": "Beobachtete Itineraries",
     "trackedFlightsDesc": "Kandidaten-Itineraries und Routen, die Sie beobachten.",
     "trackedEmptyTitle": "Noch keine beobachteten Itineraries",
-    "noTrackedFlights": "Bewerten Sie ein Itinerary, beobachten Sie eine Route oder sehen Sie Advisor Reports aus Ihrer naechsten Analyse.",
-    "lastUpdated": "Last updated: {time}",
-    "nextUpdate": "Next update: {time}",
-    "delete": "Stop Tracking",
-    "updatesDaily": "Updates Daily"
+    "noTrackedFlights": "Beobachtete Routen erscheinen hier.",
+    "lastUpdated": "Zuletzt aktualisiert: {time}",
+    "nextUpdate": "Nächste Aktualisierung: {time}",
+    "delete": "Beobachtung beenden",
+    "updatesDaily": "Täglich aktualisiert"
   },
   "priceOracle": {
     "title": "Preisorakel",
@@ -1344,10 +1344,12 @@
     },
     "schedule": {
       "title": "Flugplan",
+      "NOT_COMPARED": "Nicht verglichen",
       "WAITING": "Überwachung geplant",
       "CHANGED": "Geändert",
       "NO_CHANGE": "Keine Änderungen",
       "desc": {
+        "NOT_COMPARED": "Die Überwachung endete, bevor der Flugplan verglichen wurde.",
         "WAITING": "Planänderungen können nach der ersten verifizierten Prüfung verglichen werden.",
         "CHANGED": "Gate-, Terminal- oder Planänderungen wurden erfasst.",
         "NO_CHANGE": "Keine Planänderungen festgestellt."
