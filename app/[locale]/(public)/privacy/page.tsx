@@ -105,7 +105,7 @@ const SECTIONS: LegalSection[] = [
         title: 'Analytics, cookies and browser storage',
         items: [
             'Sign-in cookies keep you logged in. They are required for signed-in features.',
-            'Google Analytics 4 loads with analytics and advertising storage denied. Until you press "Accept Analytics" it sets no analytics cookies, but Google can still receive limited cookieless signals such as the page address and browser details. We also send Google a few server-side usage events about flight monitoring, with a random identifier and without your name, email or phone number.',
+            'Google Analytics 4 is not loaded until you press "Accept Analytics": before that your browser sends it nothing. Advertising storage stays denied. We also send Google a few server-side usage events about flight monitoring, with a random identifier and without your name, email or phone number.',
             'Driver links and the sign-in confirmation page are excluded from page analytics.',
             'Your browser’s local storage keeps your analytics choice, your rescue-page answers and checklist, dismissed messages, recent selections and a test-variant letter. You can clear it in your browser settings.',
         ],

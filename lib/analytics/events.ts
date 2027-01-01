@@ -10,8 +10,9 @@ function safeGtag(
   eventName: string,
   params?: Record<string, string | number | boolean | undefined>,
 ): void {
+  // Not defined until the visitor accepts analytics; earlier actions are not replayed.
   if (typeof window === 'undefined') return;
-  gtag('event', eventName, params);
+  window.gtag?.('event', eventName, params);
 }
 
 export const analyticsEvents = {

@@ -22,7 +22,7 @@ export function getStoredConsent(): ConsentValue {
 export function restoreConsent(): void {
   if (typeof window === 'undefined') return;
   const stored = getStoredConsent();
-  // Before gtag exists the layout's consent default already reads this choice.
+  // Before gtag exists the layout's loader already reads this choice.
   if (stored === 'granted' && typeof window.gtag === 'function') {
     gtag('consent', 'update', { analytics_storage: 'granted' });
   }
@@ -31,8 +31,10 @@ export function restoreConsent(): void {
 /** Grant analytics consent, persist to localStorage, and notify gtag. */
 export function grantConsent(): void {
   if (typeof window === 'undefined') return;
-  gtag('consent', 'update', { analytics_storage: 'granted' });
   localStorage.setItem(STORAGE_KEY, 'granted');
+  // First acceptance: load Google Analytics now. Already loaded: lift an earlier denial.
+  window.faLoadAnalytics?.();
+  window.gtag?.('consent', 'update', { analytics_storage: 'granted' });
 }
 
 /** Deny analytics consent and persist to localStorage. */
