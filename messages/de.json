@@ -1843,6 +1843,7 @@
   },
   "Reminders": {
     "settings": {
+      "unavailable": "E-Mail-Erinnerungen sind für Ihr Konto noch nicht verfügbar.",
       "intro": "E-Mail-Erinnerungen für alle Ihre Reisen. Alle sind aus, bis Sie sie einschalten.",
       "tripDaysBefore": "Reise steht bevor",
       "checkInHoursBefore": "Check-in",

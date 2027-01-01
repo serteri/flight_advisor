@@ -1,15 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePrefs, planReminders, type ReminderSegment, type ReminderTrip } from '@/lib/reminders/plan';
+import { AFTER_CHECK_MS, parsePrefs, planReminders, type ReminderSegment, type ReminderTrip } from '@/lib/reminders/plan';
 import { syncTripReminders, type ReminderDb, type ReminderRow } from '@/lib/reminders/sync';
 import { deliverReminder, MAX_ATTEMPTS } from '@/lib/reminders/deliver';
+import { areRemindersOpenTo } from '@/lib/reminders/access';
 import { departureText, reminderEmail } from '@/lib/reminders/email';
 
+process.env.INTERNAL_MONITORING_EMAILS = 'tester@test';
 const NOW = new Date('2027-01-02T00:00:00Z');
 const HOUR = 3600000;
 const at = (h: number) => new Date(NOW.getTime() + h * HOUR);
 const seg = (id: string, origin: string, destination: string, dep: number, arr: number): ReminderSegment => ({
-    id, origin, destination, departureDate: at(dep), scheduledDepartureUtc: at(dep), scheduledArrivalUtc: at(arr),
+    id, airlineCode: 'QF', flightNumber: id, origin, destination, departureDate: at(dep), scheduledDepartureUtc: at(dep), scheduledArrivalUtc: at(arr),
 });
 const PREFS = { tripDaysBefore: 3, checkInHoursBefore: 24, airportHoursBefore: 3 };
 const trip = (): ReminderTrip => ({ status: 'ACTIVE', snapshot: null, segments: [seg('a', 'BNE', 'SIN', 100, 108), seg('b', 'SIN', 'LHR', 110, 124)] });
@@ -18,7 +20,7 @@ function world(initial = trip()) {
     const state = { trip: initial, prefs: { ...PREFS } as typeof PREFS | null, rows: [] as ReminderRow[], published: [] as string[] };
     const match = (r: any, where: any) => Object.entries(where).every(([k, v]: [string, any]) => (v instanceof Date ? r[k].getTime() === v.getTime() : r[k] === v));
     const db: ReminderDb = {
-        monitoredTrip: { findUnique: async () => ({ ...state.trip, user: { reminderPreference: state.prefs } }) },
+        monitoredTrip: { findUnique: async () => ({ ...state.trip, user: { email: 'tester@test', reminderPreference: state.prefs } }) },
         tripReminder: {
             findMany: async ({ where }: any) => state.rows.filter((r) => match(r, where)).map((r) => ({ ...r })),
             findUnique: async ({ where }: any) => { const r = state.rows.find((x) => x.id === where.id); return r ? { ...r } : null; },
@@ -36,7 +38,8 @@ function world(initial = trip()) {
 
 test('a connection gets one airport and trip reminder, and check-in per flight', () => {
     const plan = planReminders(trip(), PREFS, NOW).map((p) => `${p.segmentId}:${p.kind}:${(p.runAt.getTime() - NOW.getTime()) / HOUR}`);
-    assert.deepEqual(plan.sort(), ['a:AIRPORT:97', 'a:CHECK_IN:76', 'a:TRIP:28', 'b:CHECK_IN:86']);
+    const late = AFTER_CHECK_MS / HOUR;
+    assert.deepEqual(plan.sort(), [`a:AIRPORT:${97 + late}`, `a:CHECK_IN:${76 + late}`, `a:TRIP:${28 + late}`, `b:CHECK_IN:${86 + late}`]);
 });
 
 test('nothing is planned for stopped, cancelled, departed or untimed flights, or by default', () => {
@@ -83,7 +86,7 @@ test('a reminder is sent once, even if the message is delivered twice', async ()
     const id = w.row('a', 'CHECK_IN').id;
     let sent = 0;
     const send = async () => { sent++; return { success: true }; };
-    const due = at(76);
+    const due = at(76.2);
     const [first, second] = await Promise.all([deliverReminder(w.db, w.publish, send, id, due), deliverReminder(w.db, w.publish, send, id, due)]);
     assert.deepEqual([first, second].sort(), ['ignored', 'sent']);
     assert.equal(await deliverReminder(w.db, w.publish, send, id, due), 'ignored');
@@ -98,14 +101,14 @@ test('an irrelevant or early delivery sends nothing', async () => {
     await moved.sync();
     const id = moved.row('a', 'CHECK_IN').id;
     moved.state.trip.segments[0] = seg('a', 'BNE', 'SIN', 130, 138); // delayed to a later time
-    assert.equal(await deliverReminder(moved.db, moved.publish, send, id, at(76)), 'ignored');
-    assert.equal(moved.row('a', 'CHECK_IN').runAt.getTime(), at(106).getTime(), 're-planned, not sent');
+    assert.equal(await deliverReminder(moved.db, moved.publish, send, id, at(76.2)), 'ignored');
+    assert.equal(moved.row('a', 'CHECK_IN').runAt.getTime(), at(106).getTime() + AFTER_CHECK_MS, 're-planned, not sent');
     const cancelled = world();
     await cancelled.sync();
     cancelled.state.trip = { ...cancelled.state.trip, snapshot: { status: 'CANCELLED' } };
-    assert.equal(await deliverReminder(cancelled.db, cancelled.publish, send, cancelled.row('a', 'CHECK_IN').id, at(76)), 'ignored');
+    assert.equal(await deliverReminder(cancelled.db, cancelled.publish, send, cancelled.row('a', 'CHECK_IN').id, at(76.2)), 'ignored');
     assert.equal(cancelled.row('a', 'CHECK_IN').status, 'CANCELLED');
-    assert.equal(await deliverReminder(cancelled.db, cancelled.publish, send, 'nope', at(76)), 'ignored');
+    assert.equal(await deliverReminder(cancelled.db, cancelled.publish, send, 'nope', at(76.2)), 'ignored');
 });
 
 test('a failed send is retried a limited number of times', async () => {
@@ -114,7 +117,7 @@ test('a failed send is retried a limited number of times', async () => {
     const id = w.row('a', 'CHECK_IN').id;
     const send = async () => ({ success: false, error: 'provider down' });
     const outcomes = [];
-    for (let i = 0; i <= MAX_ATTEMPTS; i++) outcomes.push(await deliverReminder(w.db, w.publish, send, id, at(76)));
+    for (let i = 0; i <= MAX_ATTEMPTS; i++) outcomes.push(await deliverReminder(w.db, w.publish, send, id, at(76.2)));
     assert.deepEqual(outcomes, ['retry', 'retry', 'failed', 'ignored']);
 });
 
@@ -129,4 +132,30 @@ test('times are airport-local when known and labelled UTC otherwise, in each lan
         assert.match(mail.subject, /EK415/);
         assert.match(mail.text, /https:\/\/x\/t/);
     }
+});
+
+test('a departure moved earlier re-plans; one that is long overdue is dropped, not sent', async () => {
+    const w = world();
+    await w.sync();
+    w.state.trip.segments[0] = seg('a', 'BNE', 'SIN', 90, 98);
+    await w.sync();
+    assert.equal(w.row('a', 'CHECK_IN').runAt.getTime(), at(66).getTime() + AFTER_CHECK_MS);
+    const send = async () => { throw new Error('must not send'); };
+    assert.equal(await deliverReminder(w.db, w.publish, send, w.row('a', 'CHECK_IN').id, at(70)), 'ignored');
+    assert.equal(w.row('a', 'CHECK_IN').status, 'SKIPPED');
+});
+
+test('a repeat of a reminder already sent for the account is skipped', async () => {
+    const w = world();
+    await w.sync();
+    const id = w.row('a', 'CHECK_IN').id;
+    assert.equal(await deliverReminder(w.db, w.publish, async () => ({ success: false, duplicate: true }), id, at(76.2)), 'duplicate');
+    assert.equal(w.row('a', 'CHECK_IN').status, 'SKIPPED');
+});
+
+test('on live data only internal testers get reminders', async () => {
+    const live = { VERCEL_ENV: 'production', INTERNAL_MONITORING_EMAILS: 'tester@test' };
+    assert.equal(areRemindersOpenTo('tester@test', live), true);
+    assert.equal(areRemindersOpenTo('other@test', { ...live, FLIGHT_MONITORING_PUBLIC: 'true' }), false);
+    assert.equal(areRemindersOpenTo('other@test', { ...live, REMINDERS_PUBLIC: 'true' }), true);
 });

@@ -1322,6 +1322,7 @@ model TripReminder {
   tripId       String
   segmentId    String
   kind         String    // TRIP | CHECK_IN | AIRPORT
+  flight       String    // e.g. EK415; with the departure time, identifies a repeat
   runAt        DateTime
   departureUtc DateTime
   status       String    @default("SCHEDULED") // SCHEDULED | SENDING | SENT | SKIPPED | CANCELLED | FAILED

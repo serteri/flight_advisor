@@ -1843,6 +1843,7 @@
   },
   "Reminders": {
     "settings": {
+      "unavailable": "E-posta hatırlatıcıları hesabınızda henüz kullanılamıyor.",
       "intro": "Tüm seyahatleriniz için e-posta hatırlatıcıları. Siz açana kadar hepsi kapalıdır.",
       "tripDaysBefore": "Yaklaşan seyahat",
       "checkInHoursBefore": "Check-in",

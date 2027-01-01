@@ -37,6 +37,17 @@ const send: Send = async (row) => {
         include: { trip: { select: { user: { select: { id: true, email: true } } } } },
     });
     if (!segment?.trip.user.email) return { success: false, error: 'No recipient' };
+    // The same flight can be in two trips, or be removed and added again.
+    const repeat = await prisma.tripReminder.findFirst({
+        where: {
+            id: { not: row.id }, kind: row.kind, flight: row.flight, departureUtc: row.departureUtc,
+            trip: { userId: segment.trip.user.id },
+            // Between two being sent at once, the lower id goes out.
+            OR: [{ status: 'SENT' }, { status: 'SENDING', id: { lt: row.id } }],
+        },
+        select: { id: true },
+    });
+    if (repeat) return { success: false, duplicate: true };
     const [withLocal] = await withLocalSchedules([segment]);
     const locale = await loadUserLanguage(segment.trip.user.id);
     const message = reminderEmail(row.kind as ReminderKind, {

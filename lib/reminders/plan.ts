@@ -28,6 +28,8 @@ export type ReminderKind = 'TRIP' | 'CHECK_IN' | 'AIRPORT';
 
 export interface ReminderSegment {
     id: string;
+    airlineCode: string;
+    flightNumber: string;
     origin: string;
     destination: string;
     departureDate: Date;
@@ -39,6 +41,7 @@ export interface ReminderSegment {
 export interface PlannedReminder {
     segmentId: string;
     kind: ReminderKind;
+    flight: string;
     runAt: Date;
     departureUtc: Date;
 }
@@ -50,6 +53,9 @@ export interface ReminderTrip {
 }
 
 const HOUR = 60 * 60 * 1000;
+// Monitoring checks the flight exactly 24 and 3 hours before departure. Sending
+// a little later lets a changed time or a cancellation be stored first.
+export const AFTER_CHECK_MS = 10 * 60 * 1000;
 
 /** The flight's last recorded status says it was cancelled. */
 export function isCancelled(trip: ReminderTrip, index: number): boolean {
@@ -72,6 +78,10 @@ export function planReminders(trip: ReminderTrip, prefs: ReminderPrefs, now: Dat
         ];
         return wanted
             .filter(([, hours]) => hours > 0)
-            .map(([kind, hours]) => ({ segmentId: segment.id, kind, departureUtc, runAt: new Date(departureUtc.getTime() - hours * HOUR) }));
+            .map(([kind, hours]) => ({
+                segmentId: segment.id, kind, departureUtc,
+                flight: `${segment.airlineCode}${segment.flightNumber}`,
+                runAt: new Date(departureUtc.getTime() - hours * HOUR + AFTER_CHECK_MS),
+            }));
     });
 }

@@ -15,6 +15,7 @@ CREATE TABLE "TripReminder" (
     "tripId" TEXT NOT NULL,
     "segmentId" TEXT NOT NULL,
     "kind" TEXT NOT NULL,
+    "flight" TEXT NOT NULL,
     "runAt" TIMESTAMP(3) NOT NULL,
     "departureUtc" TIMESTAMP(3) NOT NULL,
     "status" TEXT NOT NULL DEFAULT 'SCHEDULED',

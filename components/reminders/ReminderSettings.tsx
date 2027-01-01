@@ -12,9 +12,14 @@ export function ReminderSettings({ onSaved }: { onSaved?: () => void }) {
     const [busy, setBusy] = useState(false);
     const [state, setState] = useState<'idle' | 'saved' | 'error'>('idle');
 
+    const [closed, setClosed] = useState(false);
+
     useEffect(() => {
         fetch('/api/user/reminders')
-            .then(async (r) => (r.ok ? ((await r.json()) as ReminderPrefs) : Promise.reject()))
+            .then(async (r) => {
+                if (r.status === 403) { setClosed(true); return null; }
+                return r.ok ? ((await r.json()) as ReminderPrefs) : Promise.reject();
+            })
             .then(setPrefs)
             .catch(() => setState('error'));
     }, []);
@@ -36,6 +41,9 @@ export function ReminderSettings({ onSaved }: { onSaved?: () => void }) {
             setBusy(false);
         }
     }
+
+    // Not offered to this account yet.
+    if (closed) return <p className="text-sm text-slate-500">{t('unavailable')}</p>;
 
     return (
         <div className="space-y-3">

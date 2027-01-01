@@ -6,16 +6,20 @@
 // still arrives for it does nothing.
 
 import { ORPHAN_AFTER_MS, withinPublishHorizon } from '@/lib/guardian/publishWindow';
+import { areRemindersOpenTo } from '@/lib/reminders/access';
 import { planReminders, REMINDERS_OFF, type ReminderPrefs, type ReminderTrip } from '@/lib/reminders/plan';
 
 /** A reminder whose time passed longer ago than this is not created. */
 export const LATE_GRACE_MS = 60 * 60 * 1000;
+/** One still unsent this long after its time is outdated and is dropped. */
+export const MAX_LATE_MS = 3 * 60 * 60 * 1000;
 
 export interface ReminderRow {
     id: string;
     tripId: string;
     segmentId: string;
     kind: string;
+    flight: string;
     runAt: Date;
     departureUtc: Date;
     status: string;
@@ -36,7 +40,7 @@ export interface ReminderDb {
 /** Returns a message id, or null where publishing is not allowed. */
 export type Publish = (row: { id: string; runAt: Date }) => Promise<string | null>;
 
-type Loaded = ReminderTrip & { user: { reminderPreference: ReminderPrefs | null } };
+type Loaded = ReminderTrip & { user: { email: string | null; reminderPreference: ReminderPrefs | null } };
 
 export async function syncTripReminders(db: ReminderDb, publish: Publish, tripId: string, now: Date = new Date()): Promise<void> {
     if (!tripId) return;
@@ -45,11 +49,11 @@ export async function syncTripReminders(db: ReminderDb, publish: Publish, tripId
         select: {
             status: true,
             snapshot: { select: { status: true } },
-            user: { select: { reminderPreference: { select: { tripDaysBefore: true, checkInHoursBefore: true, airportHoursBefore: true } } } },
+            user: { select: { email: true, reminderPreference: { select: { tripDaysBefore: true, checkInHoursBefore: true, airportHoursBefore: true } } } },
             segments: {
                 orderBy: { segmentOrder: 'asc' },
                 select: {
-                    id: true, origin: true, destination: true, departureDate: true,
+                    id: true, airlineCode: true, flightNumber: true, origin: true, destination: true, departureDate: true,
                     scheduledDepartureUtc: true, scheduledArrivalUtc: true, monitorState: true,
                 },
             },
@@ -58,7 +62,8 @@ export async function syncTripReminders(db: ReminderDb, publish: Publish, tripId
     if (!trip) return;
 
     const key = (r: { segmentId: string; kind: string }) => `${r.segmentId}|${r.kind}`;
-    const wanted = new Map(planReminders(trip, trip.user.reminderPreference ?? REMINDERS_OFF, now).map((r) => [key(r), r]));
+    const prefs = areRemindersOpenTo(trip.user.email) ? trip.user.reminderPreference : null;
+    const wanted = new Map(planReminders(trip, prefs ?? REMINDERS_OFF, now).map((r) => [key(r), r]));
     const existing = await db.tripReminder.findMany({ where: { tripId } });
     const recent = (runAt: Date) => runAt.getTime() > now.getTime() - LATE_GRACE_MS;
 
@@ -89,6 +94,10 @@ export async function syncTripReminders(db: ReminderDb, publish: Publish, tripId
 
     const pending = await db.tripReminder.findMany({ where: { tripId, status: 'SCHEDULED' } });
     for (const row of pending) {
+        if (now.getTime() - row.runAt.getTime() > MAX_LATE_MS) {
+            await db.tripReminder.updateMany({ where: { id: row.id, status: 'SCHEDULED' }, data: { status: 'SKIPPED', error: 'outdated' } });
+            continue;
+        }
         const lost = row.messageId !== null && now.getTime() - row.runAt.getTime() > ORPHAN_AFTER_MS;
         if ((row.messageId !== null && !lost) || !withinPublishHorizon(row.runAt, now)) continue;
         try {

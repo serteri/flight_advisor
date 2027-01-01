@@ -1843,6 +1843,7 @@
   },
   "Reminders": {
     "settings": {
+      "unavailable": "Email reminders are not available for your account yet.",
       "intro": "Email reminders for all your trips. All are off until you turn them on.",
       "tripDaysBefore": "Trip coming up",
       "checkInHoursBefore": "Check-in",
