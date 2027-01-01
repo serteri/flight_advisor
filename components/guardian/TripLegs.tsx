@@ -141,7 +141,7 @@ export function TripLegs({ tripId, legs, trip, checks, canEdit }: { tripId: stri
                     {t('calendarAll', { count: exportable.length })}
                 </a>
             )}
-            <p className="text-xs text-slate-500">{exportable.length ? t('calendarHint') : t('calendarNone')}</p>
+            <p className="text-xs text-slate-600">{exportable.length ? <><strong>{t('calendarStatic')}</strong> {t('calendarHint')}</> : t('calendarNone')}</p>
             {canEdit && legs.length < MAX_SEGMENTS_PER_TRIP && (
                 <div className="space-y-2">
                     <p className="text-sm text-slate-600">{t('addHint')}</p>

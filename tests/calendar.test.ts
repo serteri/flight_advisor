@@ -4,7 +4,8 @@ import { buildCalendar, foldLine } from '@/lib/calendar/ics';
 import { canExport, flightEvents, type CalendarSegment } from '@/lib/calendar/flightEvents';
 import { exportCalendar } from '@/lib/calendar/exportCalendar';
 import { findPassportAirport } from '@/lib/passport/load';
-import { localWallClock } from '@/lib/flightData/legs';
+import { localWallClock, type FlightLegOption } from '@/lib/flightData/legs';
+import { airportSchedule } from '@/lib/guardian/flightScheduleDisplay';
 
 const NOW = new Date('2027-01-02T00:00:00Z');
 const seg = (id: string, flight: string, origin: string, destination: string, dep: string | null, arr: string | null, extra: object = {}) => ({
@@ -95,4 +96,43 @@ test('only the owner can download, for one flight or the whole trip', async () =
     const nobody = await exportCalendar({ tripId: 't1', userId: '' }, deps);
     for (const result of [other, wrongSegment, nobody]) assert.ok(!result.ok && result.status === 404);
     assert.equal(calls.length, 4, 'no query without a user');
+});
+
+test('a download carries no scheduling method (it would require an organiser)', () => {
+    assert.ok(!buildCalendar(flightEvents(trip([BNE_SIN]), findPassportAirport, 'en'), NOW).includes('METHOD'));
+});
+
+// Real instants around clock changes, overnight flights and the date line.
+const zoned = (id: string, flight: string, origin: string, destination: string, dep: string, arr: string, from: string, to: string): CalendarSegment & { departureDate: Date } =>
+    seg(id, flight, origin, destination, dep, arr, airportSchedule(
+        { origin, destination, scheduledDepartureUtc: dep, scheduledArrivalUtc: arr },
+        [{ origin: { iata: origin, timeZone: from }, destination: { iata: destination, timeZone: to }, departureUtc: dep, arrivalUtc: arr } as FlightLegOption],
+    ));
+
+const CASES = [
+    // Europe moves its clocks forward at 01:00 UTC on 28 March 2027, mid-flight.
+    { name: 'spring forward', s: zoned('dst1', 'BA1', 'LHR', 'IST', '2027-03-27T23:30:00Z', '2027-03-28T03:30:00Z', 'Europe/London', 'Europe/Istanbul'), local: ['2027-03-27T23:30', '2027-03-28T06:30'] },
+    // ...and back at 01:00 UTC on 31 October 2027: London 01:30 happens twice.
+    { name: 'autumn back', s: zoned('dst2', 'BA2', 'LHR', 'BER', '2027-10-31T00:30:00Z', '2027-10-31T02:25:00Z', 'Europe/London', 'Europe/Berlin'), local: ['2027-10-31T01:30', '2027-10-31T03:25'] },
+    // Sydney has daylight saving (UTC+11) in January while Brisbane (UTC+10) never does.
+    { name: 'southern summer', s: zoned('dst3', 'QF3', 'BNE', 'SYD', '2027-01-10T00:00:00Z', '2027-01-10T01:35:00Z', 'Australia/Brisbane', 'Australia/Sydney'), local: ['2027-01-10T10:00', '2027-01-10T12:35'] },
+    { name: 'overnight', s: zoned('night', 'SQ4', 'SIN', 'LHR', '2027-01-03T15:45:00Z', '2027-01-04T05:55:00Z', 'Asia/Singapore', 'Europe/London'), local: ['2027-01-03T23:45', '2027-01-04T05:55'] },
+    // Eastbound over the date line: lands on an earlier local date than it left.
+    { name: 'date line', s: zoned('line', 'HA4', 'AKL', 'HNL', '2027-01-09T21:00:00Z', '2027-01-10T05:45:00Z', 'Pacific/Auckland', 'Pacific/Honolulu'), local: ['2027-01-10T10:00', '2027-01-09T19:45'] },
+];
+
+for (const { name, s, local } of CASES) {
+    test(`time zones: ${name}`, () => {
+        assert.deepEqual([s.scheduledDepartureLocal, s.scheduledArrivalLocal], local);
+        const [event] = flightEvents(trip([s]), findPassportAirport, 'en');
+        // The event carries the true instants, whatever the wall clocks did.
+        assert.equal(event.start.getTime(), s.scheduledDepartureUtc!.getTime());
+        assert.equal(event.end.getTime(), s.scheduledArrivalUtc!.getTime());
+        assert.ok(event.end > event.start);
+    });
+}
+
+test('a multi-segment trip keeps travel order with distinct ids', () => {
+    const events = flightEvents(trip(CASES.map((c) => c.s)), findPassportAirport, 'de');
+    assert.deepEqual(events.map((e) => e.uid), CASES.map((c) => `${c.s.id}@flightagent.io`));
 });

@@ -49,7 +49,6 @@ export function buildCalendar(events: readonly CalendarEvent[], now: Date = new 
         'VERSION:2.0',
         'PRODID:-//FlightAgent//Flight Calendar//EN',
         'CALSCALE:GREGORIAN',
-        'METHOD:PUBLISH',
         ...events.flatMap((event) => [
             'BEGIN:VEVENT',
             `UID:${event.uid}`,

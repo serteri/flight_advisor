@@ -17,6 +17,8 @@ Without `segment` it returns every flight of the trip.
 1. A download is a snapshot. It does not update; there is no subscription feed.
 2. Re-importing uses the same event id, which Apple Calendar and Outlook normally update in place;
    Google Calendar's file import may keep the old event or add a second one.
-3. Not yet tried by importing into Apple Calendar, Google Calendar or Outlook themselves.
+3. Checked against RFC 5545 with ical.js 2.2.1 (15 files: DST changes, overnight, date line, multi-flight).
+   Not tried inside any calendar app: Google Calendar needs a signed-in import, Apple Calendar is not
+   available here, and the installed Outlook has no account set up.
 4. Removing a flight from a trip does not remove it from a calendar already imported.
 5. Turkish and German wording has not been checked by a native speaker.

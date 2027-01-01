@@ -1501,7 +1501,8 @@
   "TripLegs": {
     "calendar": "Takvime ekle",
     "calendarAll": "{count} uçuşun tümünü takvime ekle",
-    "calendarHint": "Apple Takvim, Google Takvim veya Outlook için bir .ics dosyası indirir. Kendiliğinden güncellenmez: değişiklikten sonra yeniden indirin.",
+    "calendarStatic": "Takvim etkinlikleri kendiliğinden güncellenmez.",
+    "calendarHint": "Bir değişiklikten sonra yeniden indirin. .ics dosyası Apple Takvim, Google Takvim ve Outlook ile kullanılır.",
     "calendarNone": "Takvime ekleme, uçuş saatleri doğrulandığında görünür.",
     "title": "Bu seyahatteki uçuşlar",
     "addHint": "Aktarma veya dönüş uçuşunu seyahat sırasına göre ekleyin.",
