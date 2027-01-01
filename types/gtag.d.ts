@@ -41,3 +41,10 @@ declare function gtag(command: 'set', params: Record<string, unknown>): void;
 
 // eslint-disable-next-line no-var
 declare var dataLayer: unknown[];
+
+// Set by the inline script in the root layout. gtag exists only after consent.
+interface Window {
+  faLoadAnalytics?: () => void;
+  gtag?: typeof gtag;
+  dataLayer?: unknown[];
+}

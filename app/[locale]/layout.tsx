@@ -46,36 +46,37 @@ export default async function RootLayout({
     return (
         <html lang={locale} suppressHydrationWarning>
             {/* ── Google Analytics 4 + Consent Mode v2 ── */}
-            {/* 1. Load the gtag.js library */}
-            <Script
-                src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
-                strategy="afterInteractive"
-            />
-            {/* 2. Initialise dataLayer, set Consent Mode v2 defaults, then config.
-                   analytics_storage starts as 'denied' — only upgraded after
-                   explicit user consent via ConsentBannerWrapper. */}
+            {/* Nothing is requested from Google until the visitor accepts analytics:
+                   this only defines a loader, and runs it for a stored acceptance. */}
             <Script id="gtag-init" strategy="afterInteractive">
                 {`
-                  window.dataLayer = window.dataLayer || [];
-                  function gtag(){dataLayer.push(arguments);}
-                  gtag('js', new Date());
+                  window.faLoadAnalytics = function () {
+                    if (window.gtag) return;
+                    window.dataLayer = window.dataLayer || [];
+                    window.gtag = function () { window.dataLayer.push(arguments); };
+                    gtag('js', new Date());
 
-                  var choice = null;
-                  try { choice = localStorage.getItem('fa_consent_analytics'); } catch (e) {}
+                    gtag('consent', 'default', {
+                      analytics_storage:    'granted',
+                      ad_storage:           'denied',
+                      ad_user_data:         'denied',
+                      ad_personalization:   'denied',
+                    });
 
-                  gtag('consent', 'default', {
-                    analytics_storage:    choice === 'granted' ? 'granted' : 'denied',
-                    ad_storage:           'denied',
-                    ad_user_data:         'denied',
-                    ad_personalization:   'denied',
-                    wait_for_update:      500,
-                  });
+                    // Driver links and the sign-in confirm page carry a secret in the
+                    // URL: never report them.
+                    if (location.pathname.indexOf('/ops/share/') === -1 && location.pathname.indexOf('/confirm-login') === -1) {
+                      gtag('config', '${GA_ID}');
+                      var script = document.createElement('script');
+                      script.async = true;
+                      script.src = 'https://www.googletagmanager.com/gtag/js?id=${GA_ID}';
+                      document.head.appendChild(script);
+                    }
+                  };
 
-                  // Driver links and the sign-in confirm page carry a secret in the
-                  // URL: never report them.
-                  if (location.pathname.indexOf('/ops/share/') === -1 && location.pathname.indexOf('/confirm-login') === -1) {
-                    gtag('config', '${GA_ID}');
-                  }
+                  try {
+                    if (localStorage.getItem('fa_consent_analytics') === 'granted') window.faLoadAnalytics();
+                  } catch (e) {}
                 `}
             </Script>
 
