@@ -1679,28 +1679,29 @@
     "noData": "Noch nicht genug Daten.",
     "flightsCount": "{count, plural, one {# Flug} other {# Flüge}}",
     "routeUnknown": "Strecke unbekannt",
-    "fromSchedule": "Laut Flugplan, Ankunft nicht gemeldet",
+    "fromSchedule": "Nur laut Flugplan, Ankunft nicht bestätigt",
     "landedNoTime": "Gelandet, Zeit nicht gemeldet",
     "late": "{m} Min. verspätet angekommen",
     "onTime": "Pünktlich angekommen",
     "transit": "nur Umstieg",
-    "countriesTitle": "Länder",
-    "topAirlines": "Ihre häufigsten Airlines",
-    "topAirports": "Ihre häufigsten Flughäfen",
+    "countriesTitle": "Länder in Ihren erfassten Reiseplänen",
+    "topAirlines": "Airlines in Ihren Reiseplänen",
+    "topAirports": "Flughäfen in Ihren Reiseplänen",
     "records": "Längster und kürzester Flug",
-    "longest": "Längster Flug",
-    "shortest": "Kürzester Flug",
+    "longest": "Längster erfasster Flug",
+    "shortest": "Kürzester erfasster Flug",
     "stats": {
-      "flights": "Absolvierte Flüge",
-      "flightsNote": "{confirmed} mit gemeldeter Ankunft · {journeys, plural, one {# Reise} other {# Reisen}}",
-      "distance": "Entfernung",
-      "distanceNote": "Aus den Flughafenpositionen geschätzt",
+      "flights": "Erfasste Flüge",
+      "flightsNote": "{verified} Ankunft bestätigt · {scheduled} nur laut Flugplan · {journeys, plural, one {# Reise} other {# Reisen}}",
+      "distance": "Geschätzte Entfernung",
+      "distanceNote": "{verified} mit bestätigter Ankunft",
       "missing": "{count, plural, one {# Flug} other {# Flüge}} ohne bekannte Entfernung",
-      "duration": "Flugzeit",
-      "durationNote": "{reported} gemeldet · {schedule} laut Flugplan",
+      "duration": "Erfasste Flugzeit",
+      "durationNote": "{reported} gemeldet · {schedule} laut Flugplan geschätzt",
       "countries": "Länder",
       "transitOnly": "{count} nur beim Umsteigen",
-      "airports": "Flughäfen"
+      "airports": "Flughäfen",
+      "itinerary": "Aus erfassten Reiseplänen"
     },
     "map": {
       "title": "Streckenkarte",
@@ -1710,7 +1711,7 @@
       "zoomOut": "Verkleinern",
       "fit": "Meine Strecken",
       "world": "Welt",
-      "note": "Die Linien zeigen den kürzesten Weg zwischen Flughäfen, nicht die tatsächliche Route. Flughafen wählen, um die Liste zu filtern; zum Verschieben ziehen."
+      "note": "Die Strecken stammen aus Ihren erfassten Reiseplänen. Die Linien zeigen den kürzesten Weg zwischen Flughäfen, nicht die tatsächliche Route. Flughafen wählen, um die Liste zu filtern; zum Verschieben ziehen."
     },
     "delays": {
       "title": "Verspätungen und Ausfälle",
@@ -1719,21 +1720,23 @@
       "total": "Verspätung insgesamt",
       "cancelled": "Gestrichene Flüge",
       "of": "{n} von {total}",
-      "note": "Für {count, plural, one {# absolvierten Flug} other {# absolvierte Flüge}} wurde keine Ankunft gemeldet; sie zählen weder als pünktlich noch als verspätet."
+      "note": "Für {count, plural, one {# erfassten Flug} other {# erfasste Flüge}} wurde keine Ankunft gemeldet; sie zählen weder als pünktlich noch als verspätet."
     },
     "annual": {
       "title": "Jahr für Jahr",
       "year": "Jahr",
-      "flights": "Flüge",
+      "flights": "Erfasst",
       "distance": "Entfernung (≈)",
       "time": "Flugzeit",
-      "cancelled": "Gestrichen"
+      "cancelled": "Gestrichen",
+      "verified": "Bestätigt"
     },
     "categories": {
-      "completed": "Absolviert",
       "upcoming": "Bevorstehend",
       "cancelled": "Gestrichen",
-      "unverified": "Unbestätigt"
+      "unverified": "Unvollständig",
+      "arrived": "Ankunft bestätigt",
+      "recorded": "Nur Flugplan"
     },
     "reasons": {
       "unconfirmed": "E-Mail nicht bestätigt",
@@ -1760,10 +1763,11 @@
       "distance": "Entfernung",
       "status": "Ankunft",
       "help": {
-        "completed": "Flüge, deren Ankunftszeit vorbei ist und die nicht als gestrichen gemeldet wurden.",
         "upcoming": "Noch nicht in den Summen enthalten.",
         "cancelled": "Als gestrichen gemeldet. Zählt nicht bei Entfernung oder Zeit.",
-        "unverified": "Nicht genug bestätigte Angaben; in keiner Summe enthalten."
+        "unverified": "Nicht genug bestätigte Angaben; in keiner Summe enthalten.",
+        "arrived": "Der Datenanbieter hat die Landung dieser Flüge gemeldet. Das belegt nicht, dass Sie an Bord waren.",
+        "recorded": "Die geplante Zeit ist vorbei, eine Ankunft wurde aber nicht gemeldet. Sie zählen in den erfassten Summen, gelten jedoch nicht als bestätigt geflogen."
       }
     },
     "empty": {
@@ -1774,9 +1778,9 @@
     },
     "about": {
       "title": "So entstehen die Zahlen",
-      "completed": "„Absolviert“ heißt: Die Ankunftszeit ist vorbei und kein Ausfall wurde gemeldet. Es belegt nicht, dass Sie an Bord waren.",
       "estimates": "Die Entfernung ist eine Großkreis-Schätzung. Die Flugzeit nutzt gemeldete Zeiten, sonst den Flugplan.",
-      "scope": "Nur in diesem Konto gespeicherte Reisen zählen; eine entfernte Reise verschwindet aus dem Flugpass. Derselbe Flug zählt nur einmal."
+      "scope": "Nur in diesem Konto gespeicherte Reisen zählen; eine entfernte Reise verschwindet aus dem Flugpass. Derselbe Flug zählt nur einmal.",
+      "flown": "Die Zahlen stammen aus den in Ihrem Konto gespeicherten Reiseplänen. Wir können nicht bestätigen, dass Sie gereist sind; „bestätigt“ heißt nur, dass die Landung gemeldet wurde."
     }
   }
 }

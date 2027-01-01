@@ -41,9 +41,9 @@ test('completed, upcoming, cancelled and unverified flights are kept apart', () 
         trip([seg('TK5', 'IST', 'AMS', '2026-07-01T01:00Z', '2026-07-01T05:00Z')], { status: 'CANCELLED' }),
     );
     const s = summarize(list, findPassportAirport);
-    assert.deepEqual([s.completed, s.upcoming, s.cancelled, s.unverified], [1, 1, 1, 5]);
+    assert.deepEqual([s.past, s.upcoming, s.cancelled, s.unverified], [1, 1, 1, 5]);
     assert.deepEqual(list.filter((f) => f.reason).map((f) => f.reason).sort(), ['notFound', 'notTracked', 'routeUnknown', 'timesUnknown', 'unconfirmed']);
-    assert.equal(s.airports, 2, 'only completed flights count as visits');
+    assert.equal(s.airports, 2, 'only past flights count');
 });
 
 test('a flight saved twice or under a codeshare number is counted once', () => {
@@ -65,7 +65,7 @@ test('a connection is one journey and a return is not a connection', () => {
     );
     assert.deepEqual(journeys(list).map((j) => j.length), [2, 1]);
     const s = summarize(list, findPassportAirport);
-    assert.deepEqual([s.completed, s.journeys, s.connections, s.airports], [3, 2, 1, 3]);
+    assert.deepEqual([s.past, s.journeys, s.connections, s.airports], [3, 2, 1, 3]);
     assert.deepEqual(s.transitOnlyCountries, [], 'Singapore was also an end of the return journey');
     assert.equal(routes(list).find((r) => r.a === 'LHR')!.count, 2);
 });
@@ -83,7 +83,22 @@ test('delays come only from reported arrivals; schedule-only values are labelled
     assert.deepEqual(s.delays, { reported: 1, noReport: 1, delayed: 1, long: 1, totalMinutes: 200 });
     assert.equal(s.reportedMinutes, 560);
     assert.equal(s.scheduleMinutes, 480);
-    assert.equal(s.confirmedArrivals, 1);
+    assert.equal(s.verified, 1);
+});
+
+test('an elapsed schedule is not a verified flight and cancellations add nothing', () => {
+    const landed = seg('QF1', 'SIN', 'LHR', '2026-03-01T14:00Z', '2026-03-02T04:00Z', { actualArrivalUtc: new Date('2026-03-02T04:00Z') });
+    const cancelled = seg('EK1', 'DXB', 'LHR', '2026-04-01T01:00Z', '2026-04-01T09:00Z');
+    const list = flights(trip([BNE_SIN()]), trip([landed]), trip([cancelled], { snapshot: { status: 'cancelled' } }));
+    assert.deepEqual(list.map((f) => f.category).sort(), ['arrived', 'cancelled', 'recorded']);
+    const s = summarize(list, findPassportAirport);
+    const km = (f: string) => list.find((x) => x.flight === f)!.distanceKm!;
+    assert.deepEqual([s.past, s.verified, s.cancelled], [2, 1, 1]);
+    assert.equal(s.distanceKm, km('QF51') + km('QF1'));
+    assert.equal(s.verifiedDistanceKm, km('QF1'));
+    assert.equal(s.reportedMinutes + s.scheduleMinutes, 480 + 840);
+    assert.ok(!routes(list).some((r) => r.a === 'DXB'), 'a cancelled route is not drawn');
+    assert.ok(!s.countries.includes('AE'));
 });
 
 test('unknown airports add no distance and year filtering works', () => {
@@ -92,7 +107,7 @@ test('unknown airports add no distance and year filtering works', () => {
         trip([seg('ZZ1', 'QQQ', 'SIN', '2025-03-01T01:00Z', '2025-03-01T03:00Z')]),
     );
     const s = summarize(list, findPassportAirport, '2025');
-    assert.deepEqual([s.completed, s.distanceKm, s.distanceMissing], [1, 0, 1]);
+    assert.deepEqual([s.past, s.distanceKm, s.distanceMissing], [1, 0, 1]);
     assert.deepEqual(annual(list, findPassportAirport).map((y) => [y.year, y.flights]), [['2026', 1], ['2025', 1]]);
     assert.equal(summarize(list, findPassportAirport, '2026').longest!.flight, 'QF51');
 });

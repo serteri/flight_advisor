@@ -3,8 +3,12 @@
 // Flight Passport rules. Pure (safe in the browser): the caller passes the
 // signed-in user's own trips and an airport lookup. Nothing is guessed: a value
 // that cannot be worked out from stored data is null and counted as missing.
+//
+// A scheduled time that has passed does not prove a flight operated, and nothing
+// here proves the user was on board. "arrived" means the provider reported the
+// landing; "recorded" rests on the saved itinerary alone.
 
-export type FlightCategory = 'completed' | 'upcoming' | 'cancelled' | 'unverified';
+export type FlightCategory = 'arrived' | 'recorded' | 'upcoming' | 'cancelled' | 'unverified';
 export type UnverifiedReason = 'unconfirmed' | 'notFound' | 'notTracked' | 'routeUnknown' | 'timesUnknown' | 'diverted';
 
 export interface SourceSegment {
@@ -46,8 +50,6 @@ export interface PassportFlight {
     date: string;
     departureMs: number | null;
     arrivalMs: number | null;
-    /** True only when the provider reported the arrival; otherwise "completed" rests on the schedule. */
-    arrivalReported: boolean;
     distanceKm: number | null;
     durationMin: number | null;
     durationSource: 'reported' | 'schedule' | null;
@@ -63,6 +65,9 @@ const CONNECTION_MS = 24 * 60 * 60 * 1000;
 const code = (value: string) => (value ?? '').trim().toUpperCase();
 const known = (value: string) => code(value) !== '' && code(value) !== 'UNK';
 const time = (value: Date | null | undefined) => (value ? new Date(value).getTime() : null);
+
+/** Past flights in the saved itineraries, verified or not. Never cancelled ones. */
+export const isPast = (f: Pick<PassportFlight, 'category'>) => f.category === 'arrived' || f.category === 'recorded';
 
 export function greatCircleKm(a: Pick<Airport, 'lat' | 'lon'>, b: Pick<Airport, 'lat' | 'lon'>): number {
     const rad = (deg: number) => (deg * Math.PI) / 180;
@@ -101,7 +106,8 @@ function classify(trip: SourceTrip, segment: SourceSegment, index: number, airpo
     else if (status.includes('DIVERT')) unverified('diverted');
     else if (trip.status === 'ARCHIVED' || trip.status === 'CANCELLED') unverified('notTracked');
     else if (departureMs === null || arrivalMs === null) unverified('timesUnknown');
-    else category = arrivalMs <= now ? 'completed' : 'upcoming';
+    else if (arrivalReported) category = 'arrived';
+    else category = arrivalMs <= now ? 'recorded' : 'upcoming';
 
     const from = known(segment.origin) ? airports(code(segment.origin)) : null;
     const to = known(segment.destination) ? airports(code(segment.destination)) : null;
@@ -120,7 +126,6 @@ function classify(trip: SourceTrip, segment: SourceSegment, index: number, airpo
         date: new Date(segment.departureDate).toISOString().slice(0, 10),
         departureMs,
         arrivalMs,
-        arrivalReported,
         distanceKm: from && to ? greatCircleKm(from, to) : null,
         durationMin: duration,
         durationSource: duration === null ? null : reportedDuration !== null ? 'reported' : 'schedule',
@@ -130,8 +135,7 @@ function classify(trip: SourceTrip, segment: SourceSegment, index: number, airpo
 
 /** Which of two records of the same flight to keep: the one that knows the most. */
 function rank(f: PassportFlight): number {
-    if (f.category === 'completed') return f.arrivalReported ? 5 : 3;
-    return { cancelled: 4, upcoming: 2, unverified: 1 }[f.category];
+    return { arrived: 5, cancelled: 4, recorded: 3, upcoming: 2, unverified: 1 }[f.category];
 }
 
 /**
@@ -159,11 +163,11 @@ export function passportFlights(trips: readonly SourceTrip[], airports: AirportL
 }
 
 /**
- * Completed flights grouped into journeys: a flight continues one when it leaves
+ * Past flights grouped into journeys: a flight continues one when it leaves
  * from where the last landed within 24 hours and does not simply go back.
  */
 export function journeys(flights: readonly PassportFlight[]): PassportFlight[][] {
-    const ordered = flights.filter((f) => f.category === 'completed').sort((a, b) => a.departureMs! - b.departureMs!);
+    const ordered = flights.filter(isPast).sort((a, b) => a.departureMs! - b.departureMs!);
     const result: PassportFlight[][] = [];
     for (const flight of ordered) {
         const current = result[result.length - 1];
@@ -196,7 +200,8 @@ export const inYear = (flights: readonly PassportFlight[], year: string | null) 
 
 export function summarize(all: readonly PassportFlight[], airports: AirportLookup, year: string | null = null) {
     const flights = inYear(all, year);
-    const completed = flights.filter((f) => f.category === 'completed');
+    const past = flights.filter(isPast);
+    const verified = past.filter((f) => f.category === 'arrived');
     const cancelled = flights.filter((f) => f.category === 'cancelled').length;
     // Journeys are built from every flight so a New Year connection is not split in two.
     const trips = journeys(all).filter((legs) => !year || legs[0].date.startsWith(year));
@@ -216,34 +221,35 @@ export function summarize(all: readonly PassportFlight[], airports: AirportLooku
     const countries = [...new Set(codes.map(countryOf).filter((c): c is string => Boolean(c)))].sort();
     const visitedCountries = new Set([...stops].map(countryOf));
 
-    const withDistance = completed.filter((f) => f.distanceKm !== null).sort((a, b) => b.distanceKm! - a.distanceKm!);
-    const minutes = (source: 'reported' | 'schedule') => sum(completed.filter((f) => f.durationSource === source).map((f) => f.durationMin!));
-    const arrivals = completed.filter((f) => f.arrivalDelayMin !== null);
+    const withDistance = past.filter((f) => f.distanceKm !== null).sort((a, b) => b.distanceKm! - a.distanceKm!);
+    const minutes = (source: 'reported' | 'schedule') => sum(past.filter((f) => f.durationSource === source).map((f) => f.durationMin!));
+    const arrivals = past.filter((f) => f.arrivalDelayMin !== null);
     const delayed = arrivals.filter((f) => f.arrivalDelayMin! >= DELAY_THRESHOLD_MIN);
 
     return {
-        completed: completed.length,
-        confirmedArrivals: completed.filter((f) => f.arrivalReported).length,
+        past: past.length,
+        verified: verified.length,
+        verifiedDistanceKm: sum(verified.map((f) => f.distanceKm ?? 0)),
         journeys: trips.length,
         connections: sum(trips.map((legs) => legs.length - 1)),
         upcoming: flights.filter((f) => f.category === 'upcoming').length,
         cancelled,
         unverified: flights.filter((f) => f.category === 'unverified').length,
         distanceKm: sum(withDistance.map((f) => f.distanceKm!)),
-        distanceMissing: completed.length - withDistance.length,
+        distanceMissing: past.length - withDistance.length,
         reportedMinutes: minutes('reported'),
         scheduleMinutes: minutes('schedule'),
-        durationMissing: completed.filter((f) => f.durationMin === null).length,
+        durationMissing: past.filter((f) => f.durationMin === null).length,
         airports: codes.length,
         countries,
         transitOnlyCountries: countries.filter((c) => !visitedCountries.has(c)),
-        topAirlines: ranked(completed.map((f) => f.airline)).slice(0, 5),
-        topAirports: ranked(completed.flatMap((f) => [f.origin, f.destination])).slice(0, 5),
+        topAirlines: ranked(past.map((f) => f.airline)).slice(0, 5),
+        topAirports: ranked(past.flatMap((f) => [f.origin, f.destination])).slice(0, 5),
         longest: withDistance[0] ?? null,
         shortest: withDistance.length > 1 ? withDistance[withDistance.length - 1] : null,
         delays: {
             reported: arrivals.length,
-            noReport: completed.length - arrivals.length,
+            noReport: past.length - arrivals.length,
             delayed: delayed.length,
             long: arrivals.filter((f) => f.arrivalDelayMin! >= LONG_DELAY_MIN).length,
             totalMinutes: sum(delayed.map((f) => f.arrivalDelayMin!)),
@@ -254,16 +260,16 @@ export function summarize(all: readonly PassportFlight[], airports: AirportLooku
 export type PassportSummary = ReturnType<typeof summarize>;
 
 export function annual(all: readonly PassportFlight[], airports: AirportLookup) {
-    return yearsOf(all.filter((f) => f.category === 'completed' || f.category === 'cancelled')).map((year) => {
+    return yearsOf(all.filter((f) => isPast(f) || f.category === 'cancelled')).map((year) => {
         const s = summarize(all, airports, year);
-        return { year, flights: s.completed, distanceKm: s.distanceKm, minutes: s.reportedMinutes + s.scheduleMinutes, cancelled: s.cancelled };
+        return { year, flights: s.past, verified: s.verified, distanceKm: s.distanceKm, minutes: s.reportedMinutes + s.scheduleMinutes, cancelled: s.cancelled };
     });
 }
 
 export interface Route { a: string; b: string; count: number }
 
-/** Completed routes, both directions together, for the map. */
+/** Past routes, both directions together, for the map. */
 export function routes(flights: readonly PassportFlight[]): Route[] {
-    return ranked(flights.filter((f) => f.category === 'completed').map((f) => [f.origin, f.destination].sort().join('-')))
+    return ranked(flights.filter(isPast).map((f) => [f.origin, f.destination].sort().join('-')))
         .map(({ code: pair, count }) => { const [a, b] = pair.split('-'); return { a, b, count }; });
 }

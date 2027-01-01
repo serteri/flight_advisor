@@ -11,7 +11,7 @@ import {
 } from '@/lib/passport/stats';
 import { PassportMap } from '@/components/passport/PassportMap';
 
-const TABS: FlightCategory[] = ['completed', 'upcoming', 'cancelled', 'unverified'];
+const TABS: FlightCategory[] = ['arrived', 'recorded', 'upcoming', 'cancelled', 'unverified'];
 const PAGE = 20;
 const CARD = 'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm';
 
@@ -29,7 +29,7 @@ export function PassportView({ flights, airports }: { flights: PassportFlight[];
     const t = useTranslations('Passport');
     const locale = intlLocaleFor(useLocale());
     const [year, setYear] = useState<string | null>(null);
-    const [tab, setTab] = useState<FlightCategory>('completed');
+    const [tab, setTab] = useState<FlightCategory>(() => (flights.some((f) => f.category === 'arrived') ? 'arrived' : 'recorded'));
     const [airport, setAirport] = useState<string | null>(null);
     const [shown, setShown] = useState(PAGE);
 
@@ -86,7 +86,8 @@ export function PassportView({ flights, airports }: { flights: PassportFlight[];
         if (f.category === 'cancelled') return t('categories.cancelled');
         if (f.category === 'unverified') return t(`reasons.${f.reason}`);
         if (f.category === 'upcoming') return t('categories.upcoming');
-        if (f.arrivalDelayMin === null) return f.arrivalReported ? t('landedNoTime') : t('fromSchedule');
+        if (f.category === 'recorded') return t('fromSchedule');
+        if (f.arrivalDelayMin === null) return t('landedNoTime');
         return f.arrivalDelayMin >= DELAY_THRESHOLD_MIN ? t('late', { m: f.arrivalDelayMin }) : t('onTime');
     };
     const durationText = (f: PassportFlight) => (f.durationMin === null ? '—' : `${duration(f.durationMin)} · ${t(`source.${f.durationSource}`)}`);
@@ -111,20 +112,20 @@ export function PassportView({ flights, airports }: { flights: PassportFlight[];
                     </label>
                 </div>
                 <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-                    <Stat label={t('stats.flights')} value={number(summary.completed)}
-                        note={t('stats.flightsNote', { confirmed: summary.confirmedArrivals, journeys: summary.journeys })} />
+                    <Stat label={t('stats.flights')} value={number(summary.past)}
+                        note={t('stats.flightsNote', { verified: summary.verified, scheduled: summary.past - summary.verified, journeys: summary.journeys })} />
                     <Stat label={t('stats.distance')} value={km(summary.distanceKm)}
-                        note={summary.distanceMissing ? t('stats.missing', { count: summary.distanceMissing }) : t('stats.distanceNote')} />
+                        note={[t('stats.distanceNote', { verified: km(summary.verifiedDistanceKm) }), summary.distanceMissing ? t('stats.missing', { count: summary.distanceMissing }) : ''].filter(Boolean).join(' · ')} />
                     <Stat label={t('stats.duration')} value={duration(summary.reportedMinutes + summary.scheduleMinutes)}
                         note={t('stats.durationNote', { reported: duration(summary.reportedMinutes), schedule: duration(summary.scheduleMinutes) })} />
                     <Stat label={t('stats.countries')} value={number(summary.countries.length)}
-                        note={summary.transitOnlyCountries.length ? t('stats.transitOnly', { count: summary.transitOnlyCountries.length }) : undefined} />
-                    <Stat label={t('stats.airports')} value={number(summary.airports)} className="col-span-2 sm:col-span-1" />
+                        note={[t('stats.itinerary'), summary.transitOnlyCountries.length ? t('stats.transitOnly', { count: summary.transitOnlyCountries.length }) : ''].filter(Boolean).join(' · ')} />
+                    <Stat label={t('stats.airports')} value={number(summary.airports)} note={t('stats.itinerary')} className="col-span-2 sm:col-span-1" />
                 </dl>
             </section>
 
             <section aria-label={t('map.title')}>
-                <PassportMap routes={mapRoutes} airports={airports} selected={airport} onSelect={(a) => choose(() => { setAirport(a); setTab('completed'); })} />
+                <PassportMap routes={mapRoutes} airports={airports} selected={airport} onSelect={(a) => choose(() => { setAirport(a); setTab(filtered.some((f) => f.category === 'arrived' && (f.origin === a || f.destination === a)) ? 'arrived' : 'recorded'); })} />
                 <p className="mt-2 text-xs text-slate-500">{t('map.note')}</p>
             </section>
 
@@ -184,7 +185,7 @@ export function PassportView({ flights, airports }: { flights: PassportFlight[];
                         <table className="w-full text-xs sm:text-sm">
                             <thead>
                                 <tr className="border-b border-slate-200 text-left text-[10px] uppercase text-slate-500 sm:text-xs sm:tracking-wider">
-                                    {(['year', 'flights', 'distance', 'time', 'cancelled'] as const).map((k) => <th key={k} scope="col" className="py-2 pr-1 sm:pr-3">{t(`annual.${k}`)}</th>)}
+                                    {(['year', 'flights', 'verified', 'distance', 'time', 'cancelled'] as const).map((k) => <th key={k} scope="col" className="py-2 pr-1 sm:pr-3">{t(`annual.${k}`)}</th>)}
                                 </tr>
                             </thead>
                             <tbody>
@@ -195,6 +196,7 @@ export function PassportView({ flights, airports }: { flights: PassportFlight[];
                                                 onClick={() => choose(() => { setYear(year === row.year ? null : row.year); setAirport(null); })}>{row.year}</button>
                                         </th>
                                         <td className="py-2 pr-3">{number(row.flights)}</td>
+                                        <td className="py-2 pr-3">{number(row.verified)}</td>
                                         <td className="py-2 pr-3">{km(row.distanceKm)}</td>
                                         <td className="py-2 pr-3">{duration(row.minutes)}</td>
                                         <td className="py-2 pr-3">{number(row.cancelled)}</td>
@@ -272,7 +274,7 @@ export function PassportView({ flights, airports }: { flights: PassportFlight[];
             <section className="rounded-2xl bg-slate-100 p-4 text-xs text-slate-600">
                 <h2 className="font-bold text-slate-800">{t('about.title')}</h2>
                 <ul className="mt-2 list-disc space-y-1 pl-4">
-                    {(['completed', 'estimates', 'scope'] as const).map((k) => <li key={k}>{t(`about.${k}`)}</li>)}
+                    {(['flown', 'estimates', 'scope'] as const).map((k) => <li key={k}>{t(`about.${k}`)}</li>)}
                 </ul>
             </section>
         </div>
