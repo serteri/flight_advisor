@@ -22,9 +22,14 @@ test('mock environments stay open', () => {
 });
 
 test('every route that starts a provider lookup checks access', () => {
-    for (const route of ['trips/track', 'trips/monitor', 'flights/lookup', 'flights/inspect', 'ops/flights', 'ops/flights/[id]/refresh']) {
+    for (const route of ['trips/track', 'trips/monitor', 'flights/lookup', 'flights/inspect', 'ops/flights', 'ops/flights/[id]/refresh', 'trips/[id]/segments']) {
         assert.match(readFileSync(`app/api/${route}/route.ts`, 'utf8'), /return monitoringClosedResponse\(\)/, route);
     }
+});
+
+test('an email link cannot start monitoring for a non-tester', () => {
+    const source = readFileSync('lib/guardian/tripConfirmation.ts', 'utf8');
+    assert.ok(source.indexOf('isMonitoringOpenTo(owner?.email)') < source.indexOf('initializeTripMonitoring(id'));
 });
 
 test('the dashboard dialog names the closed state', () => {
