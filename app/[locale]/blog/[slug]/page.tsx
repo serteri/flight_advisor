@@ -37,6 +37,7 @@ export async function generateMetadata({
             title: post.seoTitle || post.title,
             description: post.seoDescription || post.excerpt,
             type: 'article',
+            url: localeUrl(currentLocale, `/blog/${slug}`),
             locale: currentLocale,
             images: post.coverImage ? [post.coverImage] : undefined,
         },
