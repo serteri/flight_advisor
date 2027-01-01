@@ -1499,6 +1499,10 @@
     }
   },
   "TripLegs": {
+    "calendar": "Zum Kalender hinzufügen",
+    "calendarAll": "Alle {count} Flüge zum Kalender hinzufügen",
+    "calendarHint": "Lädt eine .ics-Datei für Apple Kalender, Google Kalender oder Outlook herunter. Sie aktualisiert sich nicht selbst: nach Änderungen erneut herunterladen.",
+    "calendarNone": "Der Kalenderexport erscheint, sobald die Flugzeiten bestätigt sind.",
     "title": "Flüge dieser Reise",
     "addHint": "Anschluss- oder Rückflug in Reisereihenfolge hinzufügen.",
     "flightNumber": "Flugnummer",
