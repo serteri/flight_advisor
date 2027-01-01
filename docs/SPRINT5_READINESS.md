@@ -24,6 +24,13 @@ decisions. Neither needs the other to start.
 | Licence, hosting plan, support address | Must be settled before the first charge |
 | Live mode | Not started |
 
+## Mobile performance
+
+PageSpeed Insights, live homepage, 1 January 18:45 Brisbane (after the deploy):
+**Performance 97**, Accessibility 96, Best Practices 100, SEO 100. FCP 1.8 s, LCP 1.8 s,
+blocking time 130 ms, layout shift 0.001. Lab figures only: too few visitors yet for
+real-user data. Open: one colour-contrast warning.
+
 ## AeroDataBox licence and cost
 
 Sources, read 1 January 2027: [pricing](https://aerodatabox.com/pricing),
