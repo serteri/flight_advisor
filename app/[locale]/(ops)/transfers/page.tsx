@@ -4,12 +4,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { setRequestLocale } from 'next-intl/server';
+import { SITE_URL } from '@/lib/config/site';
 import OpsTopBar from '@/components/ops/OpsTopBar';
 
 export const metadata: Metadata = {
     title: 'Guest & driver flight tracking for airport transfers',
     description: 'Know when your guest really lands. A live arrivals board and a read-only link for your driver.',
     robots: { index: true, follow: true },
+    // English only: /tr and /de show the same page.
+    alternates: { canonical: `${SITE_URL}/transfers` },
 };
 
 const STEPS = [

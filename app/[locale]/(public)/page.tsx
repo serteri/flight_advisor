@@ -11,7 +11,7 @@ import { localizedMetadata } from "@/lib/seo/pageMetadata";
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
     const { locale } = await params;
     const t = await getTranslations({ locale, namespace: "Home" });
-    return localizedMetadata(locale, "/", t("metaTitle"), t("metaDescription"));
+    return localizedMetadata(locale, "/", t("metaTitle"), t(isMonitoringPublic() ? "metaDescription" : "metaDescriptionClosed"));
 }
 
 const TOOLS = [
@@ -43,7 +43,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
                             <span className="bg-gradient-to-r from-emerald-600 to-sky-600 bg-clip-text text-transparent">{t("titleHighlight")}</span>
                         </h1>
                         <p className="max-w-xl text-lg leading-relaxed text-slate-600">{t("subtitle")}</p>
-                        <p className="text-sm text-slate-600">{t("searchHint")}</p>
+                        {isMonitoringPublic() && <p className="text-sm text-slate-600">{t("searchHint")}</p>}
                     </div>
                     {isMonitoringPublic() ? <HeroSearchForm /> : <MonitoringClosedNotice />}
                 </div>

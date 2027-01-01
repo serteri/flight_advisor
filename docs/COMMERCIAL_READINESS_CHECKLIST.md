@@ -12,7 +12,7 @@ flight monitoring and payments stay closed until a licence permits commercial us
 Must be done:
 
 - [x] AeroDataBox plan confirmed: Basic, 600 units, non-commercial
-- [ ] Deploy the internal-only monitoring switch and attribution *(needs approval)*
+- [x] Internal-only monitoring and attribution deployed and verified (`bc574fb`)
 - [ ] EK415: first check, 2 January 05:00. *Scheduled read-only check*
 - [ ] EK415: remaining checks through completion, 5 January. *Scheduled*
 - [ ] Nine more test trips, added by 5 January. *Needs approval, after the first EK415 check*
